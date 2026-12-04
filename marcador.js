@@ -43,22 +43,22 @@ var Marcador = (function(){
   function encolar(){
     var s = sesion();
     if(!s || !partidaActual) return;
-    var cola = leer("pendientes2") || [];
+    var cola = leer("pendientes3") || [];
     if(!cola.some(function(p){ return p.dia === partidaActual.dia && p.nombre === s.nombre; })){
       cola.push({dia:partidaActual.dia, nombre:s.nombre, grilla:partidaActual.grilla});
-      escribir("pendientes2", cola);
+      escribir("pendientes3", cola);
     }
   }
   function enviar(){
     if(enviando) return enviando;
     var s = sesion();
-    var p = s && (leer("pendientes2") || []).filter(function(x){ return x.nombre === s.nombre; })[0];
+    var p = s && (leer("pendientes3") || []).filter(function(x){ return x.nombre === s.nombre; })[0];
     if(!p) return Promise.resolve(true);
     estado("Guardando en el marcador…");
     enviando = con("guardar", {dia:p.dia, grilla:p.grilla}).then(function(r){
       enviando = null;
       if(r.ok || r.error === "datos"){ // "datos": el servidor no la va a aceptar nunca
-        escribir("pendientes2", (leer("pendientes2") || []).filter(function(x){
+        escribir("pendientes3", (leer("pendientes3") || []).filter(function(x){
           return !(x.dia === p.dia && x.nombre === p.nombre);
         }));
         estado(r.ok ? "Guardado en el marcador." : "El marcador no aceptó esta partida.");
@@ -150,7 +150,7 @@ var Marcador = (function(){
       return c;
     }
     function dibujar(lista){
-      var nombres = lista.jugadores, sinPin = lista.sinPin || [];
+      var nombres = lista.jugadores, sinPin = lista.sinPin || [], conCodigo = lista.conCodigo || [];
       if(JSON.stringify(lista) === dibujado || elegido) return;
       dibujado = JSON.stringify(lista);
       caja.textContent = "";
@@ -165,11 +165,12 @@ var Marcador = (function(){
       var fila = el("div", "modal-btns"); fila.appendChild(entrar);
       [ayuda, codigo, pin, nuevo, repetir, error, fila].forEach(function(x){ paso.appendChild(x); });
 
-      // "entrar" (PIN), "invitacion" (primera vez) o "actualizar" (de 4 a 6 números)
+      // "entrar" (PIN), "crear" (primera vez), "invitacion" (primera vez con código) o "actualizar"
       var modo;
       function mostrar(m){
         modo = m;
         ayuda.textContent = m === "invitacion" ? "Primera vez: escribí tu código y creá un PIN de 6 números."
+          : m === "crear" ? "Primera vez: creá tu PIN de 6 números."
           : m === "actualizar" ? "Ahora el PIN es de 6 números. Elegí el nuevo." : "";
         ayuda.hidden = m === "entrar";
         codigo.hidden = m !== "invitacion";
@@ -177,7 +178,7 @@ var Marcador = (function(){
         nuevo.hidden = repetir.hidden = m === "entrar";
         entrar.textContent = m === "entrar" ? "Entrar" : "Guardar PIN";
         error.textContent = "";
-        (m === "invitacion" ? codigo : m === "actualizar" ? nuevo : pin).focus();
+        (m === "invitacion" ? codigo : m === "entrar" ? pin : nuevo).focus();
       }
 
       nombres.forEach(function(n){
@@ -187,7 +188,7 @@ var Marcador = (function(){
           Array.prototype.forEach.call(quienes.children, function(x){ x.setAttribute("aria-pressed", x === b); });
           paso.hidden = false;
           codigo.value = pin.value = nuevo.value = repetir.value = "";
-          mostrar(sinPin.indexOf(n) >= 0 ? "invitacion" : "entrar");
+          mostrar(sinPin.indexOf(n) < 0 ? "entrar" : conCodigo.indexOf(n) >= 0 ? "invitacion" : "crear");
         });
         var ficha = el("span", "ficha", n.charAt(0));
         ficha.setAttribute("aria-hidden", "true");
@@ -201,7 +202,7 @@ var Marcador = (function(){
         if(!elegido) return;
         var pases = leer("pases") || {};
         var datosEntrada = {accion:"entrar", nombre:elegido, previo:pases[elegido]};
-        if(modo !== "invitacion"){
+        if(modo === "entrar" || modo === "actualizar"){
           if(!pin.value){ error.textContent = "Escribí tu PIN."; return; }
           datosEntrada.pin = pin.value;
         }
@@ -226,10 +227,10 @@ var Marcador = (function(){
       caja.appendChild(form);
     }
     function cargar(){
-      var guardados = leer("nombres2");
+      var guardados = leer("nombres3");
       if(guardados) dibujar(guardados); else mensaje("Cargando…");
       pedir().then(function(r){
-        if(r.ok){ var lista = {jugadores:r.jugadores, sinPin:r.sinPin}; escribir("nombres2", lista); dibujar(lista); }
+        if(r.ok){ var lista = {jugadores:r.jugadores, sinPin:r.sinPin, conCodigo:r.conCodigo}; escribir("nombres3", lista); dibujar(lista); }
         else if(!guardados){
           mensaje(ERRORES.red);
           caja.appendChild(boton("Reintentar", "link", cargar));
@@ -365,7 +366,7 @@ var Marcador = (function(){
       document.getElementById("open-score").addEventListener("click", abrir);
       window.addEventListener("online", enviar);
       // versiones anteriores guardaban el PIN en el celular: se borra siempre
-      ["jugador","jugador2","nombres"].forEach(function(k){
+      ["jugador","jugador2","nombres","nombres2"].forEach(function(k){
         try{ localStorage.removeItem("wordle-es-" + k); }catch(e){}
       });
       // borrón de lo guardado por la versión anterior (una sola vez)

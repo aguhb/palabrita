@@ -50,7 +50,8 @@ async function entrar(env, p) {
 
   if (!j.pin_hash) {
     const codigo = String(p.codigo || "").trim().toUpperCase();
-    if (!j.invitacion || (await sha256(j.nombre + "|" + codigo)) !== j.invitacion) {
+    // sin invitación cargada, el primero que entra crea el PIN
+    if (j.invitacion && (await sha256(j.nombre + "|" + codigo)) !== j.invitacion) {
       return { ok: false, error: "codigo" };
     }
     if (!pinAceptable(nuevo)) return { ok: false, error: "debil" };
@@ -99,7 +100,8 @@ async function guardar(env, p) {
 }
 
 async function listaJugadores(env) {
-  const r = await env.DB.prepare("SELECT nombre, pin_hash IS NULL AS nuevo FROM jugadores ORDER BY rowid").all();
+  const r = await env.DB.prepare(
+    "SELECT nombre, pin_hash IS NULL AS nuevo, invitacion IS NOT NULL AS invitado FROM jugadores ORDER BY rowid").all();
   return r.results;
 }
 
@@ -132,7 +134,8 @@ export default {
         return responder({
           ok: true,
           jugadores: lista.map((j) => j.nombre),
-          sinPin: lista.filter((j) => j.nuevo).map((j) => j.nombre)
+          sinPin: lista.filter((j) => j.nuevo).map((j) => j.nombre),
+          conCodigo: lista.filter((j) => j.nuevo && j.invitado).map((j) => j.nombre)
         });
       }
       const p = JSON.parse(await request.text());

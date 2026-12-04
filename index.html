@@ -321,8 +321,8 @@
   <p class="tip">Tocá cualquier casilla de tu intento para cambiar esa letra.</p>
 </dialog>
 
-<script src="words.js?v=10"></script>
-<script src="marcador.js?v=10"></script>
+<script src="words.js?v=11"></script>
+<script src="marcador.js?v=11"></script>
 <script>
 (function(){
   "use strict";
@@ -334,6 +334,9 @@
   var dayNumber = dayIndex + 1; // interno: elige la palabra y la identifica en el marcador
   var edicion = dayNumber - 337; // el que se muestra: Palabrita #1 fue el 4/12/2026
   var answer = SOLUCIONES[((dayIndex % SOLUCIONES.length) + SOLUCIONES.length) % SOLUCIONES.length];
+
+  // reinicio del 4/12/2026: ese día lleva otra palabra
+  if(dayNumber === 338) answer = SOLUCIONES[641];
 
   var MAX_ROWS = 6, WORD_LEN = 5;
   var board = document.getElementById("board");
@@ -351,7 +354,7 @@
     keyState: {}
   };
 
-  var saveKey = "wordle-es-v3-save"; // se completa con el nombre del jugador
+  var saveKey = "wordle-es-v4-save"; // se completa con el nombre del jugador
 
   function loadSave(){
     try{

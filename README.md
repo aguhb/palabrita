@@ -16,7 +16,7 @@ Al abrir el juego se elige quién juega y se pone el PIN; cada uno tiene su prop
 
 - PIN de 6 números; el servidor solo guarda su huella y el celular guarda un pase que vence a los 90 días.
 - Cada 5 intentos fallidos se bloquea, cada vez por más tiempo.
-- No hay registro desde el juego: un jugador nuevo necesita un código de invitación cargado en la base.
+- No hay registro desde el juego: los jugadores se cargan en la base. Quien no tiene PIN lo crea al entrar (o necesita un código, si se le cargó una invitación).
 
 ## Palabras
 
