@@ -26,7 +26,8 @@
   }
   body{
     display:flex;flex-direction:column;
-    height:100dvh;height:100vh;
+    height:100vh;
+    height:100dvh; /* alto visible real; va después para pisar a 100vh */
     overflow:hidden;
   }
   header{
@@ -53,25 +54,29 @@
     display:flex;flex-direction:column;
     align-items:center;justify-content:center;
     min-height:0;
+    container-type:size;
     padding:6px 8px;
     gap:6px;
   }
   #board{
     display:grid;
-    grid-template-rows:repeat(6,1fr);
+    grid-template-rows:repeat(6,minmax(0,1fr));
     gap:min(1.5vw,6px);
-    width:min(350px,88vw);
-    height:min(420px,52dvh,52vh);
+    /* el ancho sale del alto libre en main, así nunca empuja al teclado */
+    width:min(350px,88vw,calc((100cqh - 50px) * 5 / 6));
+    aspect-ratio:5/6;
     margin:0 auto;
   }
   .row{
+    min-height:0;
     display:grid;
     grid-template-columns:repeat(5,1fr);
     gap:min(1.5vw,6px);
   }
   .tile{
     display:flex;align-items:center;justify-content:center;
-    font-size:clamp(20px,6.5vw,32px);
+    min-height:0;
+    font-size:clamp(16px,min(6.5vw,4vh),32px);
     font-weight:700;
     border:2px solid var(--border);
     border-radius:4px;
@@ -117,7 +122,7 @@
   .key{
     flex:1;
     max-width:44px;
-    height:clamp(40px,11vh,52px);
+    height:clamp(40px,7.5vh,52px);
     display:flex;align-items:center;justify-content:center;
     background:var(--key-bg);color:var(--fg);
     border:none;border-radius:4px;
@@ -165,7 +170,6 @@
   }
   #modal{position:relative;}
   @media (max-height:580px){
-    #board{height:46dvh;}
     .key{height:36px;}
   }
 </style>
