@@ -4,6 +4,7 @@ Un Wordle propio y sencillo, en español, pensado para que funcione bien en el c
 
 - Una palabra de 5 letras nueva cada día (la misma para todos).
 - 6 intentos, teclado en pantalla y teclado físico.
+- Tocando una casilla del intento actual se edita esa letra (con teclado físico, flechas ← →).
 - Al terminar: botón para **copiar** el resultado y para **compartirlo por WhatsApp**.
 - Guarda el progreso del día en el navegador.
 
