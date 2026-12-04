@@ -204,31 +204,19 @@
   </div>
 </div>
 
+<script src="words.js"></script>
 <script>
 (function(){
   "use strict";
 
-  var WORDS = ["PLAZA","MUNDO","FUEGO","VERDE","NEGRO","VIAJE","PERRO","GATOS","CARTA","NOCHE",
-  "TARDE","PLATO","VASOS","MESAS","SILLA","LIBRO","PAPEL","LUGAR","FRASE","PODER",
-  "SABER","QUEDO","QUISO","VIENE","LLEGA","SALIR","DEJAR","PASAR","TOMAR","HABLA",
-  "CANTO","BAILE","FUERA","PUEDE","VUELO","CIELO","PLAYA","RATON","CAMPO","ROSAS",
-  "ARBOL","NUBES","FRIOS","CALOR","DULCE","SALSA","PASTA","TORTA","PANES","LECHE",
-  "QUESO","CARNE","PESCA","FRUTA","LIMON","MANGO","PERAS","PAPAS","ARROZ","HUEVO",
-  "POLLO","VACAS","CABRA","OVEJA","LOBOS","TIGRE","PECES","AGUAS","MARES","MONTE",
-  "VALLE","ISLAS","BARCO","COCHE","AVION","MOTOR","RUEDA","CALLE","AHORA","NUNCA",
-  "TODOS","TODAS","OTROS","MUCHO","POCOS","GENTE","JOVEN","VIEJO","NUEVO","LARGO",
-  "CORTO","ALTOS","BAJOS","GORDO","FLACO","DEBIL","LENTO","CLARO","SUCIO","FELIZ",
-  "ENOJO","MIEDO","AMADO","AMIGA","AMIGO","NOVIA","NOVIO","MADRE","PADRE","HIJOS",
-  "HIJAS","PRIMO","PRIMA","NIETO","NIETA","BESOS","RISAS","COMER","BEBER","NADAR",
-  "VOLAR","MIRAR","TOCAR","JUGAR","GANAR","TENER","VENIR","SUBIR","BAJAR","ABRIR",
-  "LAVAR","PAGAR","BANCO","CLASE","LAPIZ","PARED","TECHO","PISOS","CASAS"];
-
-  var VALID = new Set(WORDS);
+  var VALID = new Set(VALIDAS);
 
   var EPOCH = new Date(2026,0,1).getTime();
   var dayIndex = Math.floor((Date.now() - EPOCH) / 86400000);
-  var answer = WORDS[((dayIndex % WORDS.length) + WORDS.length) % WORDS.length];
   var dayNumber = dayIndex + 1;
+  var answer = SOLUCIONES[((dayIndex % SOLUCIONES.length) + SOLUCIONES.length) % SOLUCIONES.length];
+  // El #338 ya se estaba jugando cuando cambió la lista: conserva su palabra.
+  if(dayNumber === 338) answer = "HUEVO";
 
   var MAX_ROWS = 6, WORD_LEN = 5;
   var board = document.getElementById("board");
@@ -280,7 +268,7 @@
 
   var KEY_ROWS = [
     "Q W E R T Y U I O P".split(" "),
-    "A S D F G H J K L".split(" "),
+    "A S D F G H J K L Ñ".split(" "),
     ["ENTER","Z","X","C","V","B","N","M","BACK"]
   ];
   var keyEls = {};
@@ -489,7 +477,10 @@
     var k = e.key;
     if(k === "Enter"){ handleKey("ENTER"); }
     else if(k === "Backspace"){ handleKey("BACK"); }
-    else if(/^[a-zA-Z]$/.test(k)){ handleKey(k.toUpperCase()); }
+    else if(!e.ctrlKey && !e.metaKey && !e.altKey && /^[a-zñáéíóúü]$/i.test(k)){
+      k = k.toUpperCase();
+      handleKey(k === "Ñ" ? k : k.normalize("NFD")[0]);
+    }
   });
 
   function restoreIfAny(){

@@ -7,4 +7,19 @@ Un Wordle propio y sencillo, en español, pensado para que funcione bien en el c
 - Al terminar: botón para **copiar** el resultado y para **compartirlo por WhatsApp**.
 - Guarda el progreso del día en el navegador.
 
-Es una sola página (`index.html`), sin dependencias. Se publica con GitHub Pages.
+La página es `index.html` y las palabras están en `words.js`. Se publica con GitHub Pages.
+
+## Palabras
+
+- Se acepta cualquier palabra de 5 letras del diccionario, incluidos plurales y conjugaciones. Las tildes no cuentan; la Ñ sí.
+- Las soluciones son solo palabras frecuentes en su forma básica, sin nombres propios ni groserías.
+
+Para regenerar la lista (las exclusiones se editan en `tools/excluir.txt`):
+
+    python3 tools/build_words.py es_AR.dic es_AR.aff es_full.txt /usr/share/dict/spanish
+
+## Fuentes y licencias
+
+- Diccionario `es_AR` de [RLA-ES](https://github.com/sbosio/rla-es), tomado de [LibreOffice/dictionaries](https://github.com/LibreOffice/dictionaries/tree/master/es) (GPL 3+ / LGPL 3+ / MPL 1.1+).
+- Frecuencias de [hermitdave/FrequencyWords](https://github.com/hermitdave/FrequencyWords) (contenido CC BY-SA 4.0). La selección de soluciones deriva de ellas y se comparte con esa misma licencia.
+- Lista `spanish` del paquete Debian `wspanish` (dominio público).
