@@ -61,6 +61,8 @@ var Marcador = (function(){
         escribir("pendientes3", (leer("pendientes3") || []).filter(function(x){
           return !(x.dia === p.dia && x.nombre === p.nombre);
         }));
+        // lo rechazado no se tira: queda guardado en el celular por si hay que recuperarlo
+        if(!r.ok) escribir("rechazadas", (leer("rechazadas") || []).concat(p));
         estado(r.ok ? "Guardado en el marcador." : "El marcador no aceptó esta partida.");
         return enviar();
       }
@@ -381,6 +383,7 @@ var Marcador = (function(){
     // datos del marcador de hoy (después de subir lo pendiente); null si no hay conexión
     hoy: function(){
       if(!sesion()) return Promise.resolve(null);
+      if(datos) return Promise.resolve(datos); // ya cargado (se descarta al terminar una partida)
       return enviar().then(function(){ return con("marcador"); }).then(function(r){
         if(!r.ok) return null;
         datos = r;

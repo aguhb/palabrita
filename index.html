@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://wordle-marcador.aguhb.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Palabrita</title>
 <style>
@@ -354,16 +355,17 @@
   <div class="moth"><span id="help-moth"></span><p>La polilla opina de cada intento. No da pistas, solo critica.<br><button class="link" id="moth-toggle" type="button"></button></p></div>
 </dialog>
 
-<script src="words.js?v=12"></script>
-<script src="marcador.js?v=12"></script>
-<script src="polilla.js?v=12"></script>
+<script src="words.js?v=13"></script>
+<script src="marcador.js?v=13"></script>
+<script src="polilla.js?v=13"></script>
 <script>
 (function(){
   "use strict";
 
   var VALID = new Set(VALIDAS);
 
-  var EPOCH = new Date(2026,0,1).getTime();
+  // medianoche del 1/1/2026 en Argentina: el día cambia a la misma hora en todos los celulares y en el servidor
+  var EPOCH = Date.UTC(2026, 0, 1, 3);
   var dayIndex = Math.floor((Date.now() - EPOCH) / 86400000);
   var dayNumber = dayIndex + 1; // interno: elige la palabra y la identifica en el marcador
   var edicion = dayNumber - 337; // el que se muestra: Palabrita #1 fue el 4/12/2026

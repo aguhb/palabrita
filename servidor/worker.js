@@ -1,10 +1,12 @@
-// Marcador del Wordle: Cloudflare Worker con base D1 (binding DB) y secreto PEPPER.
+// Marcador de Palabrita: Cloudflare Worker con base D1 (binding DB) y secreto PEPPER.
 const PASE_MS = 90 * 86400000;
 const CABECERAS = {
   "Content-Type": "application/json; charset=utf-8",
-  "Access-Control-Allow-Origin": "*",
-  "Cache-Control": "no-store"
+  "Access-Control-Allow-Origin": "https://aguhb.github.io", // solo el juego puede usarlo desde un navegador
+  "Cache-Control": "no-store",
+  "X-Content-Type-Options": "nosniff"
 };
+const MAX_CUERPO = 2000; // ningún pedido legítimo pesa más
 const responder = (datos) => new Response(JSON.stringify(datos), { headers: CABECERAS });
 const diaActual = () => Math.floor((Date.now() - Date.UTC(2026, 0, 1, 3)) / 86400000) + 1;
 
@@ -138,7 +140,10 @@ export default {
           conCodigo: lista.filter((j) => j.nuevo && j.invitado).map((j) => j.nombre)
         });
       }
-      const p = JSON.parse(await request.text());
+      const texto = await request.text();
+      if (texto.length > MAX_CUERPO) return responder({ ok: false, error: "datos" });
+      const p = JSON.parse(texto);
+      if (!p || typeof p !== "object") return responder({ ok: false, error: "datos" });
       if (p.accion === "entrar") return responder(await entrar(env, p));
       const quien = await duenioDelPase(env, p.pase);
       if (!quien) return responder({ ok: false, error: "pase" });
