@@ -252,6 +252,12 @@ var Polilla = (function(){
       "Sos la primera persona en terminar. Que los demás te persigan.",
       "Todavía no jugó nadie más. Presioná un poquito."
     ],
+    practica: [
+      "Modo práctica. Acá nadie te ve. Bueno, yo sí.",
+      "Práctica. Equivocate tranqui, que no cuenta. Igual me río.",
+      "Entrenamiento. La palabra es siempre la misma y aun así te puede costar.",
+      "Práctica, ¿eh? Muy bien. Los grandes también entrenan. Vos, más."
+    ],
     callarse: [
       "Bueno, me callo. Si me extrañás, tocá el '?'.",
       "Ok, silencio. Igual te estoy mirando."

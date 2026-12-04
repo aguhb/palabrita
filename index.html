@@ -293,7 +293,7 @@
 <body>
 
 <header>
-  <button class="icon-btn" id="score-btn" type="button" aria-label="Marcador">
+  <button class="icon-btn solo-juego" id="score-btn" type="button" aria-label="Marcador">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg>
   </button>
   <div class="title">
@@ -322,10 +322,14 @@
   <p id="attempts-line"></p>
   <div class="moth-line" id="moth-line" hidden></div>
   <div id="share-grid" aria-hidden="true"></div>
-  <p class="next" id="next-line"></p>
-  <p id="save-line" role="status"></p>
-  <button class="link" id="open-score" type="button">Ver el marcador</button>
-  <div class="modal-btns">
+  <p class="next solo-juego" id="next-line"></p>
+  <p class="solo-juego" id="save-line" role="status"></p>
+  <button class="link solo-juego" id="open-score" type="button">Ver el marcador</button>
+  <div class="modal-btns solo-practica" hidden>
+    <a class="btn" href="?practica">Otra vez</a>
+    <a class="btn" href="./">Volver al juego</a>
+  </div>
+  <div class="modal-btns solo-juego">
     <button class="btn" id="copy-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><span aria-live="polite">Copiar</span></button>
     <a class="btn whatsapp" id="whatsapp-btn" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10.5 13.5M21 3l-6.5 18-4-7.5L3 9.500z"/></svg>WhatsApp</a>
   </div>
@@ -353,11 +357,12 @@
   <div class="example"><div class="tile absent">Z</div><p>No está en la palabra.</p></div>
   <p class="tip">Tocá cualquier casilla de tu intento para cambiar esa letra.</p>
   <div class="moth"><span id="help-moth"></span><p>La polilla opina de cada intento. No da pistas, solo critica.<br><button class="link" id="moth-toggle" type="button"></button></p></div>
+  <p class="tip"><a class="link solo-juego" href="?practica">Jugar una partida de práctica</a><a class="link solo-practica" href="./" hidden>Volver al juego del día</a></p>
 </dialog>
 
-<script src="words.js?v=13"></script>
-<script src="marcador.js?v=13"></script>
-<script src="polilla.js?v=13"></script>
+<script src="words.js?v=14"></script>
+<script src="marcador.js?v=14"></script>
+<script src="polilla.js?v=14"></script>
 <script>
 (function(){
   "use strict";
@@ -369,10 +374,13 @@
   var dayIndex = Math.floor((Date.now() - EPOCH) / 86400000);
   var dayNumber = dayIndex + 1; // interno: elige la palabra y la identifica en el marcador
   var edicion = dayNumber - 337; // el que se muestra: Palabrita #1 fue el 4/12/2026
+  // ?practica: siempre la misma palabra, sin jugador, sin guardar nada y sin marcador
+  var practica = /[?&]practica(&|=|$)/.test(location.search);
   var answer = SOLUCIONES[((dayIndex % SOLUCIONES.length) + SOLUCIONES.length) % SOLUCIONES.length];
 
   // reinicio del 4/12/2026: ese día lleva otra palabra
   if(dayNumber === 338) answer = SOLUCIONES[641];
+  if(practica) answer = "CASAS"; // nunca es la palabra del día: las soluciones van en singular
 
   var MAX_ROWS = 6, WORD_LEN = 5;
   var board = document.getElementById("board");
@@ -393,6 +401,7 @@
   var saveKey = "wordle-es-v4-save"; // se completa con el nombre del jugador
 
   function loadSave(){
+    if(practica) return null;
     try{
       var raw = localStorage.getItem(saveKey);
       if(!raw) return null;
@@ -402,6 +411,7 @@
     }catch(e){ return null; }
   }
   function save(){
+    if(practica) return;
     try{
       localStorage.setItem(saveKey, JSON.stringify({
         day: dayNumber, row: state.row, grid: state.grid, finished: state.finished, won: state.won
@@ -634,7 +644,7 @@
     var over = won || state.row >= MAX_ROWS;
     state.finished = over;
     save(); // antes de animar: recargar a mitad del giro no pierde el intento
-    if(over) Marcador.partida(dayNumber, state.results);
+    if(over && !practica) Marcador.partida(dayNumber, state.results);
     paint();
 
     state.rowsEls[r].forEach(function(tile, i){
@@ -783,7 +793,14 @@
   buildBoard();
   buildKeyboard();
   paint();
-  Marcador.elegir(function(nombre){
+  if(practica){
+    document.getElementById("day-info").textContent = "Partida de práctica";
+    Array.prototype.forEach.call(document.querySelectorAll(".solo-juego"), function(e){ e.hidden = true; });
+    Array.prototype.forEach.call(document.querySelectorAll(".solo-practica"), function(e){ e.hidden = false; });
+    state.busy = false;
+    paint();
+    setTimeout(function(){ Polilla.decir("practica"); }, 600);
+  } else Marcador.elegir(function(nombre){
     saveKey += "-" + nombre;
     jugador = nombre;
     document.getElementById("day-info").textContent = "#" + edicion + " · " + nombre;

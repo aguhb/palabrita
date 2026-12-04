@@ -10,6 +10,10 @@ Un juego de adivinar la palabra del día, en español, pensado para que funcione
 
 La página es `index.html`, las palabras están en `words.js` y el marcador en `marcador.js`. Se publica con GitHub Pages.
 
+## Práctica
+
+`?practica` (desde la ayuda): partida con la palabra fija CASAS, sin jugador, sin guardar nada y sin marcador.
+
 ## La polilla
 
 `polilla.js`: un personaje que opina (con veneno) de cada intento, saluda picanteando con el rival y deja un comentario al final. Nunca da pistas. Se calla tocándola o desde la ayuda. Para sumar frases, agregarlas a la categoría que corresponda en `F`.
