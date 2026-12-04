@@ -285,14 +285,15 @@
 
   var EPOCH = new Date(2026,0,1).getTime();
   var dayIndex = Math.floor((Date.now() - EPOCH) / 86400000);
-  var dayNumber = dayIndex + 1;
+  var dayNumber = dayIndex + 1; // interno: elige la palabra y la identifica en el marcador
+  var edicion = dayNumber - 337; // el que se muestra: Palabrita #1 fue el 4/12/2026
   var answer = SOLUCIONES[((dayIndex % SOLUCIONES.length) + SOLUCIONES.length) % SOLUCIONES.length];
 
   var MAX_ROWS = 6, WORD_LEN = 5;
   var board = document.getElementById("board");
   var messageEl = document.getElementById("message");
   var keyboardEl = document.getElementById("keyboard");
-  document.getElementById("day-info").textContent = "La palabra del día · #" + dayNumber;
+  document.getElementById("day-info").textContent = "La palabra del día · #" + edicion;
 
   var state = {
     row: 0, col: 0,
@@ -565,7 +566,7 @@
   var EMOJI = {correct:"🟩", present:"🟨", absent:"⬜"};
   function buildShareText(){
     var tries = state.won ? state.row : "X";
-    var header = "Palabrita #" + dayNumber + " " + tries + "/" + MAX_ROWS;
+    var header = "Palabrita #" + edicion + " " + tries + "/" + MAX_ROWS;
     var grid = state.results.map(function(row){
       return row.map(function(s){ return EMOJI[s]; }).join("");
     }).join("\n");
@@ -685,7 +686,7 @@
   Marcador.elegir(function(nombre){
     if(nombre){
       saveKey += "-" + nombre;
-      document.getElementById("day-info").textContent = "#" + dayNumber + " · " + nombre;
+      document.getElementById("day-info").textContent = "#" + edicion + " · " + nombre;
     }
     state.busy = false;
     restoreIfAny();
