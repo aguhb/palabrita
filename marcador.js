@@ -287,7 +287,7 @@ var Marcador = (function(){
     cuerpo.appendChild(filtro);
 
     var orden = datos.jugadores.slice().sort(function(a,b){ return res.st[b].ganados - res.st[a].ganados; });
-    var lider = "Todavía no hay duelos: hace falta que jueguen los dos el mismo día.";
+    var lider = "Todavía no hay duelos: hace falta que jueguen al menos dos el mismo día.";
     if(res.duelos && orden.length > 1){
       var a = res.st[orden[0]].ganados, b = res.st[orden[1]].ganados;
       lider = a === b ? "Van empatados, " + a + " a " + b + "." : "Va ganando " + orden[0] + ", " + a + " a " + b + ".";

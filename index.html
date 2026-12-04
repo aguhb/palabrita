@@ -211,7 +211,7 @@
   }
   #who h2{margin:0;font-size:22px;letter-spacing:-.01em;}
   #who p{color:#54545a;}
-  #who .chips{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0 0;}
+  #who .chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:10px;margin:20px 0 0;}
   .jugador{
     display:flex;flex-direction:column;align-items:center;gap:8px;
     padding:14px 8px 10px;background:transparent;color:var(--tinta);
@@ -223,7 +223,8 @@
     background:var(--correct);color:#fff;font-size:32px;font-weight:800;
     transition:transform .35s var(--out);
   }
-  .jugador:nth-child(2n) .ficha{background:var(--present);}
+  .jugador:nth-child(2) .ficha{background:var(--present);}
+  .jugador:nth-child(3) .ficha{background:#4a6c9e;}
   @media (hover:hover){.jugador:hover{border-color:#a9a9a4;}}
   .jugador:active{transform:scale(.96);}
   .jugador[aria-pressed="true"]{border-color:var(--tinta);background:#fff;}
@@ -319,8 +320,8 @@
   <p class="tip">Tocá cualquier casilla de tu intento para cambiar esa letra.</p>
 </dialog>
 
-<script src="words.js?v=8"></script>
-<script src="marcador.js?v=8"></script>
+<script src="words.js?v=9"></script>
+<script src="marcador.js?v=9"></script>
 <script>
 (function(){
   "use strict";
