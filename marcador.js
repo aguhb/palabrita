@@ -136,7 +136,7 @@ var Marcador = (function(){
     }
   }
 
-  // Selector de jugador. Quien ya entró en este celular pasa con un toque.
+  // Selector de jugador: pide el PIN siempre.
   function selector(caja, listo){
     var elegido = null, dibujado = "";
     function mensaje(texto){ caja.textContent = ""; caja.appendChild(el("p", "", texto)); }
@@ -157,7 +157,6 @@ var Marcador = (function(){
       [pin, error, fila].forEach(function(x){ paso.appendChild(x); });
       nombres.forEach(function(n){
         var b = boton(n, "btn", function(){
-          if(recordado && recordado.nombre === n) return listo(n);
           elegido = n;
           Array.prototype.forEach.call(quienes.children, function(x){ x.setAttribute("aria-pressed", x === b); });
           paso.hidden = false; error.textContent = ""; pin.value = ""; pin.focus();
@@ -169,6 +168,8 @@ var Marcador = (function(){
       form.addEventListener("submit", function(e){
         e.preventDefault();
         if(!elegido || !pin.value){ error.textContent = "Escribí tu PIN."; return; }
+        // mismo PIN que la última vez en este celular: entra sin esperar a la red
+        if(recordado && recordado.nombre === elegido && recordado.pin === pin.value) return listo(elegido);
         entrar.disabled = true; entrar.textContent = "Entrando…"; error.textContent = "";
         pedir({accion:"entrar", nombre:elegido, pin:pin.value}).then(function(r){
           entrar.disabled = false; entrar.textContent = "Entrar";
