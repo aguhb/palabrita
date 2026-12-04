@@ -269,7 +269,7 @@ var Polilla = (function(){
   };
 
   var silencio = leer("polilla-silencio") === true;
-  var caja, texto, reloj, interactuo = false, finales = {};
+  var caja, texto, reloj, interactuo = false, finales = {}; // caja: la barra de arriba
 
   function leer(k){ try{ return JSON.parse(localStorage.getItem("wordle-es-" + k)); }catch(e){ return null; } }
   function escribir(k, v){ try{ localStorage.setItem("wordle-es-" + k, JSON.stringify(v)); }catch(e){} }
@@ -301,21 +301,22 @@ var Polilla = (function(){
       '<circle cx="36" cy="21" r="3.6" fill="#f6f6f4" stroke="#19191b" stroke-width="1.4"/>' +
       '<path d="M31.6 21h0.8" stroke="#19191b" stroke-width="1.4"/>' +
       '<circle class="ojo" cx="28.6" cy="21.4" r="1.4" fill="#19191b"/><circle class="ojo" cx="36.6" cy="21.4" r="1.4" fill="#19191b"/>' +
+      '<path class="parpado" d="M25.6 21.4q2.4 1.6 4.8 0M33.6 21.4q2.4 1.6 4.8 0" fill="none" stroke="#19191b" stroke-width="1.3" stroke-linecap="round"/>' +
       '<path d="M29 26.5c1.6 1.3 4.5 1.3 6.4-0.6" fill="none" stroke="#19191b" stroke-width="1.3" stroke-linecap="round"/>' +
     '</svg>';
   }
 
   function mostrar(t){
     texto.textContent = t;
-    caja.classList.remove("visible");
+    caja.classList.remove("hablando");
     void caja.offsetWidth; // reinicia la entrada si ya estaba hablando
-    caja.classList.add("visible");
+    caja.classList.add("hablando");
     clearTimeout(reloj);
     reloj = setTimeout(callar, 2800 + t.length * 55);
   }
   function callar(){
     clearTimeout(reloj);
-    if(caja) caja.classList.remove("visible");
+    if(caja) caja.classList.remove("hablando");
   }
   function decir(cat, vars){
     if(silencio || !caja) return false;
@@ -323,16 +324,23 @@ var Polilla = (function(){
     return true;
   }
 
+  function marcarSilencio(){
+    caja.classList.toggle("callada", silencio);
+    var bicho = caja.querySelector(".bicho");
+    bicho.setAttribute("aria-label", silencio ? "Despertar a la polilla" : "Callar a la polilla");
+    var b = document.getElementById("moth-toggle");
+    if(b) b.textContent = silencio ? "Despertar a la polilla" : "Callar a la polilla";
+  }
+
   function alternar(){
     if(silencio){
       silencio = false; escribir("polilla-silencio", false);
       decir("volver");
     } else {
-      mostrar(frase("callarse"));
       silencio = true; escribir("polilla-silencio", true);
+      mostrar(frase("callarse"));
     }
-    var b = document.getElementById("moth-toggle");
-    if(b) b.textContent = silencio ? "Despertar a la polilla" : "Callar a la polilla";
+    marcarSilencio();
     return silencio;
   }
 
@@ -422,27 +430,26 @@ var Polilla = (function(){
   }
 
   return {
-    iniciar: function(contenedor){
-      caja = document.createElement("div");
-      caja.id = "polilla";
+    iniciar: function(barra){
+      caja = barra;
       var bicho = document.createElement("button");
       bicho.type = "button";
       bicho.className = "bicho";
-      bicho.setAttribute("aria-label", "Callar a la polilla");
       bicho.innerHTML = dibujo();
       bicho.addEventListener("click", alternar);
+      document.getElementById("moth-slot").replaceWith(bicho);
       texto = document.createElement("p");
       texto.className = "dicho";
       texto.setAttribute("role", "status");
       texto.addEventListener("click", callar);
-      caja.appendChild(bicho);
+      var cola = document.createElement("span");
+      cola.className = "cola";
+      cola.setAttribute("aria-hidden", "true");
+      caja.appendChild(cola);
       caja.appendChild(texto);
-      contenedor.appendChild(caja);
       var b = document.getElementById("moth-toggle");
-      if(b){
-        b.textContent = silencio ? "Despertar a la polilla" : "Callar a la polilla";
-        b.addEventListener("click", alternar);
-      }
+      if(b) b.addEventListener("click", alternar);
+      marcarSilencio();
     },
     decir: decir,
     callar: function(){ interactuo = true; callar(); },
