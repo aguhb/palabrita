@@ -166,14 +166,8 @@
   #result-bar .btn{flex:0 1 260px;background:var(--fg);color:var(--bg);}
 
   #score h2{margin-bottom:18px;}
-  #who h2{margin-inline:0;}
-  #who .btn{min-height:56px;}
-  #who input + input{margin-top:8px;}
-  #who form p:not(.error){margin-bottom:10px;}
   input::placeholder{letter-spacing:.05em;}
   [hidden]{display:none!important;}
-  #who #guest-btn{margin-top:10px;color:var(--muted);font-size:14px;}
-  #who .error{margin-top:8px;min-height:21px;color:#ffb4a8;}
   .chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;}
   .chips .btn[aria-pressed="true"]{background:var(--fg);color:var(--bg);}
   .filtro{margin:20px 0 12px;}
@@ -186,7 +180,6 @@
   }
   input::placeholder{color:var(--muted);}
   .btn:disabled{opacity:.6;cursor:default;}
-  .btn.principal,#score form .btn[type="submit"]{background:var(--correct);color:#fff;}
   #score .error{margin-top:8px;min-height:21px;color:#ffb4a8;}
   .link{background:none;border:0;padding:8px 4px;color:var(--fg);text-decoration:underline;text-underline-offset:3px;}
   .hoy{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:12px;}
@@ -198,6 +191,56 @@
   th,td{padding:7px 4px;border-bottom:1px solid var(--border);}
   th[scope="row"]{text-align:left;font-weight:400;color:var(--muted);}
   #save-line{margin-top:6px;font-size:13px;}
+  /* Primera pantalla: un globo de diálogo que sale del nombre del juego */
+  #who{
+    width:min(340px,calc(100% - 32px));max-height:calc(100dvh - 16px);
+    margin:auto;padding:16px 0 0;
+    background:transparent;border-radius:0;box-shadow:none;overflow:auto;
+  }
+  #who::backdrop{background:rgba(9,9,10,.8);}
+  #who[open]{animation:globo .45s var(--out);transform-origin:50% 0;}
+  @keyframes globo{from{opacity:0;transform:translateY(-12px) scale(.86);}}
+  .globo{
+    --tinta:#19191b;
+    position:relative;padding:26px 20px 22px;
+    background:#f6f6f4;color:var(--tinta);border-radius:28px;
+  }
+  .globo::before{
+    content:"";position:absolute;top:-15px;left:50%;width:36px;height:16px;transform:translateX(-50%);
+    background:inherit;clip-path:path("M0 16C10 15 13 2 18 0C23 2 26 15 36 16Z");
+  }
+  #who h2{margin:0;font-size:22px;letter-spacing:-.01em;}
+  #who p{color:#54545a;}
+  #who .chips{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0 0;}
+  .jugador{
+    display:flex;flex-direction:column;align-items:center;gap:8px;
+    padding:14px 8px 10px;background:transparent;color:var(--tinta);
+    border:2px solid #dededa;border-radius:18px;font-size:16px;font-weight:700;
+    transition:border-color .15s ease, background-color .15s ease, opacity .2s ease, transform .15s var(--out);
+  }
+  .jugador .ficha{
+    display:grid;place-items:center;width:64px;height:64px;border-radius:14px;
+    background:var(--correct);color:#fff;font-size:32px;font-weight:800;
+    transition:transform .35s var(--out);
+  }
+  .jugador:nth-child(2n) .ficha{background:var(--present);}
+  @media (hover:hover){.jugador:hover{border-color:#a9a9a4;}}
+  .jugador:active{transform:scale(.96);}
+  .jugador[aria-pressed="true"]{border-color:var(--tinta);background:#fff;}
+  .jugador[aria-pressed="true"] .ficha{transform:rotate(-6deg) scale(1.06);}
+  .chips.elegido .jugador[aria-pressed="false"]{opacity:.5;}
+  #who form > div:last-child{margin-top:16px;}
+  #who form p:not(.error){margin-bottom:10px;}
+  #who input{color:var(--tinta);caret-color:var(--tinta);background:#fff;border-color:#c4c4bf;border-radius:14px;}
+  #who input::placeholder{color:#6c6c72;letter-spacing:.05em;}
+  #who input + input{margin-top:8px;}
+  #who :focus-visible{outline-color:var(--tinta);}
+  #who .error{min-height:21px;margin-top:8px;color:#a8281c;}
+  #who .modal-btns{margin-top:6px;}
+  #who .btn{min-height:52px;border-radius:14px;}
+  #who .btn.principal{background:var(--tinta);color:#fff;}
+  #who .link{color:var(--tinta);}
+  #who h2:focus{outline:none;}
   .example{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;margin-top:12px;text-align:left;}
   .example .tile{width:44px;height:44px;font-size:22px;}
   #help p.tip{margin-top:18px;}
@@ -254,9 +297,10 @@
 </dialog>
 
 <dialog id="who" aria-labelledby="who-title">
-  <h2 id="who-title" tabindex="-1" autofocus>¿Quién va a jugar?</h2>
-  <div id="who-body"></div>
-  <button class="link" id="guest-btn" type="button">Jugar sin marcador</button>
+  <div class="globo">
+    <h2 id="who-title" tabindex="-1" autofocus>¿Quién va a jugar?</h2>
+    <div id="who-body"></div>
+  </div>
 </dialog>
 
 <dialog id="score" aria-labelledby="score-title">
@@ -275,8 +319,8 @@
   <p class="tip">Tocá cualquier casilla de tu intento para cambiar esa letra.</p>
 </dialog>
 
-<script src="words.js?v=7"></script>
-<script src="marcador.js?v=7"></script>
+<script src="words.js?v=8"></script>
+<script src="marcador.js?v=8"></script>
 <script>
 (function(){
   "use strict";
@@ -684,10 +728,8 @@
   buildKeyboard();
   paint();
   Marcador.elegir(function(nombre){
-    if(nombre){
-      saveKey += "-" + nombre;
-      document.getElementById("day-info").textContent = "#" + edicion + " · " + nombre;
-    }
+    saveKey += "-" + nombre;
+    document.getElementById("day-info").textContent = "#" + edicion + " · " + nombre;
     state.busy = false;
     restoreIfAny();
     paint();

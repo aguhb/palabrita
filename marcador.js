@@ -159,7 +159,8 @@ var Marcador = (function(){
       var fila = el("div", "modal-btns"); fila.appendChild(entrar);
       [ayuda, pin, repetir, error, fila].forEach(function(x){ paso.appendChild(x); });
       nombres.forEach(function(n){
-        var b = boton(n, "btn", function(){
+        var b = boton("", "jugador", function(){
+          quienes.classList.add("elegido");
           elegido = n;
           Array.prototype.forEach.call(quienes.children, function(x){ x.setAttribute("aria-pressed", x === b); });
           var nuevo = sinPin.indexOf(n) >= 0;
@@ -167,6 +168,9 @@ var Marcador = (function(){
           entrar.textContent = nuevo ? "Crear PIN" : "Entrar";
           paso.hidden = false; error.textContent = ""; pin.value = repetir.value = ""; pin.focus();
         });
+        var ficha = el("span", "ficha", n.charAt(0));
+        ficha.setAttribute("aria-hidden", "true");
+        b.appendChild(ficha); b.appendChild(el("span", "", n));
         b.setAttribute("aria-pressed", "false");
         quienes.appendChild(b);
       });
@@ -210,14 +214,13 @@ var Marcador = (function(){
     function terminar(nombre){
       if(decidido) return;
       decidido = true;
-      activo = !!nombre;
+      activo = true;
       quien.close();
       listo(nombre);
       enviar();
     }
     quien.addEventListener("cancel", function(e){ e.preventDefault(); });
     quien.addEventListener("close", function(){ if(!decidido) quien.showModal(); });
-    document.getElementById("guest-btn").addEventListener("click", function(){ terminar(null); });
     quien.showModal();
     selector(document.getElementById("who-body"), terminar);
   }
@@ -228,12 +231,6 @@ var Marcador = (function(){
     location.reload();
   }
 
-  function vistaSinJugador(){
-    aviso("Estás jugando sin marcador.");
-    var fila = el("div", "modal-btns");
-    fila.appendChild(boton("Elegir jugador", "btn", function(){ location.reload(); }));
-    cuerpo.appendChild(fila);
-  }
 
   function vistaTabla(){
     if(datos) pintar(); else aviso("Cargando el marcador…");
@@ -325,7 +322,7 @@ var Marcador = (function(){
     var otro = document.querySelector("dialog[open]");
     if(otro && otro !== dialog) otro.close();
     if(!dialog.open) dialog.showModal();
-    if(sesion()) vistaTabla(); else vistaSinJugador();
+    if(sesion()) vistaTabla();
   }
 
   return {
@@ -350,7 +347,7 @@ var Marcador = (function(){
       }).join(",")};
       datos = null;
       encolar();
-      if(sesion()) enviar(); else estado("Partida sin marcador: no se guarda en la tabla.");
+      enviar();
     }
   };
 })();
