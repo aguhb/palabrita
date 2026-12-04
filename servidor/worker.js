@@ -1,5 +1,5 @@
 // Marcador del Wordle: Cloudflare Worker con base D1 (binding DB) y secreto PEPPER.
-const MAX_FALLOS = 5, BLOQUEO_MS = 15 * 60 * 1000;
+const PASE_MS = 90 * 86400000;
 const CABECERAS = {
   "Content-Type": "application/json; charset=utf-8",
   "Access-Control-Allow-Origin": "*",
@@ -8,36 +8,79 @@ const CABECERAS = {
 const responder = (datos) => new Response(JSON.stringify(datos), { headers: CABECERAS });
 const diaActual = () => Math.floor((Date.now() - Date.UTC(2026, 0, 1, 3)) / 86400000) + 1;
 
-async function huella(env, nombre, pin) {
-  const bytes = new TextEncoder().encode(env.PEPPER + "|" + nombre + "|" + pin);
-  const h = await crypto.subtle.digest("SHA-256", bytes);
+async function sha256(texto) {
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(texto));
   return Array.from(new Uint8Array(h), (b) => b.toString(16).padStart(2, "0")).join("");
 }
+const huella = (env, ...partes) => sha256([env.PEPPER, ...partes].join("|"));
 
-// Devuelve null si el PIN es correcto. Quien no tiene PIN lo crea al entrar por primera vez.
-async function verificar(env, p) {
-  const jugador = await env.DB.prepare("SELECT nombre, pin_hash FROM jugadores WHERE nombre = ?")
-    .bind(String(p.nombre)).first();
-  if (!jugador) return "pin";
-  const ahora = Date.now();
-  // el intento se cuenta antes de comparar, así no se esquiva con pedidos en paralelo
-  const f = await env.DB.prepare(
-    "INSERT INTO fallos (nombre, n, hasta) VALUES (?1, 1, ?2) ON CONFLICT(nombre) DO UPDATE SET " +
-    "n = CASE WHEN hasta < ?3 THEN 1 ELSE n + 1 END, " +
-    "hasta = CASE WHEN hasta < ?3 OR n < ?4 THEN ?2 ELSE hasta END RETURNING n")
-    .bind(jugador.nombre, ahora + BLOQUEO_MS, ahora, MAX_FALLOS).first();
-  if (f.n > MAX_FALLOS) return "bloqueado";
-  const pin = String(p.pin);
-  const h = await huella(env, jugador.nombre, pin);
-  let ok = jugador.pin_hash === h;
-  if (!jugador.pin_hash && p.accion === "entrar" && /^\d{4,8}$/.test(pin)) {
-    const r = await env.DB.prepare("UPDATE jugadores SET pin_hash = ? WHERE nombre = ? AND pin_hash IS NULL")
-      .bind(h, jugador.nombre).run();
-    ok = r.meta.changes === 1;
+// PIN de 6 números, sin repetidos ni escaleras
+const pinAceptable = (pin) => /^\d{6}$/.test(pin) && !/^(\d)\1{5}$/.test(pin) &&
+  !"01234567890".includes(pin) && !"09876543210".includes(pin);
+
+// Cuenta el intento antes de comparar. Cada 5 seguidos bloquea: 15 min, 1 h, 4 h, 16 h y 24 h.
+// Todo en una sola consulta, así no se esquiva con pedidos en paralelo.
+async function permitirIntento(env, clave) {
+  const fila = await env.DB.prepare(
+    "INSERT INTO fallos (nombre, n, hasta) VALUES (?1, 1, 0) ON CONFLICT(nombre) DO UPDATE SET " +
+    "n = n + 1, hasta = CASE WHEN (n + 1) % 5 = 0 " +
+    "THEN ?2 + MIN(900000 * (1 << (2 * (MIN((n + 1) / 5, 5) - 1))), 86400000) ELSE hasta END " +
+    "WHERE hasta <= ?2 RETURNING n")
+    .bind(clave, Date.now()).first();
+  return fila !== null;
+}
+
+async function duenioDelPase(env, pase) {
+  if (typeof pase !== "string" || pase.length !== 64) return null;
+  const h = await huella(env, "pase", pase);
+  const fila = await env.DB.prepare("SELECT nombre FROM pases WHERE huella = ? AND vence > ?")
+    .bind(h, Date.now()).first();
+  return fila ? { nombre: fila.nombre, huella: h } : null;
+}
+
+// Entrar: se verifica el PIN (o la invitación) y se entrega un pase. El PIN no se guarda en el celular.
+async function entrar(env, p) {
+  const j = await env.DB.prepare("SELECT * FROM jugadores WHERE nombre = ?").bind(String(p.nombre)).first();
+  if (!j) return { ok: false, error: "pin" };
+  // un celular que ya entró antes tiene su propio contador: nadie desde afuera lo puede bloquear
+  const previo = await duenioDelPase(env, p.previo);
+  const clave = previo && previo.nombre === j.nombre ? j.nombre + "#" + previo.huella : j.nombre;
+  if (!(await permitirIntento(env, clave))) return { ok: false, error: "bloqueado" };
+  const nuevo = String(p.nuevo || "");
+
+  if (!j.pin_hash) {
+    const codigo = String(p.codigo || "").trim().toUpperCase();
+    if (!j.invitacion || (await sha256(j.nombre + "|" + codigo)) !== j.invitacion) {
+      return { ok: false, error: "codigo" };
+    }
+    if (!pinAceptable(nuevo)) return { ok: false, error: "debil" };
+    const r = await env.DB.prepare(
+      "UPDATE jugadores SET pin_hash = ?, version = 1, invitacion = NULL WHERE nombre = ? AND pin_hash IS NULL")
+      .bind(await huella(env, j.nombre, nuevo), j.nombre).run();
+    if (r.meta.changes !== 1) return { ok: false, error: "pin" };
+  } else {
+    if ((await huella(env, j.nombre, String(p.pin))) !== j.pin_hash) return { ok: false, error: "pin" };
+    if (j.version < 1) { // PIN viejo de 4 números: hay que elegir uno de 6
+      await env.DB.prepare("DELETE FROM fallos WHERE nombre = ?").bind(clave).run();
+      if (!nuevo) return { ok: false, error: "actualizar" };
+      if (!pinAceptable(nuevo)) return { ok: false, error: "debil" };
+      await env.DB.prepare("UPDATE jugadores SET pin_hash = ?, version = 1 WHERE nombre = ?")
+        .bind(await huella(env, j.nombre, nuevo), j.nombre).run();
+    }
   }
-  if (!ok) return "pin";
-  await env.DB.prepare("DELETE FROM fallos WHERE nombre = ?").bind(jugador.nombre).run();
-  return null;
+
+  const pase = Array.from(crypto.getRandomValues(new Uint8Array(32)), (b) => b.toString(16).padStart(2, "0")).join("");
+  const sentencias = [
+    env.DB.prepare("DELETE FROM fallos WHERE nombre = ?").bind(clave),
+    env.DB.prepare("DELETE FROM pases WHERE vence <= ?").bind(Date.now()),
+    env.DB.prepare("INSERT INTO pases VALUES (?, ?, ?)")
+      .bind(await huella(env, "pase", pase), j.nombre, Date.now() + PASE_MS)
+  ];
+  if (previo && previo.nombre === j.nombre) {
+    sentencias.push(env.DB.prepare("DELETE FROM pases WHERE huella = ?").bind(previo.huella));
+  }
+  await env.DB.batch(sentencias);
+  return { ok: true, pase };
 }
 
 async function guardar(env, p) {
@@ -93,11 +136,11 @@ export default {
         });
       }
       const p = JSON.parse(await request.text());
-      const error = await verificar(env, p);
-      if (error) return responder({ ok: false, error });
-      if (p.accion === "entrar") return responder({ ok: true });
-      if (p.accion === "guardar") return responder(await guardar(env, p));
-      if (p.accion === "marcador") return responder(await marcador(env, p.nombre));
+      if (p.accion === "entrar") return responder(await entrar(env, p));
+      const quien = await duenioDelPase(env, p.pase);
+      if (!quien) return responder({ ok: false, error: "pase" });
+      if (p.accion === "guardar") return responder(await guardar(env, { ...p, nombre: quien.nombre }));
+      if (p.accion === "marcador") return responder(await marcador(env, quien.nombre));
       return responder({ ok: false, error: "accion" });
     } catch (e) {
       console.error(e);
