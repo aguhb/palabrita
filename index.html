@@ -168,6 +168,10 @@
   #score h2{margin-bottom:18px;}
   #who h2{margin-inline:0;}
   #who .btn{min-height:56px;}
+  #who input + input{margin-top:8px;}
+  #who form p:not(.error){margin-bottom:10px;}
+  input::placeholder{letter-spacing:.05em;}
+  [hidden]{display:none!important;}
   #who #guest-btn{margin-top:10px;color:var(--muted);font-size:14px;}
   #who .error{margin-top:8px;min-height:21px;color:#ffb4a8;}
   .chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;}
@@ -271,8 +275,8 @@
   <p class="tip">Tocá cualquier casilla de tu intento para cambiar esa letra.</p>
 </dialog>
 
-<script src="words.js?v=5"></script>
-<script src="marcador.js?v=5"></script>
+<script src="words.js?v=6"></script>
+<script src="marcador.js?v=6"></script>
 <script>
 (function(){
   "use strict";

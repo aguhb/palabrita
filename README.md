@@ -12,7 +12,10 @@ La página es `index.html`, las palabras están en `words.js` y el marcador en `
 
 ## Marcador
 
-Al abrir el juego se elige quién juega y se pone el PIN y cada uno tiene su propio tablero. El ícono de barras muestra la tabla. Las partidas se guardan en una planilla de Google mediante `tools/marcador.gs`; los nombres y PIN se editan en la pestaña `jugadores`. Gana el día quien usa menos intentos.
+Al abrir el juego se elige quién juega y se pone el PIN; cada uno tiene su propio tablero. El ícono de barras muestra la tabla. Las partidas se guardan en Cloudflare (Worker `servidor/worker.js` con base D1 `wordle-marcador`, esquema en `servidor/schema.sql`). Cada jugador crea su PIN la primera vez; solo se guarda su huella (hash). En la consola de D1:
+
+    INSERT INTO jugadores (nombre) VALUES ('Nombre');          -- sumar a alguien
+    UPDATE jugadores SET pin_hash = NULL WHERE nombre = 'Nombre';  -- olvidó el PIN Gana el día quien usa menos intentos.
 
 ## Palabras
 

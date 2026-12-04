@@ -1,7 +1,7 @@
-// Marcador compartido. Los datos viven en una planilla de Google (ver tools/marcador.gs).
+// Marcador compartido. El servidor está en servidor/worker.js (Cloudflare Workers + D1).
 var Marcador = (function(){
   "use strict";
-  var URL_API = "https://script.google.com/macros/s/AKfycbxHKIRJGzLmu5YEoiYpAlB7JgPTKbM2Jxn-rsacXtz7wnldTZ8ndWfxW31T-8N0cKsooA/exec";
+  var URL_API = "https://wordle-marcador.aguhb.workers.dev/";
   var LETRA = {correct:"c", present:"p", absent:"a"};
   var COLOR = {c:"correct", p:"present", a:"absent"};
   var ERRORES = {
@@ -14,14 +14,14 @@ var Marcador = (function(){
 
   function leer(k){ try{ return JSON.parse(localStorage.getItem("wordle-es-" + k)); }catch(e){ return null; } }
   function escribir(k, v){ try{ localStorage.setItem("wordle-es-" + k, JSON.stringify(v)); }catch(e){} }
-  function sesion(){ return activo ? leer("jugador") : null; }
+  function sesion(){ return activo ? leer("jugador2") : null; }
 
   function pedir(cuerpoPedido){
     var corte = new AbortController();
     var reloj = setTimeout(function(){ corte.abort(); }, 25000);
     var opciones = {signal:corte.signal};
     if(cuerpoPedido){
-      // text/plain evita la consulta previa de CORS, que Apps Script no responde
+      // text/plain evita una consulta previa de CORS en cada envío
       opciones.method = "POST";
       opciones.headers = {"Content-Type":"text/plain;charset=utf-8"};
       opciones.body = JSON.stringify(cuerpoPedido);
@@ -140,26 +140,32 @@ var Marcador = (function(){
   function selector(caja, listo){
     var elegido = null, dibujado = "";
     function mensaje(texto){ caja.textContent = ""; caja.appendChild(el("p", "", texto)); }
-    function dibujar(nombres){
-      if(String(nombres) === dibujado) return;
-      dibujado = String(nombres);
+    function dibujar(lista){
+      var nombres = lista.jugadores, sinPin = lista.sinPin || [];
+      if(JSON.stringify(lista) === dibujado || elegido) return;
+      dibujado = JSON.stringify(lista);
       caja.textContent = "";
-      var recordado = leer("jugador");
+      var recordado = leer("jugador2");
       var form = el("form");
       var quienes = el("div", "chips");
       var paso = el("div"); paso.hidden = true;
       var pin = el("input");
       pin.type = "password"; pin.inputMode = "numeric"; pin.autocomplete = "off"; pin.maxLength = 8;
       pin.placeholder = "PIN"; pin.setAttribute("aria-label", "PIN");
+      var ayuda = el("p", "", "Primera vez: creá tu PIN de 4 números."); ayuda.hidden = true;
+      var repetir = pin.cloneNode(); repetir.placeholder = "Repetí"; repetir.setAttribute("aria-label", "Repetí el PIN"); repetir.hidden = true;
       var error = el("p", "error"); error.setAttribute("role", "alert");
       var entrar = el("button", "btn principal", "Entrar"); entrar.type = "submit";
       var fila = el("div", "modal-btns"); fila.appendChild(entrar);
-      [pin, error, fila].forEach(function(x){ paso.appendChild(x); });
+      [ayuda, pin, repetir, error, fila].forEach(function(x){ paso.appendChild(x); });
       nombres.forEach(function(n){
         var b = boton(n, "btn", function(){
           elegido = n;
           Array.prototype.forEach.call(quienes.children, function(x){ x.setAttribute("aria-pressed", x === b); });
-          paso.hidden = false; error.textContent = ""; pin.value = ""; pin.focus();
+          var nuevo = sinPin.indexOf(n) >= 0;
+          ayuda.hidden = repetir.hidden = !nuevo;
+          entrar.textContent = nuevo ? "Crear PIN" : "Entrar";
+          paso.hidden = false; error.textContent = ""; pin.value = repetir.value = ""; pin.focus();
         });
         b.setAttribute("aria-pressed", "false");
         quienes.appendChild(b);
@@ -168,23 +174,26 @@ var Marcador = (function(){
       form.addEventListener("submit", function(e){
         e.preventDefault();
         if(!elegido || !pin.value){ error.textContent = "Escribí tu PIN."; return; }
+        var nuevo = !repetir.hidden, etiqueta = entrar.textContent;
+        if(nuevo && !/^\d{4}$/.test(pin.value)){ error.textContent = "El PIN son 4 números."; return; }
+        if(nuevo && pin.value !== repetir.value){ error.textContent = "Los dos PIN no coinciden."; return; }
         // mismo PIN que la última vez en este celular: entra sin esperar a la red
-        if(recordado && recordado.nombre === elegido && recordado.pin === pin.value) return listo(elegido);
+        if(!nuevo && recordado && recordado.nombre === elegido && recordado.pin === pin.value) return listo(elegido);
         entrar.disabled = true; entrar.textContent = "Entrando…"; error.textContent = "";
         pedir({accion:"entrar", nombre:elegido, pin:pin.value}).then(function(r){
-          entrar.disabled = false; entrar.textContent = "Entrar";
+          entrar.disabled = false; entrar.textContent = etiqueta;
           if(!r.ok){ error.textContent = ERRORES[r.error] || ERRORES.red; return; }
-          escribir("jugador", {nombre:elegido, pin:pin.value});
+          escribir("jugador2", {nombre:elegido, pin:pin.value});
           listo(elegido);
         });
       });
       caja.appendChild(form);
     }
     function cargar(){
-      var guardados = leer("nombres");
+      var guardados = leer("nombres2");
       if(guardados) dibujar(guardados); else mensaje("Cargando…");
       pedir().then(function(r){
-        if(r.ok){ escribir("nombres", r.jugadores); dibujar(r.jugadores); }
+        if(r.ok){ var lista = {jugadores:r.jugadores, sinPin:r.sinPin}; escribir("nombres2", lista); dibujar(lista); }
         else if(!guardados){
           mensaje(ERRORES.red);
           caja.appendChild(boton("Reintentar", "link", cargar));
@@ -215,7 +224,7 @@ var Marcador = (function(){
 
   // Cambiar de jugador vuelve a la primera pantalla, con el tablero de cada uno.
   function salir(){
-    try{ localStorage.removeItem("wordle-es-jugador"); }catch(e){}
+    try{ localStorage.removeItem("wordle-es-jugador2"); }catch(e){}
     location.reload();
   }
 
