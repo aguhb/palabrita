@@ -378,6 +378,15 @@ var Marcador = (function(){
       }
     },
     elegir: elegir,
+    // datos del marcador de hoy (después de subir lo pendiente); null si no hay conexión
+    hoy: function(){
+      if(!sesion()) return Promise.resolve(null);
+      return enviar().then(function(){ return con("marcador"); }).then(function(r){
+        if(!r.ok) return null;
+        datos = r;
+        return r;
+      });
+    },
     partida: function(dia, results){
       partidaActual = {dia:dia, grilla:results.map(function(f){
         return f.map(function(s){ return LETRA[s]; }).join("");

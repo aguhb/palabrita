@@ -10,6 +10,10 @@ Un juego de adivinar la palabra del día, en español, pensado para que funcione
 
 La página es `index.html`, las palabras están en `words.js` y el marcador en `marcador.js`. Se publica con GitHub Pages.
 
+## La polilla
+
+`polilla.js`: un personaje que opina (con veneno) de cada intento, saluda picanteando con el rival y deja un comentario al final. Nunca da pistas. Se calla tocándola o desde la ayuda. Para sumar frases, agregarlas a la categoría que corresponda en `F`.
+
 ## Marcador
 
 Al abrir el juego se elige quién juega y se pone el PIN; cada uno tiene su propio tablero. El ícono de barras muestra la tabla. Las partidas se guardan en Cloudflare (Worker `servidor/worker.js` con base D1 `wordle-marcador`, esquema en `servidor/schema.sql`).
