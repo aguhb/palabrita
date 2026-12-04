@@ -1,6 +1,6 @@
-# Wordle en español
+# Palabrita
 
-Un Wordle propio y sencillo, en español, pensado para que funcione bien en el celular.
+Un juego de adivinar la palabra del día, en español, pensado para que funcione bien en el celular.
 
 - Una palabra de 5 letras nueva cada día (la misma para todos).
 - 6 intentos, teclado en pantalla y teclado físico.

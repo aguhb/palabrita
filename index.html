@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Wordle Argento</title>
+<title>Palabrita</title>
 <style>
   :root{
     --bg:#121213;
@@ -220,7 +220,7 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg>
   </button>
   <div class="title">
-    <h1>WORDLE</h1>
+    <h1>PALABRITA</h1>
     <div id="day-info"></div>
   </div>
   <button class="icon-btn" id="help-btn" type="button" aria-label="Cómo se juega">
@@ -292,7 +292,7 @@
   var board = document.getElementById("board");
   var messageEl = document.getElementById("message");
   var keyboardEl = document.getElementById("keyboard");
-  document.getElementById("day-info").textContent = "Wordle en español · #" + dayNumber;
+  document.getElementById("day-info").textContent = "La palabra del día · #" + dayNumber;
 
   var state = {
     row: 0, col: 0,
@@ -565,7 +565,7 @@
   var EMOJI = {correct:"🟩", present:"🟨", absent:"⬜"};
   function buildShareText(){
     var tries = state.won ? state.row : "X";
-    var header = "Wordle en español #" + dayNumber + " " + tries + "/" + MAX_ROWS;
+    var header = "Palabrita #" + dayNumber + " " + tries + "/" + MAX_ROWS;
     var grid = state.results.map(function(row){
       return row.map(function(s){ return EMOJI[s]; }).join("");
     }).join("\n");
