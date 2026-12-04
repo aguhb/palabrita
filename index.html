@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Wordle Argento</title>
+<style>
+  :root{
+    --bg:#121213;
+    --fg:#ffffff;
+    --border:#3a3a3c;
+    --border-filled:#565758;
+    --correct:#538d4e;
+    --present:#b59f3b;
+    --absent:#3a3a3c;
+    --key-bg:#818384;
+    --accent:#538d4e;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{
+    margin:0;padding:0;height:100%;
+    background:var(--bg);color:var(--fg);
+    font-family:"Helvetica Neue",Arial,sans-serif;
+    overscroll-behavior:none;
+    touch-action:manipulation;
+  }
+  body{
+    display:flex;flex-direction:column;
+    height:100dvh;height:100vh;
+    overflow:hidden;
+  }
+  header{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:10px 14px;
+    border-bottom:1px solid var(--border);
+    flex:0 0 auto;
+  }
+  header h1{
+    font-size:clamp(18px,5vw,26px);
+    margin:0;letter-spacing:2px;font-weight:700;
+    text-align:center;flex:1;
+  }
+  header .side{width:34px;}
+  .icon-btn{
+    background:none;border:none;color:var(--fg);font-size:20px;
+    cursor:pointer;padding:6px;line-height:1;
+  }
+  #day-info{
+    text-align:center;font-size:12px;color:#9a9a9a;padding:4px 0;flex:0 0 auto;
+  }
+  main{
+    flex:1 1 auto;
+    display:flex;flex-direction:column;
+    align-items:center;justify-content:center;
+    min-height:0;
+    padding:6px 8px;
+    gap:6px;
+  }
+  #board{
+    display:grid;
+    grid-template-rows:repeat(6,1fr);
+    gap:min(1.5vw,6px);
+    width:min(350px,88vw);
+    height:min(420px,52dvh,52vh);
+    margin:0 auto;
+  }
+  .row{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:min(1.5vw,6px);
+  }
+  .tile{
+    display:flex;align-items:center;justify-content:center;
+    font-size:clamp(20px,6.5vw,32px);
+    font-weight:700;
+    border:2px solid var(--border);
+    border-radius:4px;
+    text-transform:uppercase;
+    user-select:none;
+    transition:transform .12s ease;
+  }
+  .tile.filled{border-color:var(--border-filled);}
+  .tile.pop{animation:pop .12s ease;}
+  @keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.08)}100%{transform:scale(1)}}
+  .tile.flip{animation:flip .5s ease;}
+  @keyframes flip{
+    0%{transform:rotateX(0)}
+    50%{transform:rotateX(90deg)}
+    100%{transform:rotateX(0)}
+  }
+  .tile.correct{background:var(--correct);border-color:var(--correct);}
+  .tile.present{background:var(--present);border-color:var(--present);}
+  .tile.absent{background:var(--absent);border-color:var(--absent);}
+  .shake{animation:shake .5s ease;}
+  @keyframes shake{
+    10%,90%{transform:translateX(-2px)}
+    20%,80%{transform:translateX(4px)}
+    30%,50%,70%{transform:translateX(-8px)}
+    40%,60%{transform:translateX(8px)}
+  }
+  #message{
+    min-height:22px;font-size:13px;color:#fff;text-align:center;
+    background:rgba(255,255,255,0.08);
+    padding:4px 10px;border-radius:6px;
+    opacity:0;transition:opacity .2s ease;
+    flex:0 0 auto;
+  }
+  #message.show{opacity:1;}
+  #keyboard{
+    flex:0 0 auto;
+    width:100%;
+    max-width:500px;
+    padding:4px 4px calc(6px + env(safe-area-inset-bottom,0px));
+    display:flex;flex-direction:column;gap:6px;
+  }
+  .krow{display:flex;gap:5px;justify-content:center;}
+  .key{
+    flex:1;
+    max-width:44px;
+    height:clamp(40px,11vh,52px);
+    display:flex;align-items:center;justify-content:center;
+    background:var(--key-bg);color:var(--fg);
+    border:none;border-radius:4px;
+    font-size:clamp(12px,3.6vw,15px);font-weight:700;
+    text-transform:uppercase;
+    cursor:pointer;user-select:none;
+    -webkit-user-select:none;
+  }
+  .key.wide{flex:1.6;max-width:68px;font-size:11px;}
+  .key.correct{background:var(--correct);}
+  .key.present{background:var(--present);}
+  .key.absent{background:#3a3a3c;color:#8a8a8a;}
+  .key:active{filter:brightness(0.85);}
+  #overlay{
+    position:fixed;inset:0;background:rgba(0,0,0,0.75);
+    display:none;align-items:center;justify-content:center;
+    padding:20px;z-index:10;
+  }
+  #overlay.show{display:flex;}
+  #modal{
+    background:#1a1a1b;border:1px solid var(--border);
+    border-radius:10px;padding:20px;max-width:340px;width:100%;
+    text-align:center;
+  }
+  #modal h2{margin:0 0 8px;font-size:20px;}
+  #modal p{font-size:14px;color:#cfcfcf;margin:6px 0;}
+  #result-word{font-weight:700;letter-spacing:2px;color:var(--accent);font-size:18px;}
+  #share-grid{
+    font-size:20px;line-height:1.15;white-space:pre;margin:10px auto;
+    display:inline-block;
+  }
+  .modal-btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;justify-content:center;}
+  .btn{
+    flex:1;min-width:120px;
+    background:var(--accent);color:#fff;border:none;
+    border-radius:6px;padding:10px 12px;font-size:14px;font-weight:700;
+    cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;
+    text-decoration:none;
+  }
+  .btn.secondary{background:#3a3a3c;}
+  .btn.whatsapp{background:#25D366;}
+  #close-modal{
+    position:absolute;top:10px;right:14px;background:none;border:none;color:#aaa;
+    font-size:20px;cursor:pointer;
+  }
+  #modal{position:relative;}
+  @media (max-height:580px){
+    #board{height:46dvh;}
+    .key{height:36px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="side"></span>
+  <h1>WORDLE</h1>
+  <button class="icon-btn" id="help-btn" title="Ayuda">?</button>
+</header>
+<div id="day-info"></div>
+
+<main>
+  <div id="board"></div>
+  <div id="message"></div>
+</main>
+
+<div id="keyboard"></div>
+
+<div id="overlay">
+  <div id="modal">
+    <button id="close-modal">✕</button>
+    <h2 id="modal-title">¡Bien ahí!</h2>
+    <p>La palabra era: <span id="result-word"></span></p>
+    <div id="share-grid"></div>
+    <p id="attempts-line" style="font-size:12px;color:#9a9a9a;"></p>
+    <div class="modal-btns">
+      <button class="btn secondary" id="copy-btn">📋 Copiar</button>
+      <a class="btn whatsapp" id="whatsapp-btn" href="#" target="_blank" rel="noopener">💬 WhatsApp</a>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var WORDS = ["PLAZA","MUNDO","FUEGO","VERDE","NEGRO","VIAJE","PERRO","GATOS","CARTA","NOCHE",
+  "TARDE","PLATO","VASOS","MESAS","SILLA","LIBRO","PAPEL","LUGAR","FRASE","PODER",
+  "SABER","QUEDO","QUISO","VIENE","LLEGA","SALIR","DEJAR","PASAR","TOMAR","HABLA",
+  "CANTO","BAILE","FUERA","PUEDE","VUELO","CIELO","PLAYA","RATON","CAMPO","ROSAS",
+  "ARBOL","NUBES","FRIOS","CALOR","DULCE","SALSA","PASTA","TORTA","PANES","LECHE",
+  "QUESO","CARNE","PESCA","FRUTA","LIMON","MANGO","PERAS","PAPAS","ARROZ","HUEVO",
+  "POLLO","VACAS","CABRA","OVEJA","LOBOS","TIGRE","PECES","AGUAS","MARES","MONTE",
+  "VALLE","ISLAS","BARCO","COCHE","AVION","MOTOR","RUEDA","CALLE","AHORA","NUNCA",
+  "TODOS","TODAS","OTROS","MUCHO","POCOS","GENTE","JOVEN","VIEJO","NUEVO","LARGO",
+  "CORTO","ALTOS","BAJOS","GORDO","FLACO","DEBIL","LENTO","CLARO","SUCIO","FELIZ",
+  "ENOJO","MIEDO","AMADO","AMIGA","AMIGO","NOVIA","NOVIO","MADRE","PADRE","HIJOS",
+  "HIJAS","PRIMO","PRIMA","NIETO","NIETA","BESOS","RISAS","COMER","BEBER","NADAR",
+  "VOLAR","MIRAR","TOCAR","JUGAR","GANAR","TENER","VENIR","SUBIR","BAJAR","ABRIR",
+  "LAVAR","PAGAR","BANCO","CLASE","LAPIZ","PARED","TECHO","PISOS","CASAS"];
+
+  var VALID = new Set(WORDS);
+
+  var EPOCH = new Date(2026,0,1).getTime();
+  var dayIndex = Math.floor((Date.now() - EPOCH) / 86400000);
+  var answer = WORDS[((dayIndex % WORDS.length) + WORDS.length) % WORDS.length];
+  var dayNumber = dayIndex + 1;
+
+  var MAX_ROWS = 6, WORD_LEN = 5;
+  var board = document.getElementById("board");
+  var messageEl = document.getElementById("message");
+  var keyboardEl = document.getElementById("keyboard");
+  document.getElementById("day-info").textContent = "Wordle en español · #" + dayNumber;
+
+  var state = {
+    row: 0, col: 0,
+    grid: [],
+    rowsEls: [],
+    finished: false,
+    keyState: {}
+  };
+
+  function loadSave(){
+    try{
+      var raw = localStorage.getItem("wordle-es-save");
+      if(!raw) return null;
+      var data = JSON.parse(raw);
+      if(data.day === dayNumber) return data;
+      return null;
+    }catch(e){ return null; }
+  }
+  function save(){
+    try{
+      localStorage.setItem("wordle-es-save", JSON.stringify({
+        day: dayNumber, row: state.row, grid: state.grid, finished: state.finished, won: state.won
+      }));
+    }catch(e){}
+  }
+
+  function buildBoard(){
+    for(var r=0;r<MAX_ROWS;r++){
+      var rowEl = document.createElement("div");
+      rowEl.className = "row";
+      var tiles = [];
+      for(var c=0;c<WORD_LEN;c++){
+        var t = document.createElement("div");
+        t.className = "tile";
+        rowEl.appendChild(t);
+        tiles.push(t);
+      }
+      board.appendChild(rowEl);
+      state.rowsEls.push(tiles);
+      state.grid.push(["","","","",""]);
+    }
+  }
+
+  var KEY_ROWS = [
+    "Q W E R T Y U I O P".split(" "),
+    "A S D F G H J K L".split(" "),
+    ["ENTER","Z","X","C","V","B","N","M","BACK"]
+  ];
+  var keyEls = {};
+  function buildKeyboard(){
+    KEY_ROWS.forEach(function(rowKeys){
+      var krow = document.createElement("div");
+      krow.className = "krow";
+      rowKeys.forEach(function(k){
+        var btn = document.createElement("button");
+        btn.className = "key";
+        btn.type = "button";
+        if(k === "ENTER" || k === "BACK"){
+          btn.classList.add("wide");
+          btn.textContent = k === "ENTER" ? "ENTRAR" : "⌫";
+        } else {
+          btn.textContent = k;
+        }
+        btn.addEventListener("click", function(){ handleKey(k); });
+        krow.appendChild(btn);
+        if(k !== "ENTER" && k !== "BACK") keyEls[k] = btn;
+      });
+      keyboardEl.appendChild(krow);
+    });
+  }
+
+  function showMessage(text, timeout){
+    messageEl.textContent = text;
+    messageEl.classList.add("show");
+    if(timeout){
+      clearTimeout(messageEl._t);
+      messageEl._t = setTimeout(function(){
+        messageEl.classList.remove("show");
+      }, timeout);
+    }
+  }
+
+  function shakeRow(r){
+    var tiles = state.rowsEls[r];
+    tiles.forEach(function(t){
+      t.classList.add("shake");
+      setTimeout(function(){ t.classList.remove("shake"); }, 500);
+    });
+  }
+
+  function handleKey(k){
+    if(state.finished) return;
+    if(k === "ENTER"){
+      submitRow();
+    } else if(k === "BACK"){
+      if(state.col > 0){
+        state.col--;
+        state.grid[state.row][state.col] = "";
+        var tile = state.rowsEls[state.row][state.col];
+        tile.textContent = "";
+        tile.classList.remove("filled");
+      }
+    } else {
+      if(state.col < WORD_LEN){
+        state.grid[state.row][state.col] = k;
+        var tile2 = state.rowsEls[state.row][state.col];
+        tile2.textContent = k;
+        tile2.classList.add("filled","pop");
+        setTimeout(function(){ tile2.classList.remove("pop"); }, 120);
+        state.col++;
+      }
+    }
+  }
+
+  function submitRow(){
+    if(state.col < WORD_LEN){
+      showMessage("Faltan letras", 1200);
+      shakeRow(state.row);
+      return;
+    }
+    var guess = state.grid[state.row].join("");
+    if(!VALID.has(guess)){
+      showMessage("No está en la lista de palabras", 1400);
+      shakeRow(state.row);
+      return;
+    }
+    evaluateRow(guess);
+  }
+
+  function evaluateRow(guess){
+    var answerArr = answer.split("");
+    var result = new Array(WORD_LEN).fill("absent");
+    var used = new Array(WORD_LEN).fill(false);
+
+    for(var i=0;i<WORD_LEN;i++){
+      if(guess[i] === answerArr[i]){
+        result[i] = "correct";
+        used[i] = true;
+      }
+    }
+    for(var i2=0;i2<WORD_LEN;i2++){
+      if(result[i2] === "correct") continue;
+      for(var j=0;j<WORD_LEN;j++){
+        if(!used[j] && guess[i2] === answerArr[j]){
+          result[i2] = "present";
+          used[j] = true;
+          break;
+        }
+      }
+    }
+
+    var tiles = state.rowsEls[state.row];
+    tiles.forEach(function(tile, idx){
+      setTimeout(function(){
+        tile.classList.add("flip");
+        tile.classList.add(result[idx]);
+      }, idx * 150);
+    });
+
+    var letters = guess.split("");
+    letters.forEach(function(letter, idx){
+      var st = result[idx];
+      var prev = state.keyState[letter];
+      var rank = {absent:0, present:1, correct:2};
+      if(!prev || rank[st] > rank[prev]){
+        state.keyState[letter] = st;
+      }
+    });
+
+    setTimeout(function(){
+      Object.keys(state.keyState).forEach(function(letter){
+        var el = keyEls[letter];
+        if(!el) return;
+        el.classList.remove("correct","present","absent");
+        el.classList.add(state.keyState[letter]);
+      });
+    }, WORD_LEN * 150);
+
+    state.results = state.results || [];
+    state.results.push(result);
+
+    var won = guess === answer;
+    state.row++;
+    state.col = 0;
+
+    setTimeout(function(){
+      if(won){
+        state.finished = true;
+        state.won = true;
+        save();
+        showEndModal(true);
+      } else if(state.row >= MAX_ROWS){
+        state.finished = true;
+        state.won = false;
+        save();
+        showEndModal(false);
+      } else {
+        save();
+      }
+    }, WORD_LEN * 150 + 400);
+  }
+
+  var EMOJI = {correct:"🟩", present:"🟨", absent:"⬜"};
+  function buildShareGrid(){
+    return (state.results || []).map(function(row){
+      return row.map(function(s){ return EMOJI[s]; }).join("");
+    }).join("\n");
+  }
+  function buildShareText(){
+    var tries = state.won ? state.row : "X";
+    var header = "Wordle en español #" + dayNumber + " " + tries + "/" + MAX_ROWS;
+    var grid = buildShareGrid();
+    var url = window.location.href.split("#")[0];
+    return header + "\n" + grid + "\n" + url;
+  }
+
+  function showEndModal(won){
+    document.getElementById("modal-title").textContent = won ? "¡Bien ahí! 🎉" : "¡La próxima sale!";
+    document.getElementById("result-word").textContent = answer;
+    document.getElementById("share-grid").textContent = buildShareGrid();
+    document.getElementById("attempts-line").textContent = won
+      ? ("Lo sacaste en " + state.row + " de " + MAX_ROWS + " intentos")
+      : ("No llegaste esta vez, intentá de nuevo mañana");
+    var text = buildShareText();
+    document.getElementById("whatsapp-btn").href = "https://wa.me/?text=" + encodeURIComponent(text);
+    document.getElementById("overlay").classList.add("show");
+  }
+
+  document.getElementById("close-modal").addEventListener("click", function(){
+    document.getElementById("overlay").classList.remove("show");
+  });
+  document.getElementById("help-btn").addEventListener("click", function(){
+    showMessage("Adiviná la palabra de 5 letras. 🟩 = letra correcta en ese lugar, 🟨 = letra en la palabra pero otro lugar, ⬜ = letra no está.", 4500);
+  });
+
+  document.getElementById("copy-btn").addEventListener("click", function(){
+    var text = buildShareText();
+    var btn = document.getElementById("copy-btn");
+    function done(ok){
+      btn.textContent = ok ? "✅ Copiado" : "⚠️ No se pudo copiar";
+      setTimeout(function(){ btn.textContent = "📋 Copiar"; }, 1800);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ done(true); }).catch(function(){ done(false); });
+    } else {
+      done(false);
+    }
+  });
+
+  document.addEventListener("keydown", function(e){
+    if(state.finished) return;
+    var k = e.key;
+    if(k === "Enter"){ handleKey("ENTER"); }
+    else if(k === "Backspace"){ handleKey("BACK"); }
+    else if(/^[a-zA-Z]$/.test(k)){ handleKey(k.toUpperCase()); }
+  });
+
+  function restoreIfAny(){
+    var data = loadSave();
+    if(!data) return;
+    state.row = data.row;
+    state.finished = data.finished;
+    state.won = data.won;
+    state.results = [];
+    for(var r=0;r<data.row;r++){
+      var guess = data.grid[r].join("");
+      var answerArr = answer.split("");
+      var result = new Array(WORD_LEN).fill("absent");
+      var used = new Array(WORD_LEN).fill(false);
+      for(var i=0;i<WORD_LEN;i++){
+        if(guess[i] === answerArr[i]){ result[i]="correct"; used[i]=true; }
+      }
+      for(var i2=0;i2<WORD_LEN;i2++){
+        if(result[i2]==="correct") continue;
+        for(var j=0;j<WORD_LEN;j++){
+          if(!used[j] && guess[i2]===answerArr[j]){ result[i2]="present"; used[j]=true; break; }
+        }
+      }
+      state.results.push(result);
+      var tiles = state.rowsEls[r];
+      guess.split("").forEach(function(letter, idx){
+        tiles[idx].textContent = letter;
+        tiles[idx].classList.add("filled", result[idx]);
+      });
+      guess.split("").forEach(function(letter, idx){
+        var st = result[idx];
+        var prev = state.keyState[letter];
+        var rank = {absent:0, present:1, correct:2};
+        if(!prev || rank[st] > rank[prev]) state.keyState[letter] = st;
+        var el = keyEls[letter];
+        if(el){ el.classList.remove("correct","present","absent"); el.classList.add(state.keyState[letter]); }
+      });
+    }
+    if(state.finished){
+      setTimeout(function(){ showEndModal(state.won); }, 300);
+    }
+  }
+
+  buildBoard();
+  buildKeyboard();
+  restoreIfAny();
+})();
+</script>
+</body>
+</html>
