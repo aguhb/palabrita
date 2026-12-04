@@ -10,11 +10,11 @@ var Marcador = (function(){
     red:"No hay conexión con el marcador. Probá de nuevo."
   };
 
-  var dialog, cuerpo, partidaActual = null, datos = null, periodo = "mes";
+  var dialog, cuerpo, partidaActual = null, datos = null, periodo = "mes", activo = false;
 
   function leer(k){ try{ return JSON.parse(localStorage.getItem("wordle-es-" + k)); }catch(e){ return null; } }
   function escribir(k, v){ try{ localStorage.setItem("wordle-es-" + k, JSON.stringify(v)); }catch(e){} }
-  function sesion(){ return leer("jugador"); }
+  function sesion(){ return activo ? leer("jugador") : null; }
 
   function pedir(cuerpoPedido){
     var corte = new AbortController();
@@ -41,10 +41,6 @@ var Marcador = (function(){
   function encolar(){
     var s = sesion();
     if(!s || !partidaActual) return;
-    var duenio = leer("duenio");
-    // la partida de este celular pertenece a quien la guardó primero
-    if(duenio && duenio.dia === partidaActual.dia && duenio.nombre !== s.nombre) return;
-    escribir("duenio", {dia:partidaActual.dia, nombre:s.nombre});
     var cola = leer("pendientes") || [];
     if(!cola.some(function(p){ return p.dia === partidaActual.dia && p.nombre === s.nombre; })){
       cola.push({dia:partidaActual.dia, nombre:s.nombre, grilla:partidaActual.grilla});
@@ -140,53 +136,93 @@ var Marcador = (function(){
     }
   }
 
-  function vistaEntrar(){
-    aviso("Cargando…");
-    pedir().then(function(r){
-      if(sesion()) return;
-      if(!r.ok) return aviso(ERRORES.red, vistaEntrar);
-      limpiar();
-      var elegido = null;
+  // Selector de jugador. Quien ya entró en este celular pasa con un toque.
+  function selector(caja, listo){
+    var elegido = null, dibujado = "";
+    function mensaje(texto){ caja.textContent = ""; caja.appendChild(el("p", "", texto)); }
+    function dibujar(nombres){
+      if(String(nombres) === dibujado) return;
+      dibujado = String(nombres);
+      caja.textContent = "";
+      var recordado = leer("jugador");
       var form = el("form");
-      form.appendChild(el("p", "", "¿Quién va a jugar?"));
       var quienes = el("div", "chips");
-      r.jugadores.forEach(function(n){
-        var b = boton(n, "btn", function(){
-          elegido = n;
-          Array.prototype.forEach.call(quienes.children, function(x){ x.setAttribute("aria-pressed", x === b); });
-          pin.focus();
-        });
-        b.setAttribute("aria-pressed", "false");
-        quienes.appendChild(b);
-      });
+      var paso = el("div"); paso.hidden = true;
       var pin = el("input");
       pin.type = "password"; pin.inputMode = "numeric"; pin.autocomplete = "off"; pin.maxLength = 8;
       pin.placeholder = "PIN"; pin.setAttribute("aria-label", "PIN");
       var error = el("p", "error"); error.setAttribute("role", "alert");
       var entrar = el("button", "btn principal", "Entrar"); entrar.type = "submit";
       var fila = el("div", "modal-btns"); fila.appendChild(entrar);
-      [quienes, pin, error, fila].forEach(function(x){ form.appendChild(x); });
+      [pin, error, fila].forEach(function(x){ paso.appendChild(x); });
+      nombres.forEach(function(n){
+        var b = boton(n, "btn", function(){
+          if(recordado && recordado.nombre === n) return listo(n);
+          elegido = n;
+          Array.prototype.forEach.call(quienes.children, function(x){ x.setAttribute("aria-pressed", x === b); });
+          paso.hidden = false; error.textContent = ""; pin.value = ""; pin.focus();
+        });
+        b.setAttribute("aria-pressed", "false");
+        quienes.appendChild(b);
+      });
+      form.appendChild(quienes); form.appendChild(paso);
       form.addEventListener("submit", function(e){
         e.preventDefault();
-        if(!elegido || !pin.value){ error.textContent = "Elegí tu nombre y escribí tu PIN."; return; }
+        if(!elegido || !pin.value){ error.textContent = "Escribí tu PIN."; return; }
         entrar.disabled = true; entrar.textContent = "Entrando…"; error.textContent = "";
-        pedir({accion:"entrar", nombre:elegido, pin:pin.value}).then(function(res){
+        pedir({accion:"entrar", nombre:elegido, pin:pin.value}).then(function(r){
           entrar.disabled = false; entrar.textContent = "Entrar";
-          if(!res.ok){ error.textContent = ERRORES[res.error] || ERRORES.red; return; }
+          if(!r.ok){ error.textContent = ERRORES[r.error] || ERRORES.red; return; }
           escribir("jugador", {nombre:elegido, pin:pin.value});
-          encolar();
-          vistaTabla();
+          listo(elegido);
         });
       });
-      cuerpo.appendChild(form);
-    });
+      caja.appendChild(form);
+    }
+    function cargar(){
+      var guardados = leer("nombres");
+      if(guardados) dibujar(guardados); else mensaje("Cargando…");
+      pedir().then(function(r){
+        if(r.ok){ escribir("nombres", r.jugadores); dibujar(r.jugadores); }
+        else if(!guardados){
+          mensaje(ERRORES.red);
+          caja.appendChild(boton("Reintentar", "link", cargar));
+        }
+      });
+    }
+    cargar();
   }
 
+  // Primera pantalla: no se puede jugar sin decidir quién juega.
+  function elegir(listo){
+    var quien = document.getElementById("who");
+    var decidido = false;
+    function terminar(nombre){
+      if(decidido) return;
+      decidido = true;
+      activo = !!nombre;
+      quien.close();
+      listo(nombre);
+      enviar();
+    }
+    quien.addEventListener("cancel", function(e){ e.preventDefault(); });
+    quien.addEventListener("close", function(){ if(!decidido) quien.showModal(); });
+    document.getElementById("guest-btn").addEventListener("click", function(){ terminar(null); });
+    quien.showModal();
+    selector(document.getElementById("who-body"), terminar);
+  }
+
+  // Cambiar de jugador vuelve a la primera pantalla, con el tablero de cada uno.
   function salir(){
     try{ localStorage.removeItem("wordle-es-jugador"); }catch(e){}
-    datos = null;
-    estado("");
-    vistaEntrar();
+    location.reload();
+  }
+
+  function vistaSinJugador(){
+    aviso("Estás jugando sin marcador.");
+    var fila = el("div", "modal-btns");
+    fila.appendChild(boton("Elegir jugador", "btn", function(){ location.reload(); }));
+    cuerpo.appendChild(fila);
   }
 
   function vistaTabla(){
@@ -279,7 +315,7 @@ var Marcador = (function(){
     var otro = document.querySelector("dialog[open]");
     if(otro && otro !== dialog) otro.close();
     if(!dialog.open) dialog.showModal();
-    if(sesion()) vistaTabla(); else vistaEntrar();
+    if(sesion()) vistaTabla(); else vistaSinJugador();
   }
 
   return {
@@ -289,15 +325,22 @@ var Marcador = (function(){
       document.getElementById("score-btn").addEventListener("click", abrir);
       document.getElementById("open-score").addEventListener("click", abrir);
       window.addEventListener("online", enviar);
-      enviar();
+      // borrón de lo guardado por la versión anterior (una sola vez)
+      if(!leer("v2")){
+        ["save","duenio","pendientes","help"].forEach(function(k){
+          try{ localStorage.removeItem("wordle-es-" + k); }catch(e){}
+        });
+        escribir("v2", true);
+      }
     },
+    elegir: elegir,
     partida: function(dia, results){
       partidaActual = {dia:dia, grilla:results.map(function(f){
         return f.map(function(s){ return LETRA[s]; }).join("");
       }).join(",")};
       datos = null;
       encolar();
-      if(sesion()) enviar(); else estado("Entrá al marcador para guardar esta partida.");
+      if(sesion()) enviar(); else estado("Partida sin marcador: no se guarda en la tabla.");
     }
   };
 })();

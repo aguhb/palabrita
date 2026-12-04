@@ -166,6 +166,10 @@
   #result-bar .btn{flex:0 1 260px;background:var(--fg);color:var(--bg);}
 
   #score h2{margin-bottom:18px;}
+  #who h2{margin-inline:0;}
+  #who .btn{min-height:56px;}
+  #who #guest-btn{margin-top:10px;color:var(--muted);font-size:14px;}
+  #who .error{margin-top:8px;min-height:21px;color:#ffb4a8;}
   .chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;}
   .chips .btn[aria-pressed="true"]{background:var(--fg);color:var(--bg);}
   .filtro{margin:20px 0 12px;}
@@ -245,6 +249,12 @@
   </div>
 </dialog>
 
+<dialog id="who" aria-labelledby="who-title">
+  <h2 id="who-title" tabindex="-1" autofocus>¿Quién va a jugar?</h2>
+  <div id="who-body"></div>
+  <button class="link" id="guest-btn" type="button">Jugar sin marcador</button>
+</dialog>
+
 <dialog id="score" aria-labelledby="score-title">
   <button class="icon-btn close" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <h2 id="score-title" tabindex="-1" autofocus>Marcador</h2>
@@ -261,8 +271,8 @@
   <p class="tip">Tocá cualquier casilla de tu intento para cambiar esa letra.</p>
 </dialog>
 
-<script src="words.js?v=3"></script>
-<script src="marcador.js?v=3"></script>
+<script src="words.js?v=4"></script>
+<script src="marcador.js?v=4"></script>
 <script>
 (function(){
   "use strict";
@@ -287,14 +297,16 @@
     grid: [],
     rowsEls: [],
     finished: false,
-    busy: false,
+    busy: true, // hasta que se elija jugador
     results: [],
     keyState: {}
   };
 
+  var saveKey = "wordle-es-v2-save"; // se completa con el nombre del jugador
+
   function loadSave(){
     try{
-      var raw = localStorage.getItem("wordle-es-save");
+      var raw = localStorage.getItem(saveKey);
       if(!raw) return null;
       var data = JSON.parse(raw);
       if(data.day === dayNumber) return data;
@@ -303,7 +315,7 @@
   }
   function save(){
     try{
-      localStorage.setItem("wordle-es-save", JSON.stringify({
+      localStorage.setItem(saveKey, JSON.stringify({
         day: dayNumber, row: state.row, grid: state.grid, finished: state.finished, won: state.won
       }));
     }catch(e){}
@@ -667,17 +679,25 @@
   Marcador.iniciar();
   buildBoard();
   buildKeyboard();
-  restoreIfAny();
   paint();
-  state.results.forEach(function(result, r){
-    state.rowsEls[r].forEach(function(tile, i){ mark(tile, result[i]); });
+  Marcador.elegir(function(nombre){
+    if(nombre){
+      saveKey += "-" + nombre;
+      document.getElementById("day-info").textContent = "#" + dayNumber + " · " + nombre;
+    }
+    state.busy = false;
+    restoreIfAny();
+    paint();
+    state.results.forEach(function(result, r){
+      state.rowsEls[r].forEach(function(tile, i){ mark(tile, result[i]); });
+    });
+    paintKeys();
+    if(state.finished){
+      Marcador.partida(dayNumber, state.results);
+      showResultBar();
+      setTimeout(showEndModal, 300);
+    }
   });
-  paintKeys();
-  if(state.finished){
-    Marcador.partida(dayNumber, state.results);
-    showResultBar();
-    setTimeout(showEndModal, 300);
-  }
 })();
 </script>
 </body>

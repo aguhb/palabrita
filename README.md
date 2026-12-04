@@ -12,7 +12,7 @@ La página es `index.html`, las palabras están en `words.js` y el marcador en `
 
 ## Marcador
 
-Cada jugador entra con su nombre y PIN desde el ícono de barras. Las partidas se guardan en una planilla de Google mediante `tools/marcador.gs`; los nombres y PIN se editan en la pestaña `jugadores`. Gana el día quien usa menos intentos.
+Al abrir el juego se elige quién juega (la primera vez con PIN) y cada uno tiene su propio tablero. El ícono de barras muestra la tabla. Las partidas se guardan en una planilla de Google mediante `tools/marcador.gs`; los nombres y PIN se editan en la pestaña `jugadores`. Gana el día quien usa menos intentos.
 
 ## Palabras
 
