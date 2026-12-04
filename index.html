@@ -613,7 +613,7 @@
 
   function restoreIfAny(){
     var data = loadSave();
-    if(!data) return false;
+    if(!data) return;
     state.row = data.row;
     state.finished = data.finished;
     state.won = data.won;
@@ -624,12 +624,11 @@
       state.results.push(result);
       learnKeys(guess, result);
     }
-    return true;
   }
 
   buildBoard();
   buildKeyboard();
-  var returning = restoreIfAny();
+  restoreIfAny();
   paint();
   state.results.forEach(function(result, r){
     state.rowsEls[r].forEach(function(tile, i){ mark(tile, result[i]); });
@@ -639,12 +638,6 @@
     showResultBar();
     setTimeout(showEndModal, 300);
   }
-  try{
-    if(!returning && !localStorage.getItem("wordle-es-help")){
-      localStorage.setItem("wordle-es-help", "1");
-      open(helpDialog);
-    }
-  }catch(e){}
 })();
 </script>
 </body>
