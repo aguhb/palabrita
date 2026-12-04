@@ -165,6 +165,31 @@
   .btn.whatsapp{background:#25d366;color:#06210f;}
   #result-bar .btn{flex:0 1 260px;background:var(--fg);color:var(--bg);}
 
+  #score h2{margin-bottom:18px;}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;}
+  .chips .btn[aria-pressed="true"]{background:var(--fg);color:var(--bg);}
+  .filtro{margin:20px 0 12px;}
+  .filtro .btn{min-height:40px;font-size:13px;}
+  input{
+    width:100%;min-height:48px;padding:0 14px;text-align:center;
+    font:inherit;font-size:18px;letter-spacing:.3em;color:var(--fg);caret-color:var(--fg);
+    background:var(--bg);border:2px solid var(--border-filled);border-radius:10px;
+    user-select:text;-webkit-user-select:text;
+  }
+  input::placeholder{color:var(--muted);}
+  .btn:disabled{opacity:.6;cursor:default;}
+  .btn.principal,#score form .btn[type="submit"]{background:var(--correct);color:#fff;}
+  #score .error{margin-top:8px;min-height:21px;color:#ffb4a8;}
+  .link{background:none;border:0;padding:8px 4px;color:var(--fg);text-decoration:underline;text-underline-offset:3px;}
+  .hoy{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:12px;}
+  .mini{display:grid;gap:2px;justify-content:center;margin-top:8px;}
+  .mini div{display:flex;gap:2px;}
+  .mini span{width:13px;height:13px;border-radius:2px;}
+  #score .lider{color:var(--fg);font-weight:700;font-size:15px;}
+  table{width:100%;margin:10px 0;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;}
+  th,td{padding:7px 4px;border-bottom:1px solid var(--border);}
+  th[scope="row"]{text-align:left;font-weight:400;color:var(--muted);}
+  #save-line{margin-top:6px;font-size:13px;}
   .example{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;margin-top:12px;text-align:left;}
   .example .tile{width:44px;height:44px;font-size:22px;}
   #help p.tip{margin-top:18px;}
@@ -183,6 +208,9 @@
 <body>
 
 <header>
+  <button class="icon-btn" id="score-btn" type="button" aria-label="Marcador">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg>
+  </button>
   <div class="title">
     <h1>WORDLE</h1>
     <div id="day-info"></div>
@@ -209,10 +237,18 @@
   <p id="attempts-line"></p>
   <div id="share-grid" aria-hidden="true"></div>
   <p class="next" id="next-line"></p>
+  <p id="save-line" role="status"></p>
+  <button class="link" id="open-score" type="button">Ver el marcador</button>
   <div class="modal-btns">
     <button class="btn" id="copy-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><span aria-live="polite">Copiar</span></button>
     <a class="btn whatsapp" id="whatsapp-btn" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10.5 13.5M21 3l-6.5 18-4-7.5L3 9.500z"/></svg>WhatsApp</a>
   </div>
+</dialog>
+
+<dialog id="score" aria-labelledby="score-title">
+  <button class="icon-btn close" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <h2 id="score-title" tabindex="-1" autofocus>Marcador</h2>
+  <div id="score-body"></div>
 </dialog>
 
 <dialog id="help" aria-labelledby="help-title">
@@ -226,6 +262,7 @@
 </dialog>
 
 <script src="words.js"></script>
+<script src="marcador.js"></script>
 <script>
 (function(){
   "use strict";
@@ -488,6 +525,7 @@
     var over = won || state.row >= MAX_ROWS;
     state.finished = over;
     save(); // antes de animar: recargar a mitad del giro no pierde el intento
+    if(over) Marcador.partida(dayNumber, state.results);
     paint();
 
     state.rowsEls[r].forEach(function(tile, i){
@@ -570,7 +608,7 @@
   }
   resultDialog.addEventListener("close", function(){ clearInterval(resultDialog._t); });
 
-  [resultDialog, helpDialog].forEach(function(d){
+  [resultDialog, helpDialog, document.getElementById("score")].forEach(function(d){
     d.querySelector(".close").addEventListener("click", function(){ d.close(); });
     d.addEventListener("click", function(e){ // toque fuera de la hoja
       var b = d.getBoundingClientRect();
@@ -594,7 +632,7 @@
   });
 
   document.addEventListener("keydown", function(e){
-    if(resultDialog.open || helpDialog.open || e.ctrlKey || e.metaKey || e.altKey) return;
+    if(document.querySelector("dialog[open]") || e.ctrlKey || e.metaKey || e.altKey) return;
     var k = e.key;
     if(k === "Enter"){
       // con un botón enfocado por teclado, Enter activa ese botón
@@ -626,6 +664,7 @@
     }
   }
 
+  Marcador.iniciar();
   buildBoard();
   buildKeyboard();
   restoreIfAny();
@@ -635,6 +674,7 @@
   });
   paintKeys();
   if(state.finished){
+    Marcador.partida(dayNumber, state.results);
     showResultBar();
     setTimeout(showEndModal, 300);
   }

@@ -8,7 +8,11 @@ Un Wordle propio y sencillo, en español, pensado para que funcione bien en el c
 - Al terminar: botón para **copiar** el resultado y para **compartirlo por WhatsApp**.
 - Guarda el progreso del día en el navegador.
 
-La página es `index.html` y las palabras están en `words.js`. Se publica con GitHub Pages.
+La página es `index.html`, las palabras están en `words.js` y el marcador en `marcador.js`. Se publica con GitHub Pages.
+
+## Marcador
+
+Cada jugador entra con su nombre y PIN desde el ícono de barras. Las partidas se guardan en una planilla de Google mediante `tools/marcador.gs`; los nombres y PIN se editan en la pestaña `jugadores`. Gana el día quien usa menos intentos.
 
 ## Palabras
 
