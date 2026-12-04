@@ -261,8 +261,8 @@
   <p class="tip">Tocá cualquier casilla de tu intento para cambiar esa letra.</p>
 </dialog>
 
-<script src="words.js"></script>
-<script src="marcador.js"></script>
+<script src="words.js?v=3"></script>
+<script src="marcador.js?v=3"></script>
 <script>
 (function(){
   "use strict";
@@ -555,7 +555,7 @@
     var grid = state.results.map(function(row){
       return row.map(function(s){ return EMOJI[s]; }).join("");
     }).join("\n");
-    return header + "\n" + grid + "\n" + window.location.href.split("#")[0];
+    return header + "\n" + grid + "\n" + window.location.origin + window.location.pathname;
   }
 
   var resultDialog = document.getElementById("result");
