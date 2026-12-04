@@ -41,22 +41,22 @@ var Marcador = (function(){
   function encolar(){
     var s = sesion();
     if(!s || !partidaActual) return;
-    var cola = leer("pendientes") || [];
+    var cola = leer("pendientes2") || [];
     if(!cola.some(function(p){ return p.dia === partidaActual.dia && p.nombre === s.nombre; })){
       cola.push({dia:partidaActual.dia, nombre:s.nombre, grilla:partidaActual.grilla});
-      escribir("pendientes", cola);
+      escribir("pendientes2", cola);
     }
   }
   function enviar(){
     if(enviando) return enviando;
     var s = sesion();
-    var p = s && (leer("pendientes") || []).filter(function(x){ return x.nombre === s.nombre; })[0];
+    var p = s && (leer("pendientes2") || []).filter(function(x){ return x.nombre === s.nombre; })[0];
     if(!p) return Promise.resolve(true);
     estado("Guardando en el marcador…");
     enviando = con("guardar", {dia:p.dia, grilla:p.grilla}).then(function(r){
       enviando = null;
       if(r.ok || r.error === "datos"){ // "datos": el servidor no la va a aceptar nunca
-        escribir("pendientes", (leer("pendientes") || []).filter(function(x){
+        escribir("pendientes2", (leer("pendientes2") || []).filter(function(x){
           return !(x.dia === p.dia && x.nombre === p.nombre);
         }));
         estado(r.ok ? "Guardado en el marcador." : "El marcador no aceptó esta partida.");

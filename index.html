@@ -275,8 +275,8 @@
   <p class="tip">Tocá cualquier casilla de tu intento para cambiar esa letra.</p>
 </dialog>
 
-<script src="words.js?v=6"></script>
-<script src="marcador.js?v=6"></script>
+<script src="words.js?v=7"></script>
+<script src="marcador.js?v=7"></script>
 <script>
 (function(){
   "use strict";
@@ -287,8 +287,6 @@
   var dayIndex = Math.floor((Date.now() - EPOCH) / 86400000);
   var dayNumber = dayIndex + 1;
   var answer = SOLUCIONES[((dayIndex % SOLUCIONES.length) + SOLUCIONES.length) % SOLUCIONES.length];
-  // El #338 ya se estaba jugando cuando cambió la lista: conserva su palabra.
-  if(dayNumber === 338) answer = "HUEVO";
 
   var MAX_ROWS = 6, WORD_LEN = 5;
   var board = document.getElementById("board");
@@ -306,7 +304,7 @@
     keyState: {}
   };
 
-  var saveKey = "wordle-es-v2-save"; // se completa con el nombre del jugador
+  var saveKey = "wordle-es-v3-save"; // se completa con el nombre del jugador
 
   function loadSave(){
     try{
