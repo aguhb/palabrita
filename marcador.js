@@ -392,11 +392,14 @@ var Marcador = (function(){
     });
     (d.retos || []).forEach(function(r){
       var oculto = r.puntos === null;
+      // Cubitos: el detalle termina en ",T123" (décimas acumuladas); desempata el que tardó menos
+      var t = /T(\d+)$/.exec(r.detalle || ""), decimas = r.dia < 340 ? 0 : t ? Number(t[1]) : 99999; // el desempate rige desde el 6/12/2026
       filas.push({juego:r.juego, dia:r.dia, nombre:r.nombre,
-        valor:oculto ? null : r.juego === "escalera" ? (r.puntos || 999) : -r.puntos,
+        valor:oculto ? null : r.juego === "escalera" ? (r.puntos || 999) : r.juego === "cubos" ? -r.puntos * 100000 + decimas : -r.puntos,
         puntos:r.puntos,
         texto:oculto ? null : r.juego === "escalera" ? (r.puntos ? r.puntos + " pasos" : "Sin llegar")
-          : r.juego === "memoria" ? r.puntos + " luces" : r.puntos + " puntos"});
+          : r.juego === "memoria" ? r.puntos + " luces"
+          : r.puntos + " puntos" + (r.juego === "cubos" && t ? " en " + (Number(t[1]) / 10).toFixed(1).replace(".", ",") + " s" : "")});
     });
     return filas;
   }
