@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://wordle-marcador.aguhb.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>La Polillera</title>
-<link rel="stylesheet" href="estilos.css?v=16">
+<link rel="stylesheet" href="estilos.css?v=17">
 <style>
   main.menu{display:block;overflow:auto;container-type:normal;padding:4px 12px 0;}
   #juegos{display:flex;flex-direction:column;gap:10px;max-width:476px;min-height:100%;margin:0 auto;justify-content:center;}
@@ -32,6 +32,7 @@
   .a-esc i:first-child{background:var(--correct);}
   .a-sie{grid-template-columns:repeat(4,19px);gap:3px;}
   .a-sie i{height:23px;border-radius:4px;background:#f6f6f4;color:#19191b;font-size:12px;}
+  .a-cub{width:76px;height:68px;stroke:none;}.a-cub .t{fill:#eadfb8;}.a-cub .i{fill:#b3a684;}.a-cub .d{fill:#756849;}
   .a-mem{grid-template-columns:repeat(2,30px);gap:8px;}
   .a-mem i{height:30px;border-radius:50%;background:#4a6c9e;}
   .a-mem i:nth-child(2){background:#f2c94c;box-shadow:0 4px 16px rgba(242,201,76,.55);}
@@ -45,16 +46,16 @@
 <main class="menu"><nav id="juegos" aria-label="Juegos"></nav></main>
 <div id="bottom"><p class="quien" id="quien"></p></div>
 
-<script src="marcador.js?v=16"></script>
-<script src="polilla.js?v=16"></script>
-<script src="comun.js?v=16"></script>
+<script src="marcador.js?v=17"></script>
+<script src="polilla.js?v=17"></script>
+<script src="comun.js?v=17"></script>
 <script>
 (function(){
   "use strict";
   // los links viejos de práctica siguen andando
   if(/[?&]practica(&|=|$)/.test(location.search)) return location.replace("palabrita.html?practica");
   var C = Centro, $ = C.$, el = C.el;
-  C.armar({inicio:true, ayuda:'<p>Cuatro juegos cortos. Cada uno tiene un desafío por día, igual para todos.</p>' +
+  C.armar({inicio:true, ayuda:'<p>Cinco juegos cortos. Cada uno tiene un desafío por día, igual para todos.</p>' +
     '<p class="tip">En cada juego, el mejor resultado del día suma un día ganado, si jugaron al menos dos. La tabla general está en el ícono de barras.</p>' +
     '<p class="tip">Tocá la polilla para callarla.</p>'});
 
@@ -69,7 +70,12 @@
     {id:"siete", url:"siete.html", nombre:"Siete letras", texto:"Todas las palabras que puedas en 90 segundos.",
      arte:'<span class="arte a-sie">' + tiles("SIETEYA", ["","","","","","",""]) + '</span>'},
     {id:"memoria", url:"memoria.html", nombre:"Memoria de polilla", texto:"Repetí las luces. Cada vez son más.",
-     arte:'<span class="arte a-mem"><i></i><i></i><i></i><i></i></span>'}
+     arte:'<span class="arte a-mem"><i></i><i></i><i></i><i></i></span>'},
+    {id:"cubos", url:"cubos.html", nombre:"Cubitos", texto:"La pila aparece y se va. ¿Cuántos eran?",
+     arte:'<span class="arte"><svg class="a-cub" viewBox="-1.8 -1.6 3.6 3.2" aria-hidden="true">' +
+       '<path class="t" d="M0-1.5.87-1 0-.5-.87-1ZM-.87 0 0 .5-.87 1-1.74.5ZM.87 0 1.74.5.87 1 0 .5Z"/>' +
+       '<path class="i" d="M-.87-1 0-.5V.5L-.87 0ZM-1.74.5-.87 1v.5L-1.74 1ZM0 .5.87 1v.5L0 1Z"/>' +
+       '<path class="d" d="M0-.5.87-1V0L0 .5ZM-.87 1 0 .5V1l-.87.5ZM.87 1l.87-.5V1l-.87.5Z"/></svg></span>'}
   ];
   var lista = $("juegos"), estados = {};
   JUEGOS.forEach(function(j){

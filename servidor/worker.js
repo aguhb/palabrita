@@ -102,7 +102,7 @@ async function guardar(env, p) {
 }
 
 // Los demás juegos de La Polillera van en su propia tabla; Palabrita sigue en "partidas".
-const TOPES = { escalera: 60, siete: 3000, memoria: 100 };
+const TOPES = { escalera: 60, siete: 3000, memoria: 100, cubos: 120 };
 
 async function reto(env, p) {
   const dia = Number(p.dia), hoy = diaActual(), puntos = p.puntos;

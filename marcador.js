@@ -378,7 +378,8 @@ var Marcador = (function(){
     {id:"palabrita", nombre:"Palabrita"},
     {id:"escalera", nombre:"Escalera"},
     {id:"siete", nombre:"Siete letras"},
-    {id:"memoria", nombre:"Memoria"}
+    {id:"memoria", nombre:"Memoria"},
+    {id:"cubos", nombre:"Cubitos"}
   ];
   var vista = null; // null: tabla de Palabrita; "general"; o el id de un juego nuevo
 
@@ -395,7 +396,7 @@ var Marcador = (function(){
         valor:oculto ? null : r.juego === "escalera" ? (r.puntos || 999) : -r.puntos,
         puntos:r.puntos,
         texto:oculto ? null : r.juego === "escalera" ? (r.puntos ? r.puntos + " pasos" : "Sin llegar")
-          : r.juego === "siete" ? r.puntos + " puntos" : r.puntos + " luces"});
+          : r.juego === "memoria" ? r.puntos + " luces" : r.puntos + " puntos"});
     });
     return filas;
   }

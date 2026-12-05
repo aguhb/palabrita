@@ -260,7 +260,7 @@ var Polilla = (function(){
     ],
     hub: [
       "¿A cuál le vas a fallar primero, {Y}?",
-      "Cuatro juegos, {Y}. Cuatro oportunidades de hacer papelones.",
+      "Cinco juegos, {Y}. Cinco oportunidades de hacer papelones.",
       "Bienvenido a mi casa. Limpiate los pies y elegí uno.",
       "Elegí tranqui. Yo ya elegí reírme de todos.",
       "Menú del día: palabras, escaleras y luces. Y tu orgullo."
@@ -362,6 +362,34 @@ var Polilla = (function(){
     empateA: [
       "Empate con {R}. Aburrido, pero justo.",
       "Igual que {R}. Desempaten mañana."
+    ],
+    cubSaludo: [
+      "Cubos. Los de atrás también cuentan, aunque se hagan los tímidos.",
+      "Mirá rápido y contá. Con los dedos no llegás.",
+      "Ocho pilas. Yo las conté todas, pero tengo ojos compuestos."
+    ],
+    cubExacto: [
+      "{N} justos. ¿Hiciste trampa con la mirada?",
+      "Exacto. Qué molesto.",
+      "Clavado. Dejame algo para criticar."
+    ],
+    cubMenos: [
+      "Te faltaron {N}. Los escondidos existen igual.",
+      "Contaste solo lo que se ve. Típico.",
+      "Abajo también hay cubos, genio."
+    ],
+    cubMas: [
+      "Te sobraron {N}. ¿De dónde los sacaste?",
+      "Inventaste cubos. Arquitectura creativa.",
+      "De más: {N}. Veías doble."
+    ],
+    cubFinBien: [
+      "{N} exactas. Tenés ojo, lo admito con dolor.",
+      "Muy bien contado. Podrías apilar libros para mí."
+    ],
+    cubFinMal: [
+      "Exactas: {N}. Los cubos se rieron primero.",
+      "Contar no era lo tuyo hoy. Mañana traé ábaco."
     ],
     callarse: [
       "Bueno, me callo. Si me extrañás, tocame.",

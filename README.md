@@ -1,6 +1,6 @@
 # La Polillera
 
-Cuatro juegos cortos en español, pensados para el celular. Cada uno tiene un desafío por día, igual para todos.
+Cinco juegos cortos en español, pensados para el celular. Cada uno tiene un desafío por día, igual para todos.
 
 | Juego | Página | Se gana con |
 |---|---|---|
@@ -8,6 +8,7 @@ Cuatro juegos cortos en español, pensados para el celular. Cada uno tiene un de
 | Escalera: de una palabra a otra, cambiando una letra | `escalera.html` | menos pasos |
 | Siete letras: palabras de 3 a 7 letras en 90 segundos | `siete.html` | más puntos |
 | Memoria de polilla: repetir la secuencia de luces | `memoria.html` | secuencia más larga |
+| Cubitos: decir cuántos cubos tenía una pila vista un instante | `cubos.html` | más puntos |
 
 `index.html` es la pantalla de inicio; `comun.js` y `estilos.css` son lo compartido. Se publica con GitHub Pages.
 
