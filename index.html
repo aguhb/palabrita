@@ -187,10 +187,10 @@
   .btn:disabled{opacity:.6;cursor:default;}
   #score .error{margin-top:8px;min-height:21px;color:#ffb4a8;}
   .link{background:none;border:0;padding:8px 4px;color:var(--fg);text-decoration:underline;text-underline-offset:3px;}
-  .hoy{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:12px;}
-  .mini{display:grid;gap:2px;justify-content:center;margin-top:8px;}
-  .mini div{display:flex;gap:2px;}
-  .mini span{width:13px;height:13px;border-radius:2px;}
+  .hoy{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;}
+  .mini{display:grid;gap:2px;width:100%;max-width:73px;margin:8px auto 0;}
+  .mini div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;}
+  .mini span{width:auto;height:auto;aspect-ratio:1;border-radius:2px;}
   #score .lider{color:var(--fg);font-weight:700;font-size:15px;}
   table{width:100%;margin:10px 0;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;}
   th,td{padding:7px 4px;border-bottom:1px solid var(--border);}
@@ -230,6 +230,8 @@
   }
   .jugador:nth-child(2) .ficha{background:var(--present);}
   .jugador:nth-child(3) .ficha{background:#4a6c9e;}
+  .jugador:nth-child(4) .ficha{background:#8a5a8c;}
+  #who .chips:has(> :nth-child(4):last-child){grid-template-columns:repeat(2,1fr);}
   @media (hover:hover){.jugador:hover{border-color:#a9a9a4;}}
   .jugador:active{transform:scale(.96);}
   .jugador[aria-pressed="true"]{border-color:var(--tinta);background:#fff;}
