@@ -416,8 +416,8 @@
     position:relative;margin:14px 0 0;padding:12px 16px;border-radius:18px;
     background:var(--globo);color:var(--globo-tinta);
     font-size:15px;font-weight:600;line-height:1.4;text-align:left;
-    animation:apagon .5s .15s var(--out) both;
   }
+  #ruleta:not(.girando) .r-dicho{animation:apagon .5s .15s var(--out) both;}
   #ruleta .r-dicho::before{
     content:"";position:absolute;top:-11px;left:var(--x,50%);width:22px;height:12px;transform:translateX(-50%);
     background:inherit;clip-path:path("M0 12C6 11 9 2 11 0C13 2 16 11 22 12Z");
@@ -425,9 +425,10 @@
   #ruleta .r-dicho.k-gato{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:16px;border-radius:6px;box-shadow:inset 0 0 0 1px #8c2f45,inset 0 0 0 3px #f7f2e4,inset 0 0 0 4px #8c2f45;}
   #ruleta .r-dicho.k-sapo{box-shadow:inset 0 0 0 2px #8a9a5b;border-radius:24px;}
   #ruleta .r-dicho.k-pulpo{box-shadow:inset 0 0 0 2px #e8846f;border-radius:20px 14px 22px 12px;}
-  .r-btns{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:20px;}
+  .r-btns{display:flex;margin-top:20px;}
   .r-btns .btn{width:100%;flex:none;background:var(--fg);color:var(--bg);}
-  .r-btns .link{min-height:44px;color:var(--muted);}
+  #ruleta.girando .r-dicho,#ruleta.girando .r-btns{visibility:hidden;}
+  #ruleta:not(.girando) .r-btns{animation:apagon .4s .5s var(--out) both;}
   .moth-line{display:flex;align-items:center;gap:10px;margin:16px 0 0;text-align:left;}
   .moth-line > svg{flex:none;width:44px;height:44px;}
   .moth-line p{margin:0;color:var(--fg);font-size:14px;font-style:italic;}

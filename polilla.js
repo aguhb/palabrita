@@ -329,15 +329,20 @@ var Polilla = (function(){
     var gano = ORDEN.indexOf(actual), fin = false, paso = 0, giro;
     var d = document.createElement("dialog");
     d.id = "ruleta";
+    d.className = "girando";
     d.setAttribute("aria-labelledby", "ruleta-t");
     d.innerHTML = '<h2 id="ruleta-t" tabindex="-1" autofocus>¿Quién te acompaña hoy?</h2>' +
       '<div class="lugares" aria-hidden="true">' + ORDEN.map(function(c){
         return '<div class="lugar"><span class="sombra">' + BICHOS[c].svg + '</span><span class="color">' + BICHOS[c].svg + '</span></div>';
-      }).join("") + '</div><p class="r-nombre" aria-live="polite"></p><p class="r-dicho" hidden></p>' +
-      '<div class="r-btns"><button class="btn" type="button" hidden>Vamos</button><button class="link" type="button">Saltear</button></div>';
+      }).join("") + '</div><p class="r-nombre" aria-live="polite"></p><p class="r-dicho"></p>' +
+      '<div class="r-btns"><button class="btn" type="button">Vamos</button></div>';
     document.body.appendChild(d);
     var lugares = d.querySelectorAll(".lugar"), dicho = d.querySelector(".r-dicho");
-    var vamos = d.querySelector(".btn"), saltear = d.querySelector(".link");
+    var vamos = d.querySelector(".btn");
+    // La frase y el botón ocupan su lugar desde el principio, invisibles: al revelar no salta nada.
+    dicho.textContent = frase("ruleta", {Y:jugador}) || "";
+    dicho.className = "r-dicho k-" + actual;
+    dicho.style.setProperty("--x", (gano * 25 + 12.5) + "%");
     function luz(i){ Array.prototype.forEach.call(lugares, function(l, j){ l.classList.toggle("luz", j === i); }); }
     function revelar(){
       if(fin) return;
@@ -347,12 +352,7 @@ var Polilla = (function(){
       lugares[gano].classList.add("elegido");
       d.querySelector(".lugares").classList.add("listo");
       d.querySelector(".r-nombre").textContent = "¡" + Quien() + "!";
-      dicho.textContent = frase("ruleta", {Y:jugador}) || "";
-      dicho.className = "r-dicho k-" + actual;
-      dicho.style.setProperty("--x", (gano * 25 + 12.5) + "%");
-      dicho.hidden = false;
-      saltear.hidden = true;
-      vamos.hidden = false;
+      d.classList.remove("girando");
       vamos.focus();
       if(navigator.vibrate && !calma.matches) navigator.vibrate(25);
     }
@@ -363,10 +363,11 @@ var Polilla = (function(){
       paso++;
       giro = setTimeout(girar, 60 + 430 * Math.pow(paso / total, 3));
     }
-    function cerrar(){ if(d.open) d.close(); }
-    vamos.addEventListener("click", cerrar);
-    saltear.addEventListener("click", cerrar);
+    // No se puede saltear: hasta que termina de girar, ni Escape ni el botón Atrás la cierran.
+    vamos.addEventListener("click", function(){ if(fin && d.open) d.close(); });
+    d.addEventListener("cancel", function(e){ if(!fin) e.preventDefault(); });
     d.addEventListener("close", function(){
+      if(!fin){ d.showModal(); return; } // por si el navegador la cerró igual
       clearTimeout(giro);
       d.remove();
       ruletaAbierta = false;
@@ -380,7 +381,7 @@ var Polilla = (function(){
     });
     ruletaAbierta = true;
     d.showModal();
-    if(calma.matches) revelar(); else giro = setTimeout(girar, 450);
+    giro = setTimeout(girar, 450); // con movimiento reducido también gira: solo cambia la luz, nada se desplaza
   }
 
   // Jugador elegido (o null en práctica): sortea el acompañante, lo dibuja y, la primera vez del día, la ruleta.
