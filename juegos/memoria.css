@@ -1,0 +1,15 @@
+/* Memoria de polilla: estilos propios de la página (los comunes están en estilos.css) */
+main.memoria{flex-direction:column;gap:14px;}
+.turno{margin:0;font-size:17px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;}
+#lamparas{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(10px,3cqh,22px);width:min(300px,100%,calc((100cqh - 70px) * 2 / 3));}
+.lampara{
+  aspect-ratio:1;border-radius:50%;border:6px solid #2a2a2d;padding:0;
+  background:color-mix(in srgb,var(--luz) 30%,#121213);
+  transition:background-color .12s ease, box-shadow .2s ease, transform .12s var(--out);
+}
+.lampara:disabled{cursor:default;}
+.lampara.prendida{background:var(--luz);box-shadow:0 6px 34px color-mix(in srgb,var(--luz) 65%,transparent);transform:scale(1.05);}
+.lampara:active:not(:disabled){transform:scale(.95);}
+.pie{display:flex;justify-content:center;padding:6px 12px 0;}
+.pie .btn{flex:0 1 260px;}
+.btn.principal{background:var(--fg);color:var(--bg);}

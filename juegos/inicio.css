@@ -1,0 +1,33 @@
+/* La Polillera: estilos propios de la página (los comunes están en estilos.css) */
+main.menu{display:block;overflow:auto;container-type:normal;padding:4px 12px 0;}
+#juegos{display:flex;flex-direction:column;gap:10px;max-width:476px;min-height:100%;margin:0 auto;justify-content:center;}
+.juego{
+  display:grid;grid-template-columns:88px minmax(0,1fr);gap:14px;align-items:center;
+  flex:1 1 0;min-height:104px;max-height:136px;padding:12px 14px;
+  background:var(--surface);border-radius:16px;text-decoration:none;
+  transition:transform .15s var(--out), background-color .15s ease;
+}
+.juego:active{transform:scale(.98);}
+@media (hover:hover){.juego:hover{background:#252528;}}
+.datos{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.datos strong{font-size:18px;line-height:1.2;}
+.datos span{font-size:13px;line-height:1.35;color:var(--muted);}
+.datos em{font-style:normal;font-size:13px;font-weight:700;margin-top:4px;min-height:18px;color:#e2c766;}
+.datos em.hecho{color:#8fd089;}
+.arte{width:88px;height:72px;display:grid;place-content:center;}
+.arte i{font-style:normal;font-weight:800;display:grid;place-items:center;}
+.a-pal{grid-auto-flow:column;gap:3px;}
+.a-pal i{width:27px;height:27px;border-radius:5px;font-size:15px;color:#fff;}
+.a-pal .c{background:var(--correct);}.a-pal .p{background:var(--present);}.a-pal .a{background:var(--absent);}
+.a-esc{width:56px;margin:0 16px;border-inline:5px solid #b3a684;gap:12px;grid-template-columns:46px;}
+.a-esc i{height:7px;background:#b3a684;}
+.a-esc i:first-child{background:var(--correct);}
+.a-sie{grid-template-columns:repeat(4,19px);gap:3px;}
+.a-sie i{height:23px;border-radius:4px;background:#f6f6f4;color:#19191b;font-size:12px;}
+.a-cub{width:76px;height:68px;stroke:none;}.a-cub .t{fill:#eadfb8;}.a-cub .i{fill:#b3a684;}.a-cub .d{fill:#756849;}
+.a-mem{grid-template-columns:repeat(2,30px);gap:8px;}
+.a-mem i{height:30px;border-radius:50%;background:#4a6c9e;}
+.a-mem i:nth-child(2){background:#f2c94c;box-shadow:0 4px 16px rgba(242,201,76,.55);}
+.a-mem i:nth-child(3){background:#8a5a8c;}.a-mem i:nth-child(4){background:var(--correct);}
+.quien{margin:0;text-align:center;font-size:14px;color:var(--muted);}
+@media (max-height:620px){.juego{min-height:84px;padding:8px 12px;}.arte{height:60px;}.datos span{font-size:12px;}}

@@ -14,6 +14,11 @@ var Marcador = (function(){
 
   var dialog, cuerpo, partidaActual = null, datos = null, periodo = "mes", activo = false;
 
+  // El día de juego, el mismo para todas las páginas: cambia a la medianoche argentina,
+  // a la misma hora en todos los celulares y en el servidor (diaActual en servidor/worker.js).
+  var EPOCH = Date.UTC(2026, 0, 1, 3);
+  var DIA = Math.floor((Date.now() - EPOCH) / 86400000) + 1;
+
   // Días reiniciados: día -> vuelta. Lo jugado en una vuelta anterior no vale, ni en el celular
   // ni en el servidor (servidor/worker.js tiene la misma tabla). Ver README, "Reiniciar un día".
   var REINICIOS = {339:1};
@@ -400,7 +405,7 @@ var Marcador = (function(){
     (d.retos || []).forEach(function(r){
       var oculto = r.puntos === null;
       // Cubitos: el detalle termina en ",T123" (décimas acumuladas); desempata el que tardó menos
-      var t = /T(\d+)$/.exec(r.detalle || ""), decimas = r.dia < 340 ? 0 : t ? Number(t[1]) : 99999; // el desempate rige desde el 6/12/2026
+      var t = /T(\d+)$/.exec(r.detalle || ""), decimas = t ? Number(t[1]) : 99999;
       filas.push({juego:r.juego, dia:r.dia, nombre:r.nombre,
         valor:oculto ? null : r.juego === "escalera" ? (r.puntos || 999) : r.juego === "cubos" ? -r.puntos * 100000 + decimas : -r.puntos,
         puntos:r.puntos,
@@ -519,6 +524,8 @@ var Marcador = (function(){
   }
 
   return {
+    dia: DIA,
+    finDelDia: EPOCH + DIA * 86400000,
     iniciar: function(cual){
       vista = cual || null;
       dialog = document.getElementById("score");

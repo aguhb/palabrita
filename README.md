@@ -10,7 +10,11 @@ Cinco juegos cortos en español, pensados para el celular. Cada uno tiene un des
 | Memoria de polilla: repetir la secuencia de luces | `memoria.html` | secuencia más larga |
 | Cubitos: decir cuántos cubos tenía una pila vista un instante | `cubos.html` | más puntos |
 
-`index.html` es la pantalla de inicio; `comun.js` y `estilos.css` son lo compartido. Se publica con GitHub Pages.
+`index.html` es la pantalla de inicio. Cada página tiene su código y sus estilos propios en `juegos/` (`juegos/palabrita.js`, `juegos/escalera.css`, …); lo compartido está en `marcador.js` (sesión, marcador y el día de juego), `comun.js` (barra, ventanas y resultado de los juegos), `polilla.js` + `bichos.js` (acompañantes) y `estilos.css`. Se publica con GitHub Pages: al cambiar un archivo, subir su `?v=` en las páginas que lo cargan.
+
+Ninguna página lleva código ni estilos incrustados: la política de seguridad (`Content-Security-Policy` en cada `<head>`) solo deja correr archivos del sitio y hablar con el marcador. Mantenerlo así.
+
+Pruebas: `node tools/probar.mjs` (servidor con una base de mentira, días reiniciados y sorteo de acompañantes; no usa la red).
 
 Los desafíos de Escalera (`escaleras.js`) y Siete letras (`siete.js`) se generan con `tools/build_juegos.py`. **No regenerarlos sobre días ya jugados.**
 

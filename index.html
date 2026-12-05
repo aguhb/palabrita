@@ -2,117 +2,22 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://wordle-marcador.aguhb.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://wordle-marcador.aguhb.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>La Polillera</title>
+<link rel="preconnect" href="https://wordle-marcador.aguhb.workers.dev" crossorigin>
 <link rel="stylesheet" href="estilos.css?v=19">
-<style>
-  main.menu{display:block;overflow:auto;container-type:normal;padding:4px 12px 0;}
-  #juegos{display:flex;flex-direction:column;gap:10px;max-width:476px;min-height:100%;margin:0 auto;justify-content:center;}
-  .juego{
-    display:grid;grid-template-columns:88px minmax(0,1fr);gap:14px;align-items:center;
-    flex:1 1 0;min-height:104px;max-height:136px;padding:12px 14px;
-    background:var(--surface);border-radius:16px;text-decoration:none;
-    transition:transform .15s var(--out), background-color .15s ease;
-  }
-  .juego:active{transform:scale(.98);}
-  @media (hover:hover){.juego:hover{background:#252528;}}
-  .datos{display:flex;flex-direction:column;gap:2px;min-width:0;}
-  .datos strong{font-size:18px;line-height:1.2;}
-  .datos span{font-size:13px;line-height:1.35;color:var(--muted);}
-  .datos em{font-style:normal;font-size:13px;font-weight:700;margin-top:4px;min-height:18px;color:#e2c766;}
-  .datos em.hecho{color:#8fd089;}
-  .arte{width:88px;height:72px;display:grid;place-content:center;}
-  .arte i{font-style:normal;font-weight:800;display:grid;place-items:center;}
-  .a-pal{grid-auto-flow:column;gap:3px;}
-  .a-pal i{width:27px;height:27px;border-radius:5px;font-size:15px;color:#fff;}
-  .a-pal .c{background:var(--correct);}.a-pal .p{background:var(--present);}.a-pal .a{background:var(--absent);}
-  .a-esc{width:56px;margin:0 16px;border-inline:5px solid #b3a684;gap:12px;grid-template-columns:46px;}
-  .a-esc i{height:7px;background:#b3a684;}
-  .a-esc i:first-child{background:var(--correct);}
-  .a-sie{grid-template-columns:repeat(4,19px);gap:3px;}
-  .a-sie i{height:23px;border-radius:4px;background:#f6f6f4;color:#19191b;font-size:12px;}
-  .a-cub{width:76px;height:68px;stroke:none;}.a-cub .t{fill:#eadfb8;}.a-cub .i{fill:#b3a684;}.a-cub .d{fill:#756849;}
-  .a-mem{grid-template-columns:repeat(2,30px);gap:8px;}
-  .a-mem i{height:30px;border-radius:50%;background:#4a6c9e;}
-  .a-mem i:nth-child(2){background:#f2c94c;box-shadow:0 4px 16px rgba(242,201,76,.55);}
-  .a-mem i:nth-child(3){background:#8a5a8c;}.a-mem i:nth-child(4){background:var(--correct);}
-  .quien{margin:0;text-align:center;font-size:14px;color:var(--muted);}
-  @media (max-height:620px){.juego{min-height:84px;padding:8px 12px;}.arte{height:60px;}.datos span{font-size:12px;}}
-</style>
+<link rel="stylesheet" href="juegos/inicio.css?v=1">
 </head>
 <body>
 
 <main class="menu"><nav id="juegos" aria-label="Juegos"></nav></main>
 <div id="bottom"><p class="quien" id="quien"></p></div>
 
-<script src="marcador.js?v=19"></script>
+<script src="marcador.js?v=20"></script>
 <script src="bichos.js?v=1"></script>
-<script src="polilla.js?v=19"></script>
-<script src="comun.js?v=19"></script>
-<script>
-(function(){
-  "use strict";
-  // los links viejos de práctica siguen andando
-  if(/[?&]practica(&|=|$)/.test(location.search)) return location.replace("palabrita.html?practica");
-  var C = Centro, $ = C.$, el = C.el;
-  C.armar({inicio:true, ayuda:'<p>Cinco juegos cortos. Cada uno tiene un desafío por día, igual para todos.</p>' +
-    '<p class="tip">En cada juego, el mejor resultado del día suma un día ganado, si jugaron al menos dos. La tabla general está en el ícono de barras.</p>'});
-
-  function tiles(letras, clases){
-    return letras.split("").map(function(l, i){ return '<i class="' + clases[i] + '">' + l + '</i>'; }).join("");
-  }
-  var JUEGOS = [
-    {id:"palabrita", url:"palabrita.html", nombre:"Palabrita", texto:"La palabra del día en seis intentos.",
-     arte:'<span class="arte a-pal">' + tiles("PAL", ["c","p","a"]) + '</span>'},
-    {id:"escalera", url:"escalera.html", nombre:"Escalera", texto:"De una palabra a otra, letra por letra.",
-     arte:'<span class="arte a-esc"><i></i><i></i><i></i></span>'},
-    {id:"siete", url:"siete.html", nombre:"Siete letras", texto:"Todas las palabras que puedas en 90 segundos.",
-     arte:'<span class="arte a-sie">' + tiles("SIETEYA", ["","","","","","",""]) + '</span>'},
-    {id:"memoria", url:"memoria.html", nombre:"Memoria de polilla", texto:"Repetí las luces. Cada vez son más.",
-     arte:'<span class="arte a-mem"><i></i><i></i><i></i><i></i></span>'},
-    {id:"cubos", url:"cubos.html", nombre:"Cubitos", texto:"La pila aparece y se va. ¿Cuántos eran?",
-     arte:'<span class="arte"><svg class="a-cub" viewBox="-1.8 -1.6 3.6 3.2" aria-hidden="true">' +
-       '<path class="t" d="M0-1.5.87-1 0-.5-.87-1ZM-.87 0 0 .5-.87 1-1.74.5ZM.87 0 1.74.5.87 1 0 .5Z"/>' +
-       '<path class="i" d="M-.87-1 0-.5V.5L-.87 0ZM-1.74.5-.87 1v.5L-1.74 1ZM0 .5.87 1v.5L0 1Z"/>' +
-       '<path class="d" d="M0-.5.87-1V0L0 .5ZM-.87 1 0 .5V1l-.87.5ZM.87 1l.87-.5V1l-.87.5Z"/></svg></span>'}
-  ];
-  var lista = $("juegos"), estados = {};
-  JUEGOS.forEach(function(j){
-    var a = el("a", "juego");
-    a.href = j.url;
-    a.innerHTML = j.arte + '<span class="datos"><strong>' + j.nombre + '</strong><span>' + j.texto + '</span><em></em></span>';
-    lista.appendChild(a);
-    estados[j.id] = a.querySelector("em");
-  });
-
-  Marcador.elegir(function(nombre){ Polilla.conocer(nombre, function(){ empezar(nombre); }); });
-  function empezar(nombre){
-    $("day-info").textContent = "Hola, " + nombre;
-    var pie = $("quien");
-    pie.textContent = "Jugás como " + nombre + ". ";
-    pie.appendChild(C.boton("Cambiar", "link", Marcador.salir));
-    var dichoAlgo = false;
-    setTimeout(function(){ if(!dichoAlgo){ dichoAlgo = true; Polilla.decir("hub", {Y:nombre}); } }, 600);
-    function pintar(){
-      Marcador.centro().then(function(d){
-        if(!d) return;
-        var filas = Marcador.normalizar(d).filter(function(f){ return f.dia === d.hoy; });
-        JUEGOS.forEach(function(j){
-          var deHoy = filas.filter(function(f){ return f.juego === j.id; });
-          var mia = deHoy.filter(function(f){ return f.nombre === nombre; })[0];
-          var otros = deHoy.filter(function(f){ return f.nombre !== nombre; }).map(function(f){ return f.nombre; });
-          var e = estados[j.id];
-          e.classList.toggle("hecho", !!mia);
-          e.textContent = mia ? "Hoy: " + mia.texto
-            : otros.length ? "Ya " + (otros.length > 1 ? "jugaron " : "jugó ") + otros.join(", ") : "Sin jugar hoy";
-        });
-      });
-    }
-    pintar();
-    window.addEventListener("pageshow", function(e){ if(e.persisted) pintar(); });
-  }
-})();
-</script>
+<script src="polilla.js?v=20"></script>
+<script src="comun.js?v=20"></script>
+<script src="juegos/inicio.js?v=1"></script>
 </body>
 </html>

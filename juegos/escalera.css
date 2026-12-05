@@ -1,0 +1,25 @@
+/* Escalera: estilos propios de la página (los comunes están en estilos.css) */
+main.escalera{flex-direction:column;justify-content:flex-start;gap:8px;container-type:normal;}
+.fila{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:min(300px,100%);margin:0 auto;padding:0;}
+.escalera .tile{aspect-ratio:1;font-size:24px;color:var(--fg);}
+.cima{width:100%;text-align:center;}
+.cima > span{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;}
+.meta{width:min(210px,70%);}
+.meta .tile{font-size:18px;}
+/* los rieles de la escalera */
+#pasos{
+  flex:1 1 0;min-height:0;overflow:auto;list-style:none;margin:0 auto;padding:4px 10px;
+  width:min(250px,100%);display:flex;flex-direction:column;gap:6px;
+  border-inline:4px solid #6e604a;
+}
+#pasos li:first-child{margin-top:auto;}
+#pasos .fila{width:min(190px,100%);flex:none;}
+#pasos .tile{aspect-ratio:auto;height:32px;font-size:16px;border-radius:6px;}
+.actual .tile{cursor:pointer;color:#fff;}
+.actual .tile.cursor{background:var(--fg);border-color:var(--fg);color:var(--bg);}
+.actual .tile.cursor::after{opacity:0;}
+.controles{display:flex;align-items:center;justify-content:space-between;gap:8px;width:min(340px,100%);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;}
+.controles .link:disabled{opacity:.35;cursor:default;}
+.solucion{margin-top:14px;}
+#result .camino{color:var(--fg);font-weight:700;line-height:1.7;}
+@media (max-height:580px){.escalera .tile{font-size:19px;}.actual{width:230px;}.cima > span{display:none;}.meta{width:160px;}#pasos .tile{height:24px;font-size:13px;}}

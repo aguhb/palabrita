@@ -121,6 +121,15 @@ async function reto(env, p) {
   return { ok: true };
 }
 
+// De los días pasados el juego solo usa el puntaje (y, en Cubitos, el tiempo que desempata):
+// el detalle completo viaja solo el día de hoy, así la respuesta no crece con el historial.
+// En la base no se toca nada.
+function detalleDe(f, hoy) {
+  if (f.dia === hoy) return f.detalle;
+  const tiempo = f.juego === "cubos" && /T\d+$/.exec(f.detalle);
+  return tiempo ? tiempo[0] : "";
+}
+
 async function centro(env, quien) {
   const base = await marcador(env, quien);
   const todas = (await env.DB.prepare("SELECT * FROM retos ORDER BY dia").all()).results;
@@ -130,7 +139,7 @@ async function centro(env, quien) {
     return {
       juego: f.juego, dia: f.dia, nombre: f.nombre,
       puntos: oculta ? null : f.puntos,
-      detalle: oculta ? null : f.detalle
+      detalle: oculta ? null : detalleDe(f, base.hoy)
     };
   });
   return base;
@@ -156,7 +165,7 @@ async function marcador(env, quien) {
         dia: f.dia, nombre: f.nombre,
         intentos: oculta ? null : f.intentos,
         gano: oculta ? null : f.gano === 1,
-        grilla: oculta ? null : f.grilla
+        grilla: oculta || f.dia !== hoy ? null : f.grilla // la grilla solo se muestra la de hoy
       };
     })
   };
@@ -177,7 +186,8 @@ export default {
       }
       const texto = await request.text();
       if (texto.length > MAX_CUERPO) return responder({ ok: false, error: "datos" });
-      const p = JSON.parse(texto);
+      let p;
+      try { p = JSON.parse(texto); } catch { p = null; } // un pedido mal armado no es un error del servidor
       if (!p || typeof p !== "object") return responder({ ok: false, error: "datos" });
       if (p.accion === "entrar") return responder(await entrar(env, p));
       const quien = await duenioDelPase(env, p.pase);

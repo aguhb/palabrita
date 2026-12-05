@@ -1,8 +1,7 @@
 // Lo que comparten la pantalla de inicio y los juegos nuevos: barra, ventanas, día, guardado y resultado.
 var Centro = (function(){
   "use strict";
-  var EPOCH = Date.UTC(2026, 0, 1, 3); // medianoche argentina, igual que el servidor
-  var dia = Math.floor((Date.now() - EPOCH) / 86400000) + 1;
+  var dia = Marcador.dia;
   var edicion = dia - 338; // los juegos nuevos arrancan en #1 el 5/12/2026
   var practica = /[?&]practica(&|=|$)/.test(location.search);
   var X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
@@ -185,6 +184,6 @@ var Centro = (function(){
   return {
     dia:dia, vuelta:Marcador.vuelta(dia), edicion:edicion, practica:practica, $:$, el:el, boton:boton, azar:azar, delDia:delDia,
     armar:armar, abrir:abrir, entrar:entrar, guardar:guardar, enviar:enviar, resultado:resultado,
-    animar:animar, sacudir:sacudir, aviso:aviso, finDelDia:EPOCH + dia * 86400000
+    animar:animar, sacudir:sacudir, aviso:aviso, finDelDia:Marcador.finDelDia
   };
 })();

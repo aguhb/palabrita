@@ -1,0 +1,116 @@
+// Pruebas sin dependencias: node tools/probar.mjs
+// Revisan las reglas que no se ven a simple vista: qué acepta y qué esconde el servidor,
+// los días reiniciados y el sorteo de acompañantes. No tocan la base real ni la red.
+import { readFileSync } from "node:fs";
+import { webcrypto } from "node:crypto";
+import vm from "node:vm";
+
+globalThis.crypto ??= webcrypto;
+const RAIZ = new URL("../", import.meta.url);
+const leer = (ruta) => readFileSync(new URL(ruta, RAIZ), "utf8");
+let fallas = 0, pruebas = 0;
+function ok(cond, que) {
+  pruebas++;
+  if (!cond) { fallas++; console.log("FALLA:", que); }
+}
+
+// ---------- Servidor, con una base D1 de mentira ----------
+const codigo = leer("servidor/worker.js");
+const worker = (await import("data:text/javascript;base64," + Buffer.from(codigo).toString("base64"))).default;
+const PEPPER = "prueba";
+const sha = async (t) => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t))),
+  (b) => b.toString(16).padStart(2, "0")).join("");
+const PASES = { ["a".repeat(64)]: "Ana", ["b".repeat(64)]: "Beto" };
+const huellas = {};
+for (const [pase, nombre] of Object.entries(PASES)) huellas[await sha([PEPPER, "pase", pase].join("|"))] = nombre;
+
+const tablas = { partidas: [], retos: [], jugadores: [{ nombre: "Ana", nuevo: 0, invitado: 0 }, { nombre: "Beto", nuevo: 0, invitado: 0 }] };
+const DB = {
+  prepare(sql) {
+    return { bind: (...a) => consulta(sql, a), ...consulta(sql, []) };
+  }
+};
+function consulta(sql, a) {
+  return {
+    async run() {
+      const t = /INTO (\w+)/.exec(sql)[1], fila = t === "partidas"
+        ? { dia: a[0], nombre: a[1], intentos: a[2], gano: a[3], grilla: a[4] }
+        : { juego: a[0], dia: a[1], nombre: a[2], puntos: a[3], detalle: a[4] };
+      const igual = (f) => f.dia === fila.dia && f.nombre === fila.nombre && f.juego === fila.juego;
+      if (!tablas[t].some(igual)) tablas[t].push(fila); // INSERT OR IGNORE
+      return { meta: { changes: 1 } };
+    },
+    async first() { return sql.includes("FROM pases") && huellas[a[0]] ? { nombre: huellas[a[0]] } : null; },
+    async all() { return { results: tablas[/FROM (\w+)/.exec(sql)[1]] }; }
+  };
+}
+const env = { DB, PEPPER };
+const hoy = Math.floor((Date.now() - Date.UTC(2026, 0, 1, 3)) / 86400000) + 1;
+async function pedir(pase, p) {
+  const r = await worker.fetch(new Request("https://x/", { method: "POST", body: JSON.stringify({ pase, ...p }) }), env);
+  return r.json();
+}
+const ANA = "a".repeat(64), BETO = "b".repeat(64);
+
+ok((await pedir("x", { accion: "centro" })).error === "pase", "sin pase no entra");
+ok((await pedir(ANA, { accion: "guardar", dia: hoy + 1, grilla: "ccccc" })).error === "datos", "no acepta días futuros");
+ok((await pedir(ANA, { accion: "guardar", dia: hoy, grilla: "ccccc,aaaaa" })).error === "datos", "no acepta una grilla imposible");
+ok((await pedir(ANA, { accion: "reto", juego: "escalera", dia: hoy, puntos: 999, detalle: "" })).error === "datos", "respeta el tope de puntos");
+ok((await pedir(ANA, { accion: "reto", juego: "otro", dia: hoy, puntos: 1, detalle: "" })).error === "datos", "solo juegos conocidos");
+ok((await pedir(ANA, { accion: "guardar", dia: 339, grilla: "ccccc" })).error === "datos" || hoy - 7 > 339,
+  "el día reiniciado rechaza lo de la vuelta vieja");
+ok((await pedir(ANA, { accion: "guardar", dia: hoy, grilla: "apaca,ccccc", r: hoy === 339 ? 1 : 0 })).ok, "guarda una partida válida");
+ok((await pedir(ANA, { accion: "reto", juego: "cubos", dia: hoy, puntos: 40, detalle: "5,7,T120", r: hoy === 339 ? 1 : 0 })).ok, "guarda un reto válido");
+tablas.retos.push({ juego: "siete", dia: hoy - 3, nombre: "Ana", puntos: 30, detalle: "ALMA,RAMO" },
+  { juego: "cubos", dia: hoy - 3, nombre: "Beto", puntos: 50, detalle: "5,7,9,T221" });
+tablas.partidas.push({ dia: hoy - 3, nombre: "Beto", intentos: 4, gano: 1, grilla: "aaaaa,apaaa,ccaac,ccccc" });
+
+const deBeto = await pedir(BETO, { accion: "centro" });
+const hoyAna = deBeto.retos.find((f) => f.dia === hoy && f.nombre === "Ana");
+ok(hoyAna.puntos === null && hoyAna.detalle === null, "esconde lo de hoy de otros hasta que juegues");
+ok(deBeto.partidas.find((f) => f.dia === hoy && f.nombre === "Ana").intentos === null, "esconde la Palabrita de hoy de otros");
+ok(deBeto.retos.find((f) => f.juego === "siete" && f.dia === hoy - 3).detalle === "", "no manda el detalle de días pasados");
+ok(deBeto.retos.find((f) => f.juego === "cubos" && f.dia === hoy - 3).detalle === "T221", "de Cubitos pasados manda solo el tiempo");
+ok(deBeto.partidas.find((f) => f.dia === hoy - 3).grilla === null, "no manda grillas de días pasados");
+const deAna = await pedir(ANA, { accion: "centro" });
+ok(deAna.retos.find((f) => f.dia === hoy && f.nombre === "Ana").detalle === "5,7,T120", "lo propio de hoy viaja completo");
+
+// ---------- Celular: días reiniciados y sorteo de acompañantes ----------
+const almacen = {};
+const ctx = {
+  window: {}, location: { search: "" }, console,
+  localStorage: { getItem: (k) => almacen[k] ?? null, setItem: (k, v) => { almacen[k] = String(v); }, removeItem: (k) => { delete almacen[k]; } },
+  sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+  document: {}
+};
+vm.runInNewContext(leer("marcador.js") + leer("bichos.js") + leer("polilla.js") + ";this.M=Marcador;this.P=Polilla;this.B=BICHOS;", ctx);
+const { M, P, B } = ctx;
+ok(M.dia === hoy, "el celular calcula el mismo día que el servidor");
+ok(M.vuelta(339) === 1 && M.vuelta(340) === 0, "tabla de reinicios");
+ok(!M.vigente({ dia: 339 }) && M.vigente({ dia: 339, r: 1 }) && M.vigente({ dia: 340 }), "lo guardado antes de un reinicio no vale");
+const reinicioServidor = /const REINICIOS = (\{[^}]*\})/.exec(codigo)[1].replace(/\s/g, "");
+const reinicioCelular = /var REINICIOS = (\{[^}]*\})/.exec(leer("marcador.js"))[1].replace(/\s/g, "").replace(/(\d+):/g, "$1:");
+ok(reinicioServidor === reinicioCelular, "REINICIOS igual en el celular y en el servidor");
+
+const nombres = ["Gabi", "Agus", "Mati", "Paloma", "práctica"].concat(Array.from({ length: 300 }, (_, i) => "n" + i));
+let seguidos = 0, incompletos = 0, polillaEl339 = 0;
+for (const n of nombres) {
+  for (let d = 340; d < 340 + 360; d++) if (P.sorteo(n, d) === P.sorteo(n, d - 1)) seguidos++;
+  for (let k = 0; k < 90; k++) {
+    const vistos = new Set([0, 1, 2, 3].map((i) => P.sorteo(n, 340 + 4 * k + i)));
+    if (vistos.size !== 4) incompletos++;
+  }
+  if (P.sorteo(n, 339) === "polilla") polillaEl339++;
+}
+ok(seguidos === 0, "nunca el mismo acompañante dos días seguidos");
+ok(incompletos === 0, "de a cuatro días salen los cuatro");
+ok(polillaEl339 === 0, "el 5/12/2026 no sale la polilla");
+for (const [quien, b] of Object.entries(B)) {
+  for (const [cat, lista] of Object.entries(b.frases)) {
+    ok(Array.isArray(lista) && lista.length > 0, `${quien}: ${cat} tiene frases`);
+    ok(lista.every((f) => typeof f === "string" && f.length < 140 && !/[<>]/.test(f)), `${quien}: ${cat} sin marcas raras`);
+  }
+}
+
+console.log(fallas ? `${fallas} de ${pruebas} pruebas fallaron` : `${pruebas} pruebas, todas bien`);
+process.exit(fallas ? 1 : 0);

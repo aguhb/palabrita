@@ -1,0 +1,26 @@
+/* Siete letras: estilos propios de la página (los comunes están en estilos.css) */
+main.siete{flex-direction:column;container-type:normal;}
+.intro{max-width:320px;text-align:center;}
+.intro h2{margin:0 0 10px;font-size:24px;line-height:1.2;text-wrap:balance;}
+.intro p{margin:0 0 20px;color:var(--muted);font-size:15px;line-height:1.5;}
+.btn.principal{background:var(--fg);color:var(--bg);}
+.intro .btn{width:100%;}
+.mesa{display:flex;flex-direction:column;gap:8px;width:min(420px,100%);height:100%;min-height:0;}
+.tanteo{display:flex;justify-content:space-between;align-items:baseline;color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums;}
+.tanteo b{color:var(--fg);font-size:26px;}
+.barra{height:6px;border-radius:3px;background:var(--absent);overflow:hidden;}
+.barra i{display:block;height:100%;background:var(--correct);transform-origin:0 50%;transition:transform .2s linear, background-color .3s ease;}
+.barra i.poco{background:#d9694f;}
+#halladas{flex:1 1 0;min-height:0;overflow:auto;list-style:none;margin:0;padding:4px 0;display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px;}
+#halladas li{padding:6px 10px;border-radius:8px;background:var(--surface);font-weight:700;font-size:14px;}
+#halladas li.plena{background:var(--present);}
+#armada{height:44px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;letter-spacing:.12em;border-bottom:2px solid var(--border);margin:0 20px 10px;}
+#letras{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;max-width:360px;margin:0 auto;padding:0 8px;}
+.letra{grid-column:span 2;height:clamp(50px,9vh,66px);border:0;border-radius:12px;background:#f6f6f4;color:#19191b;font-size:28px;font-weight:800;transition:transform .12s var(--out), opacity .15s ease;}
+.letra:nth-child(5){grid-column:2 / span 2;}
+.letra:active{transform:scale(.92);}
+.letra:disabled{opacity:.22;cursor:default;}
+#juego .modal-btns{padding:0 8px;}
+.solucion{margin-top:14px;}
+#result .camino{color:var(--fg);font-weight:700;line-height:1.7;}
+@media (max-height:580px){.letra{height:42px;font-size:22px;}#armada{height:34px;font-size:22px;margin-bottom:6px;}#juego .modal-btns{margin-top:8px;}#juego .btn{min-height:40px;}}

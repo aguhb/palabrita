@@ -4,8 +4,7 @@
 var Polilla = (function(){
   "use strict";
 
-  var EPOCH = Date.UTC(2026, 0, 1, 3); // medianoche argentina, igual que el resto del sitio
-  var DIA = Math.floor((Date.now() - EPOCH) / 86400000) + 1;
+  var DIA = Marcador.dia;
   var INICIO = 339; // 5/12/2026: primer día con acompañantes, y ese día sin polilla
   var ORDEN = ["polilla", "sapo", "gato", "pulpo"];
   var practica = /[?&]practica(&|=|$)/.test(location.search);
