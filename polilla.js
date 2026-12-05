@@ -258,8 +258,113 @@ var Polilla = (function(){
       "Entrenamiento. La palabra es siempre la misma y aun así te puede costar.",
       "Práctica, ¿eh? Muy bien. Los grandes también entrenan. Vos, más."
     ],
+    hub: [
+      "¿A cuál le vas a fallar primero, {Y}?",
+      "Cuatro juegos, {Y}. Cuatro oportunidades de hacer papelones.",
+      "Bienvenido a mi casa. Limpiate los pies y elegí uno.",
+      "Elegí tranqui. Yo ya elegí reírme de todos.",
+      "Menú del día: palabras, escaleras y luces. Y tu orgullo."
+    ],
+    escSaludo: [
+      "Una letra por vez. Como subir escaleras, pero pensando.",
+      "De arriba abajo. Si te caés, yo vuelo.",
+      "Cambiá una letra y que siga siendo palabra. Mirá qué exigencia."
+    ],
+    escInvalida: [
+      "{P} no existe. Ese escalón está podrido.",
+      "¿{P}? Pisaste en el aire.",
+      "{P} la inventaste recién. Se nota."
+    ],
+    escAtras: [
+      "Para atrás. La escalera también baja, parece.",
+      "Deshacer es gratis para el ego, no para la cuenta."
+    ],
+    escVuelta: [
+      "Por {P} ya pasaste. Estás dando vueltas.",
+      "Otra vez {P}. Esto es una escalera, no una calesita."
+    ],
+    escCerca: [
+      "Cuatro letras en su lugar. No te tropieces ahora.",
+      "Estás a un escaloncito. Hasta yo lo veo."
+    ],
+    escIdeal: [
+      "Por el camino justo. ¿Lo tenías anotado?",
+      "Ni un paso de más. Qué fastidio."
+    ],
+    escMas: [
+      "Llegaste. Por la ruta turística, pero llegaste.",
+      "Había un camino más corto. Y vos paseando."
+    ],
+    escRendido: [
+      "Te bajaste de la escalera. Entiendo, daba vértigo.",
+      "Rendirse también es un paso. Para atrás."
+    ],
+    sieSaludo: [
+      "Siete letras, noventa segundos. Respirá después.",
+      "A juntar palabras. Rápido, que me aburro.",
+      "Mezclá sin miedo. Peor no te puede ir."
+    ],
+    sieSiete: [
+      "¡Las siete! Me atraganté con una pelusa.",
+      "Usaste todas. ¿Quién sos y qué hiciste con {Y}?"
+    ],
+    sieNo: [
+      "{P} no entra en el diccionario. Ni empujando.",
+      "{P}. Muy creativo. No.",
+      "¿{P}? Guardala para tus memorias."
+    ],
+    sieRepetida: [
+      "{P} ya la tenías. No pago doble.",
+      "Repetida. Como tus excusas."
+    ],
+    sieFinBien: [
+      "Cosecha digna. Te dejo dormir en el diccionario.",
+      "Bastante bien. No se lo digas a nadie.",
+      "Mirá cuántas palabras. Hasta parece que leés."
+    ],
+    sieFinPoco: [
+      "Noventa segundos para eso. Las polillas vivimos poco, no me hagas perderlos.",
+      "Cortita la lista. Como el vocabulario.",
+      "Había muchas más. Estaban ahí, mirándote."
+    ],
+    memSaludo: [
+      "Mirá las lámparas y repetí. Lo de mirar lámparas me sale natural.",
+      "Memoria de polilla. Vos dirás que es poca; probá.",
+      "Prestá atención. Una sola vez que pestañees y chau."
+    ],
+    memRonda: [
+      "Bien. Va una más.",
+      "¿Te acordás de todo? Sospechoso.",
+      "Seguís en pie. Subo la apuesta.",
+      "{N} luces. Ya estás sudando."
+    ],
+    memCorto: [
+      "{N} luces. Un pez dorado te gana.",
+      "Se te apagó rápido la lamparita.",
+      "{N}. Anotátelo, así no te lo olvidás también."
+    ],
+    memMedio: [
+      "{N} luces. Memoria de persona promedio. Felicitaciones, supongo.",
+      "Nada mal: {N}. Tampoco para un monumento."
+    ],
+    memLargo: [
+      "{N} luces. Me das un poco de miedo.",
+      "{N}. ¿Tenés un cuaderno escondido?"
+    ],
+    ganaA: [
+      "Le ganaste a {R}. Mandale captura, sin piedad.",
+      "Mejor que {R}. Disfrutalo, que mañana no sé."
+    ],
+    pierdeA: [
+      "{R} te pasó el trapo en esta.",
+      "Gana {R}. Te espero mañana para la revancha."
+    ],
+    empateA: [
+      "Empate con {R}. Aburrido, pero justo.",
+      "Igual que {R}. Desempaten mañana."
+    ],
     callarse: [
-      "Bueno, me callo. Si me extrañás, tocá el '?'.",
+      "Bueno, me callo. Si me extrañás, tocame.",
       "Ok, silencio. Igual te estoy mirando."
     ],
     volver: [
@@ -406,6 +511,23 @@ var Polilla = (function(){
     textos.appendChild(p);
   }
 
+  // Comentario suelto dentro de un resultado (caja con el dibujo y una o más líneas).
+  function linea(caja2, cat, vars){
+    caja2.hidden = silencio;
+    if(silencio) return;
+    if(!caja2.firstChild){
+      caja2.innerHTML = dibujo();
+      caja2.appendChild(document.createElement("div"));
+    }
+    var clave = cat + JSON.stringify(vars || {});
+    finales[clave] = finales[clave] || frase(cat, vars);
+    var textos = caja2.lastChild;
+    if([].some.call(textos.children, function(p){ return p.textContent === finales[clave]; })) return;
+    var p = document.createElement("p");
+    p.textContent = finales[clave];
+    textos.appendChild(p);
+  }
+
   function puntaje(p){ return p.gano ? p.intentos : 7; }
   function rival(caja2, d, nombre){
     if(silencio || !d || caja2.hidden) return;
@@ -456,6 +578,7 @@ var Polilla = (function(){
     reaccionar: reaccionar,
     saludar: saludar,
     final: final,
+    linea: linea,
     rival: rival
   };
 })();

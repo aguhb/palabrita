@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://wordle-marcador.aguhb.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Memoria de polilla · La Polillera</title>
+<link rel="stylesheet" href="estilos.css?v=16">
+<style>
+  main.memoria{flex-direction:column;gap:14px;}
+  .turno{margin:0;font-size:17px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;}
+  #lamparas{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(10px,3cqh,22px);width:min(300px,100%,calc((100cqh - 70px) * 2 / 3));}
+  .lampara{
+    aspect-ratio:1;border-radius:50%;border:6px solid #2a2a2d;padding:0;
+    background:color-mix(in srgb,var(--luz) 30%,#121213);
+    transition:background-color .12s ease, box-shadow .2s ease, transform .12s var(--out);
+  }
+  .lampara:disabled{cursor:default;}
+  .lampara.prendida{background:var(--luz);box-shadow:0 6px 34px color-mix(in srgb,var(--luz) 65%,transparent);transform:scale(1.05);}
+  .lampara:active:not(:disabled){transform:scale(.95);}
+  .pie{display:flex;justify-content:center;padding:6px 12px 0;}
+  .pie .btn{flex:0 1 260px;}
+  .btn.principal{background:var(--fg);color:var(--bg);}
+</style>
+</head>
+<body>
+
+<main class="memoria">
+  <div id="message" role="status" aria-live="polite"></div>
+  <p class="turno" id="turno" role="status"></p>
+  <div id="lamparas"></div>
+</main>
+<div id="bottom">
+  <div class="pie" id="pie"><button class="btn principal" id="empezar" type="button" disabled>Empezar</button></div>
+  <div class="pie"><button class="link" id="sonido" type="button"></button></div>
+  <div id="result-bar" hidden><button class="btn" id="open-result" type="button">Ver resultado</button></div>
+</div>
+
+<script src="marcador.js?v=16"></script>
+<script src="polilla.js?v=16"></script>
+<script src="comun.js?v=16"></script>
+<script>
+(function(){
+  "use strict";
+  var C = Centro, $ = C.$, el = C.el;
+  C.armar({juego:"memoria", titulo:"Memoria de polilla", ayuda:
+    '<p>Las lámparas se prenden en orden. Cuando terminan, repetí la secuencia tocándolas.</p>' +
+    '<p class="tip">Arranca con 3 luces y cada ronda suma una. Tu puntaje es la secuencia más larga que repetiste.</p>' +
+    '<p class="tip">Un solo error termina. Un intento por día; si salís mientras estás repitiendo, también termina.</p>'});
+  var COLORES = ["#e0604c", "#e7a53a", "#f2d84c", "#5cae55", "#4f86d6", "#a666b8"];
+  var NOTAS = [262, 330, 392, 440, 523, 659];
+  var sorteo = C.azar(C.practica ? Math.floor(Math.random() * 1e9) : C.dia * 7919);
+  var secuencia = [];
+  while(secuencia.length < 100){
+    var n = Math.floor(sorteo() * 6), c = secuencia.length;
+    if(c > 1 && secuencia[c-1] === n && secuencia[c-2] === n) continue;
+    secuencia.push(n);
+  }
+  var largo = 3, mejor = 0, paso = 0, tocando = false, fin = false, enCurso = false, lamparas = [];
+  var mudo = false, audio = null;
+  try{ mudo = localStorage.getItem("wordle-es-mudo") === "1"; }catch(e){}
+  function textoSonido(){ $("sonido").textContent = mudo ? "Activar sonido" : "Silenciar sonido"; }
+  $("sonido").addEventListener("click", function(){
+    mudo = !mudo; try{ localStorage.setItem("wordle-es-mudo", mudo ? "1" : "0"); }catch(e){} textoSonido();
+  });
+  textoSonido();
+  function sonar(i, ms){
+    var A = window.AudioContext || window.webkitAudioContext;
+    if(mudo || !A) return;
+    audio = audio || new A();
+    var o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+    o.type = "sine"; o.frequency.value = i < 0 ? 120 : NOTAS[i];
+    g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + ms / 1000);
+    o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + ms / 1000);
+  }
+  function prender(i, ms){
+    lamparas[i].classList.add("prendida");
+    sonar(i, ms);
+    clearTimeout(lamparas[i]._t);
+    lamparas[i]._t = setTimeout(function(){ lamparas[i].classList.remove("prendida"); }, ms);
+  }
+  COLORES.forEach(function(color, i){
+    var b = C.boton("", "lampara", function(){ tocar(i); });
+    b.style.setProperty("--luz", color);
+    b.setAttribute("aria-label", "Lámpara " + (i + 1));
+    b.disabled = true;
+    $("lamparas").appendChild(b);
+    lamparas.push(b);
+  });
+  function habilitar(si){ tocando = si; lamparas.forEach(function(b){ b.disabled = !si; }); }
+  function estado(){ C.guardar({largo:largo, mejor:mejor, enCurso:enCurso, fin:fin}); }
+  function turno(t){ $("turno").textContent = t; }
+
+  function mostrarSecuencia(){
+    habilitar(false);
+    paso = 0;
+    turno("Mirá: " + largo + " luces");
+    var ritmo = Math.max(330, 640 - (largo - 3) * 35), i = 0;
+    setTimeout(function seguir(){
+      if(fin) return;
+      if(i >= largo){ habilitar(true); turno("Tu turno: 0 de " + largo); return; }
+      prender(secuencia[i], ritmo * .65);
+      i++;
+      setTimeout(seguir, ritmo);
+    }, 700);
+  }
+  function tocar(i){
+    if(!tocando || fin) return;
+    Polilla.callar();
+    if(!enCurso){ enCurso = true; estado(); }
+    if(secuencia[paso] !== i){
+      sonar(-1, 500);
+      C.sacudir($("lamparas"));
+      var buena = lamparas[secuencia[paso]];
+      habilitar(false);
+      buena.classList.add("prendida");
+      setTimeout(function(){ buena.classList.remove("prendida"); }, 900);
+      return terminar(1100);
+    }
+    prender(i, 260);
+    paso++;
+    turno("Tu turno: " + paso + " de " + largo);
+    if(paso === largo){
+      mejor = largo;
+      largo++;
+      enCurso = false;
+      estado();
+      habilitar(false);
+      if(largo > secuencia.length) return terminar(600);
+      turno("¡Bien!");
+      if(mejor % 2 === 0) Polilla.decir("memRonda", {N:mejor});
+      setTimeout(mostrarSecuencia, 700);
+    }
+  }
+  function cerrar(){
+    fin = true; enCurso = false;
+    habilitar(false);
+    turno("Llegaste a " + mejor + " luces");
+    $("pie").hidden = true;
+    $("result-bar").hidden = false;
+  }
+  function terminar(espera){
+    cerrar();
+    estado();
+    C.enviar(mejor, "");
+    setTimeout(mostrar, espera);
+  }
+  function mostrar(){
+    C.resultado({
+      titulo: "Se apagó",
+      texto: mejor ? "Repetiste una secuencia de " + mejor + " luces." : "No llegaste a completar la primera ronda.",
+      compartir: "Memoria de polilla #" + C.edicion + ": " + mejor + " luces",
+      frase: mejor < 6 ? "memCorto" : mejor < 10 ? "memMedio" : "memLargo",
+      vars: {N:mejor}
+    });
+  }
+  $("empezar").addEventListener("click", function(){
+    Polilla.callar();
+    sonar(0, 1); // el primer toque habilita el audio
+    $("pie").hidden = true;
+    estado();
+    mostrarSecuencia();
+  });
+  $("open-result").addEventListener("click", mostrar);
+  document.addEventListener("keydown", function(e){
+    if(!document.querySelector("dialog[open]") && /^[1-6]$/.test(e.key)) tocar(e.key - 1);
+  });
+
+  turno("Seis lámparas. Prestá atención.");
+  C.entrar(function(nombre, guardado, previo){
+    if(guardado){ largo = guardado.largo; mejor = guardado.mejor; if(guardado.fin){ cerrar(); C.enviar(mejor, ""); setTimeout(mostrar, 300); return; }
+      if(guardado.enCurso) return terminar(300);
+      $("empezar").textContent = "Seguir";
+    } else if(previo){ mejor = previo.puntos; cerrar(); setTimeout(mostrar, 300); return; }
+    $("empezar").disabled = false;
+    setTimeout(function(){ if($("pie").hidden === false) Polilla.decir("memSaludo"); }, 600);
+  });
+})();
+</script>
+</body>
+</html>

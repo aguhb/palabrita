@@ -33,6 +33,13 @@ var Marcador = (function(){
       .catch(function(){ return {ok:false, error:"red"}; })
       .then(function(r){ clearTimeout(reloj); return r; });
   }
+  // Quien ya puso su PIN en esta visita no lo repite al pasar de un juego a otro.
+  function adentro(v){
+    try{
+      if(v === undefined) return sessionStorage.getItem("wordle-es-adentro");
+      sessionStorage.setItem("wordle-es-adentro", v);
+    }catch(e){ return null; }
+  }
   function con(accion, extra){
     var s = sesion();
     return pedir(Object.assign({accion:accion, pase:s.pase}, extra));
@@ -49,18 +56,23 @@ var Marcador = (function(){
       escribir("pendientes3", cola);
     }
   }
+  // Palabrita usa su cola de siempre; los demás juegos, la de "retos-pendientes".
+  var COLAS = [["pendientes3", "guardar"], ["retos-pendientes", "reto"]];
+  function mismo(a, b){ return a.dia === b.dia && a.nombre === b.nombre && a.juego === b.juego; }
   function enviar(){
     if(enviando) return enviando;
-    var s = sesion();
-    var p = s && (leer("pendientes3") || []).filter(function(x){ return x.nombre === s.nombre; })[0];
+    var s = sesion(), p, cola, accion;
+    for(var i = 0; s && !p && i < COLAS.length; i++){
+      cola = COLAS[i][0]; accion = COLAS[i][1];
+      p = (leer(cola) || []).filter(function(x){ return x.nombre === s.nombre; })[0];
+    }
     if(!p) return Promise.resolve(true);
     estado("Guardando en el marcador…");
-    enviando = con("guardar", {dia:p.dia, grilla:p.grilla}).then(function(r){
+    var extra = p.juego ? {juego:p.juego, dia:p.dia, puntos:p.puntos, detalle:p.detalle} : {dia:p.dia, grilla:p.grilla};
+    enviando = con(accion, extra).then(function(r){
       enviando = null;
       if(r.ok || r.error === "datos"){ // "datos": el servidor no la va a aceptar nunca
-        escribir("pendientes3", (leer("pendientes3") || []).filter(function(x){
-          return !(x.dia === p.dia && x.nombre === p.nombre);
-        }));
+        escribir(cola, (leer(cola) || []).filter(function(x){ return !mismo(x, p); }));
         // lo rechazado no se tira: queda guardado en el celular por si hay que recuperarlo
         if(!r.ok) escribir("rechazadas", (leer("rechazadas") || []).concat(p));
         estado(r.ok ? "Guardado en el marcador." : "El marcador no aceptó esta partida.");
@@ -74,7 +86,7 @@ var Marcador = (function(){
   }
   function estado(texto){
     var linea = document.getElementById("save-line");
-    linea.textContent = texto;
+    if(linea) linea.textContent = texto;
   }
 
   // ---- cálculo ----
@@ -250,9 +262,17 @@ var Marcador = (function(){
       if(decidido) return;
       decidido = true;
       activo = true;
+      adentro(nombre);
       quien.close();
       listo(nombre);
       enviar();
+    }
+    var previa = leer("sesion");
+    if(previa && previa.pase && adentro() === previa.nombre){
+      activo = true;
+      listo(previa.nombre);
+      enviar();
+      return;
     }
     quien.addEventListener("cancel", function(e){ e.preventDefault(); });
     quien.addEventListener("close", function(){ if(!decidido) quien.showModal(); });
@@ -262,7 +282,7 @@ var Marcador = (function(){
 
   // Cambiar de jugador vuelve a la primera pantalla, con el tablero de cada uno.
   function salir(){
-    try{ localStorage.removeItem("wordle-es-sesion"); }catch(e){}
+    try{ localStorage.removeItem("wordle-es-sesion"); sessionStorage.removeItem("wordle-es-adentro"); }catch(e){}
     location.reload();
   }
 
@@ -353,19 +373,148 @@ var Marcador = (function(){
     cuerpo.appendChild(pie);
   }
 
+  // ---- La Polillera: todos los juegos ----
+  var JUEGOS = [
+    {id:"palabrita", nombre:"Palabrita"},
+    {id:"escalera", nombre:"Escalera"},
+    {id:"siete", nombre:"Siete letras"},
+    {id:"memoria", nombre:"Memoria"}
+  ];
+  var vista = null; // null: tabla de Palabrita; "general"; o el id de un juego nuevo
+
+  // valor: cuanto más chico, mejor. null: todavía oculto.
+  function normalizar(d){
+    var filas = d.partidas.map(function(p){
+      return {juego:"palabrita", dia:p.dia, nombre:p.nombre,
+        valor:p.intentos === null ? null : puntaje(p),
+        texto:p.intentos === null ? null : (p.gano ? p.intentos : "X") + "/6"};
+    });
+    (d.retos || []).forEach(function(r){
+      var oculto = r.puntos === null;
+      filas.push({juego:r.juego, dia:r.dia, nombre:r.nombre,
+        valor:oculto ? null : r.juego === "escalera" ? (r.puntos || 999) : -r.puntos,
+        puntos:r.puntos,
+        texto:oculto ? null : r.juego === "escalera" ? (r.puntos ? r.puntos + " pasos" : "Sin llegar")
+          : r.juego === "siete" ? r.puntos + " puntos" : r.puntos + " luces"});
+    });
+    return filas;
+  }
+
+  function ganados(filas, jugadores, hoy){
+    var cuenta = {}, dias = {};
+    jugadores.forEach(function(n){ cuenta[n] = 0; });
+    var mes = fecha(hoy).getUTCMonth(), anio = fecha(hoy).getUTCFullYear();
+    filas.forEach(function(f){
+      if(f.valor === null) return;
+      if(periodo === "mes" && (fecha(f.dia).getUTCMonth() !== mes || fecha(f.dia).getUTCFullYear() !== anio)) return;
+      (dias[f.juego + f.dia] = dias[f.juego + f.dia] || []).push(f);
+    });
+    Object.keys(dias).forEach(function(k){
+      var lista = dias[k];
+      if(lista.length < 2) return;
+      var min = Math.min.apply(null, lista.map(function(f){ return f.valor; }));
+      var mejores = lista.filter(function(f){ return f.valor === min; });
+      if(mejores.length === 1 && min !== 999 && cuenta[mejores[0].nombre] !== undefined) cuenta[mejores[0].nombre]++;
+    });
+    return cuenta;
+  }
+
+  function pintarCentro(){
+    limpiar();
+    var filas = normalizar(datos), nombres = datos.jugadores, hoy = datos.hoy;
+    var elegidos = vista === "general" ? JUEGOS : JUEGOS.filter(function(j){ return j.id === vista; });
+
+    var filtro = el("div", "chips filtro");
+    [["mes","Este mes"],["todo","Histórico"]].forEach(function(op){
+      var b = boton(op[1], "btn", function(){ periodo = op[0]; pintarCentro(); });
+      b.setAttribute("aria-pressed", periodo === op[0]);
+      filtro.appendChild(b);
+    });
+
+    if(vista !== "general"){
+      var lista = el("table");
+      nombres.forEach(function(n){
+        var f = filas.filter(function(x){ return x.juego === vista && x.dia === hoy && x.nombre === n; })[0];
+        var tr = lista.insertRow();
+        var th = el("th", "", n); th.scope = "row"; tr.appendChild(th);
+        tr.appendChild(el("td", "", !f ? "Todavía no jugó" : f.texto === null ? "Ya jugó. Terminá la tuya para verlo." : f.texto));
+      });
+      cuerpo.appendChild(el("p", "lider", "Hoy"));
+      cuerpo.appendChild(lista);
+    }
+    cuerpo.appendChild(filtro);
+
+    var total = ganados(filas.filter(function(f){ return elegidos.some(function(j){ return j.id === f.juego; }); }), nombres, hoy);
+    var orden = nombres.slice().sort(function(a,b){ return total[b] - total[a]; });
+    cuerpo.appendChild(el("p", "lider", !total[orden[0]] ? "Todavía no hay duelos ganados."
+      : total[orden[0]] === total[orden[1]] ? "Hay empate en la punta, con " + total[orden[0]] + "."
+      : "Va ganando " + orden[0] + " con " + total[orden[0]] + "."));
+
+    var tabla = el("table");
+    var cab = tabla.insertRow();
+    cab.appendChild(el("td"));
+    nombres.forEach(function(n){ var th = el("th", "", n); th.scope = "col"; cab.appendChild(th); });
+    function fila(titulo, valores){
+      var tr = tabla.insertRow();
+      var th = el("th", "", titulo); th.scope = "row"; tr.appendChild(th);
+      nombres.forEach(function(n){ tr.appendChild(el("td", "", valores[n])); });
+    }
+    if(vista === "general"){
+      JUEGOS.forEach(function(j){ fila(j.nombre, ganados(filas.filter(function(f){ return f.juego === j.id; }), nombres, hoy)); });
+      fila("Total", total);
+      cuerpo.appendChild(tabla);
+      cuerpo.appendChild(el("p", "", "Días ganados: el mejor resultado de cada juego, cuando jugaron al menos dos."));
+    } else {
+      var jugadas = {}, record = {};
+      nombres.forEach(function(n){
+        var mias = filas.filter(function(f){ return f.juego === vista && f.nombre === n && f.valor !== null; });
+        jugadas[n] = mias.length;
+        var buenas = mias.filter(function(f){ return f.valor !== 999; }).sort(function(a,b){ return a.valor - b.valor; });
+        record[n] = buenas.length ? buenas[0].puntos : "–";
+      });
+      fila("Días ganados", total);
+      fila("Partidas", jugadas);
+      fila(vista === "escalera" ? "Menos pasos" : "Récord", record);
+      cuerpo.appendChild(tabla);
+    }
+    var pie = el("p", "", "Jugás como " + sesion().nombre + ". ");
+    pie.appendChild(boton("Cambiar", "link", salir));
+    cuerpo.appendChild(pie);
+  }
+
+  // datos de todos los juegos (después de subir lo pendiente); null si no hay conexión
+  function centro(){
+    if(!sesion()) return Promise.resolve(null);
+    return enviar().then(function(){ return con("centro"); }).then(function(r){
+      if(r.error === "pase"){ salir(); return null; }
+      return r.ok ? r : null;
+    });
+  }
+
+  function vistaCentro(){
+    aviso("Cargando el marcador…");
+    centro().then(function(r){
+      if(!r) return aviso(ERRORES.red, vistaCentro);
+      datos = r;
+      pintarCentro();
+    });
+  }
+
   function abrir(){
     var otro = document.querySelector("dialog[open]");
     if(otro && otro !== dialog) otro.close();
     if(!dialog.open) dialog.showModal();
-    if(sesion()) vistaTabla();
+    if(sesion()) (vista ? vistaCentro : vistaTabla)();
   }
 
   return {
-    iniciar: function(){
+    iniciar: function(cual){
+      vista = cual || null;
       dialog = document.getElementById("score");
       cuerpo = document.getElementById("score-body");
       document.getElementById("score-btn").addEventListener("click", abrir);
-      document.getElementById("open-score").addEventListener("click", abrir);
+      var otro = document.getElementById("open-score");
+      if(otro) otro.addEventListener("click", abrir);
       window.addEventListener("online", enviar);
       // versiones anteriores guardaban el PIN en el celular: se borra siempre
       ["jugador","jugador2","nombres","nombres2"].forEach(function(k){
@@ -380,6 +529,17 @@ var Marcador = (function(){
       }
     },
     elegir: elegir,
+    salir: salir,
+    centro: centro,
+    normalizar: normalizar,
+    reto: function(juego, dia, puntos, detalle){
+      var s = sesion();
+      if(!s) return;
+      var cola = leer("retos-pendientes") || [];
+      var nuevo = {juego:juego, dia:dia, nombre:s.nombre, puntos:puntos, detalle:detalle};
+      if(!cola.some(function(p){ return mismo(p, nuevo); })) escribir("retos-pendientes", cola.concat(nuevo));
+      enviar();
+    },
     // datos del marcador de hoy (después de subir lo pendiente); null si no hay conexión
     hoy: function(){
       if(!sesion()) return Promise.resolve(null);

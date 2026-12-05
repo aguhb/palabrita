@@ -8,3 +8,8 @@ CREATE TABLE IF NOT EXISTS partidas (
   PRIMARY KEY (dia, nombre));
 CREATE TABLE IF NOT EXISTS fallos (nombre TEXT PRIMARY KEY, n INTEGER NOT NULL, hasta INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS pases (huella TEXT PRIMARY KEY, nombre TEXT NOT NULL, vence INTEGER NOT NULL);
+-- Escalera, Siete letras y Memoria. puntos: pasos (0 = no llegó), puntaje o luces.
+CREATE TABLE IF NOT EXISTS retos (
+  juego TEXT NOT NULL, dia INTEGER NOT NULL, nombre TEXT NOT NULL, puntos INTEGER NOT NULL,
+  detalle TEXT NOT NULL, guardado TEXT NOT NULL,
+  PRIMARY KEY (juego, dia, nombre));

@@ -101,6 +101,37 @@ async function guardar(env, p) {
   return { ok: true };
 }
 
+// Los demás juegos de La Polillera van en su propia tabla; Palabrita sigue en "partidas".
+const TOPES = { escalera: 60, siete: 3000, memoria: 100 };
+
+async function reto(env, p) {
+  const dia = Number(p.dia), hoy = diaActual(), puntos = p.puntos;
+  const detalle = String(p.detalle || "");
+  const valido = Object.prototype.hasOwnProperty.call(TOPES, p.juego) &&
+    Number.isInteger(dia) && dia <= hoy && dia >= hoy - 7 &&
+    Number.isInteger(puntos) && puntos >= 0 && puntos <= TOPES[p.juego] &&
+    /^[A-ZÑ0-9,]{0,1200}$/.test(detalle);
+  if (!valido) return { ok: false, error: "datos" };
+  await env.DB.prepare("INSERT OR IGNORE INTO retos VALUES (?, ?, ?, ?, ?, ?)")
+    .bind(p.juego, dia, p.nombre, puntos, detalle, new Date().toISOString()).run();
+  return { ok: true };
+}
+
+async function centro(env, quien) {
+  const base = await marcador(env, quien);
+  const todas = (await env.DB.prepare("SELECT * FROM retos ORDER BY dia").all()).results;
+  const jugados = new Set(todas.filter((f) => f.dia === base.hoy && f.nombre === quien).map((f) => f.juego));
+  base.retos = todas.map((f) => {
+    const oculta = f.dia === base.hoy && f.nombre !== quien && !jugados.has(f.juego);
+    return {
+      juego: f.juego, dia: f.dia, nombre: f.nombre,
+      puntos: oculta ? null : f.puntos,
+      detalle: oculta ? null : f.detalle
+    };
+  });
+  return base;
+}
+
 async function listaJugadores(env) {
   const r = await env.DB.prepare(
     "SELECT nombre, pin_hash IS NULL AS nuevo, invitacion IS NOT NULL AS invitado FROM jugadores ORDER BY rowid").all();
@@ -149,6 +180,8 @@ export default {
       if (!quien) return responder({ ok: false, error: "pase" });
       if (p.accion === "guardar") return responder(await guardar(env, { ...p, nombre: quien.nombre }));
       if (p.accion === "marcador") return responder(await marcador(env, quien.nombre));
+      if (p.accion === "reto") return responder(await reto(env, { ...p, nombre: quien.nombre }));
+      if (p.accion === "centro") return responder(await centro(env, quien.nombre));
       return responder({ ok: false, error: "accion" });
     } catch (e) {
       console.error(e);

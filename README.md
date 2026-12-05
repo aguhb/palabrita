@@ -1,18 +1,21 @@
-# Palabrita
+# La Polillera
 
-Un juego de adivinar la palabra del día, en español, pensado para que funcione bien en el celular.
+Cuatro juegos cortos en español, pensados para el celular. Cada uno tiene un desafío por día, igual para todos.
 
-- Una palabra de 5 letras nueva cada día (la misma para todos).
-- 6 intentos, teclado en pantalla y teclado físico.
-- Tocando una casilla del intento actual se edita esa letra (con teclado físico, flechas ← →).
-- Al terminar: botón para **copiar** el resultado y para **compartirlo por WhatsApp**.
-- Guarda el progreso del día en el navegador.
+| Juego | Página | Se gana con |
+|---|---|---|
+| Palabrita: la palabra del día en 6 intentos | `palabrita.html` | menos intentos |
+| Escalera: de una palabra a otra, cambiando una letra | `escalera.html` | menos pasos |
+| Siete letras: palabras de 3 a 7 letras en 90 segundos | `siete.html` | más puntos |
+| Memoria de polilla: repetir la secuencia de luces | `memoria.html` | secuencia más larga |
 
-La página es `index.html`, las palabras están en `words.js` y el marcador en `marcador.js`. Se publica con GitHub Pages.
+`index.html` es la pantalla de inicio; `comun.js` y `estilos.css` son lo compartido. Se publica con GitHub Pages.
+
+Los desafíos de Escalera (`escaleras.js`) y Siete letras (`siete.js`) se generan con `tools/build_juegos.py`. **No regenerarlos sobre días ya jugados.**
 
 ## Práctica
 
-`?practica` (desde la ayuda): partida con la palabra fija CASAS, sin jugador, sin guardar nada y sin marcador.
+`?practica` (desde la ayuda de cada juego). En Palabrita: partida con la palabra fija CASAS, sin jugador, sin guardar nada y sin marcador.
 
 ## La polilla
 
@@ -20,7 +23,7 @@ La página es `index.html`, las palabras están en `words.js` y el marcador en `
 
 ## Marcador
 
-Al abrir el juego se elige quién juega y se pone el PIN; cada uno tiene su propio tablero. El ícono de barras muestra la tabla. Las partidas se guardan en Cloudflare (Worker `servidor/worker.js` con base D1 `wordle-marcador`, esquema en `servidor/schema.sql`).
+Al abrir el juego se elige quién juega y se pone el PIN; cada uno tiene su propio tablero. El ícono de barras muestra la tabla. Las partidas se guardan en Cloudflare (Worker `servidor/worker.js` con base D1 `wordle-marcador`, esquema en `servidor/schema.sql`). Palabrita usa la tabla `partidas`; los otros juegos, `retos`.
 
 - PIN de 6 números; el servidor solo guarda su huella y el celular guarda un pase que vence a los 90 días.
 - Cada 5 intentos fallidos se bloquea, cada vez por más tiempo.

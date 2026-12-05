@@ -4,834 +4,106 @@
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://wordle-marcador.aguhb.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Palabrita</title>
+<title>La Polillera</title>
+<link rel="stylesheet" href="estilos.css?v=16">
 <style>
-  :root{
-    --bg:#121213;
-    --surface:#1c1c1e;
-    --fg:#f6f6f4;
-    --muted:#a4a4a8;
-    --border:#363639;
-    --border-filled:#6a6a6f;
-    --correct:#4b8745;
-    --present:#a98c25;
-    --absent:#38383b;
-    --key-bg:#7b7c80;
-    --out:cubic-bezier(.16,1,.3,1);
-    color-scheme:dark;
+  main.menu{display:block;overflow:auto;container-type:normal;padding:4px 12px 0;}
+  #juegos{display:flex;flex-direction:column;gap:10px;max-width:476px;min-height:100%;margin:0 auto;justify-content:center;}
+  .juego{
+    display:grid;grid-template-columns:88px minmax(0,1fr);gap:14px;align-items:center;
+    flex:1 1 0;min-height:104px;max-height:136px;padding:12px 14px;
+    background:var(--surface);border-radius:16px;text-decoration:none;
+    transition:transform .15s var(--out), background-color .15s ease;
   }
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  html,body{
-    margin:0;padding:0;height:100%;
-    background:var(--bg);color:var(--fg);
-    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-    overscroll-behavior:none;
-    touch-action:manipulation;
-  }
-  body{
-    display:flex;flex-direction:column;
-    height:100vh;
-    height:100dvh; /* alto visible real; va después para pisar a 100vh */
-    overflow:hidden;
-    user-select:none;-webkit-user-select:none;
-  }
-  ::selection{background:var(--correct);color:#fff;}
-  button,a{font:inherit;color:inherit;}
-  button{cursor:pointer;}
-  :focus-visible{outline:2px solid var(--fg);outline-offset:2px;}
-  svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;}
-
-  /* Barra de arriba: la polilla vive acá y habla en el espacio del título, sin tapar el tablero */
-  header{
-    position:relative;
-    display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:center;column-gap:6px;
-    height:68px;padding:4px 6px 0 4px;flex:0 0 auto;
-    width:100%;max-width:500px;margin:0 auto;
-  }
-  .acciones{display:flex;}
-  .title{min-width:0;transition:opacity .15s ease;}
-  h1{margin:0;font-size:16px;font-weight:800;line-height:1.2;letter-spacing:-.005em;}
-  #day-info{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  header.hablando .title{opacity:0;}
-  .icon-btn{
-    width:44px;height:44px;display:grid;place-items:center;
-    background:none;border:0;border-radius:50%;color:var(--muted);
-  }
-  @media (hover:hover){.icon-btn:hover{background:var(--surface);color:var(--fg);}}
-
-  main{
-    flex:1 1 auto;position:relative;
-    display:flex;align-items:center;justify-content:center;
-    min-height:0;container-type:size;padding:8px;
-  }
-  #board{
-    display:grid;
-    grid-template-rows:repeat(6,minmax(0,1fr));
-    gap:6px;
-    /* el ancho sale del alto libre en main, así nunca empuja al teclado */
-    width:min(380px,100%,calc((100cqh - 16px) * 5 / 6));
-    aspect-ratio:5/6;
-  }
-  .row{min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;}
-  .tile{
-    position:relative;
-    display:flex;align-items:center;justify-content:center;
-    min-width:0;min-height:0;padding:0;
-    font-size:clamp(16px,min(7.5vw,4.4cqh),32px);font-weight:800;line-height:1;
-    background:transparent;
-    border:2px solid var(--border);border-radius:8px;
-    transition:border-color .15s ease, background-color .15s ease;
-  }
-  .tile.filled{border-color:var(--border-filled);}
-  /* fila en juego: cada casilla se puede tocar */
-  .row.active .tile{cursor:pointer;}
-  .tile::after{
-    content:"";position:absolute;left:28%;right:28%;bottom:11%;height:3px;border-radius:2px;
-    background:var(--fg);opacity:0;transform:scaleX(.4);
-    transition:opacity .15s ease, transform .25s var(--out);
-  }
-  .tile.cursor{border-color:var(--fg);background:var(--surface);}
-  .tile.cursor::after{opacity:1;transform:none;}
-  .tile.correct,.tile.present,.tile.absent{color:#fff;}
-  .tile.correct{background:var(--correct);border-color:var(--correct);}
-  .tile.present{background:var(--present);border-color:var(--present);}
-  .tile.absent{background:var(--absent);border-color:var(--absent);}
-
-  #message{
-    position:absolute;top:12px;left:50%;z-index:2;
-    width:max-content;max-width:calc(100% - 24px);
-    background:var(--fg);color:var(--bg);
-    font-size:14px;font-weight:600;text-align:center;
-    padding:9px 14px;border-radius:8px;
-    box-shadow:0 8px 24px rgba(0,0,0,.45);
-    opacity:0;transform:translate(-50%,-6px);pointer-events:none;
-    transition:opacity .18s ease, transform .25s var(--out);
-  }
-  #message.show{opacity:1;transform:translate(-50%,0);}
-
-  #bottom{
-    flex:0 0 auto;width:100%;max-width:500px;margin:0 auto;
-    padding:4px 4px calc(8px + env(safe-area-inset-bottom,0px));
-  }
-  #keyboard{display:flex;flex-direction:column;gap:7px;}
-  .krow{display:flex;gap:5px;justify-content:center;}
-  .key{
-    flex:1;min-width:0;max-width:44px;padding:0;
-    height:clamp(38px,7.5vh,54px);
-    display:flex;align-items:center;justify-content:center;
-    background:var(--key-bg);color:#fff;
-    border:0;border-radius:7px;
-    font-size:clamp(13px,4vw,17px);font-weight:700;
-    touch-action:manipulation;
-    transition:transform .12s var(--out), background-color .3s ease, color .3s ease, opacity .2s ease;
-  }
-  .key.wide{flex:1.6;max-width:68px;font-size:11px;letter-spacing:.04em;}
-  .key.correct{background:var(--correct);}
-  .key.present{background:var(--present);}
-  .key.absent{background:#29292b;color:#77777c;}
-  .key.ready{background:var(--fg);color:var(--bg);}
-  .key:active{transform:scale(.92);filter:brightness(1.15);}
-  #keyboard[hidden],#result-bar[hidden]{display:none;}
-  #result-bar{display:flex;justify-content:center;padding:20px 12px;}
-
-  dialog{
-    width:min(380px,100%);max-width:100%;max-height:calc(100dvh - 16px);overflow:auto;
-    margin:auto auto 0;padding:24px 20px calc(20px + env(safe-area-inset-bottom,0px));
-    background:var(--surface);color:var(--fg);
-    border:0;border-radius:20px 20px 0 0;text-align:center;
-    box-shadow:0 -12px 40px rgba(0,0,0,.5);
-  }
-  @media (min-width:600px){dialog{margin:auto;border-radius:16px;}}
-  dialog[open]{animation:sheet .4s var(--out);}
-  dialog::backdrop{background:rgba(0,0,0,.6);}
-  @keyframes sheet{from{opacity:0;transform:translateY(40px);}}
-  dialog h2{margin:0 36px 16px;font-size:20px;text-wrap:balance;}
-  dialog p{margin:0;font-size:14px;line-height:1.5;color:var(--muted);text-wrap:pretty;}
-  dialog h2:focus{outline:none;}
-  dialog .close{position:absolute;top:10px;right:10px;}
-  #result-word{display:flex;justify-content:center;gap:5px;}
-  #result-word .tile{width:44px;height:44px;font-size:22px;}
-  #attempts-line{margin-top:12px;}
-  #share-grid{display:grid;gap:3px;justify-content:center;margin:18px 0;}
-  #share-grid div{display:flex;gap:3px;}
-  #share-grid span{width:18px;height:18px;border-radius:3px;}
-  .next{font-variant-numeric:tabular-nums;}
-  .next strong{color:var(--fg);}
-  .modal-btns{display:flex;gap:10px;margin-top:16px;}
-  .btn{
-    flex:1;min-height:48px;
-    display:flex;align-items:center;justify-content:center;gap:8px;
-    background:#38383b;border:0;border-radius:10px;padding:0 14px;
-    font-size:15px;font-weight:700;text-decoration:none;
-    transition:transform .12s var(--out), filter .15s ease;
-  }
-  .btn:active{transform:scale(.97);}
-  @media (hover:hover){.btn:hover{filter:brightness(1.12);}}
-  .btn.whatsapp{background:#25d366;color:#06210f;}
-  #result-bar .btn{flex:0 1 260px;background:var(--fg);color:var(--bg);}
-
-  #score h2{margin-bottom:18px;}
-  input::placeholder{letter-spacing:.05em;}
-  [hidden]{display:none!important;}
-  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;}
-  .chips .btn[aria-pressed="true"]{background:var(--fg);color:var(--bg);}
-  .filtro{margin:20px 0 12px;}
-  .filtro .btn{min-height:40px;font-size:13px;}
-  input{
-    width:100%;min-height:48px;padding:0 14px;text-align:center;
-    font:inherit;font-size:18px;letter-spacing:.3em;color:var(--fg);caret-color:var(--fg);
-    background:var(--bg);border:2px solid var(--border-filled);border-radius:10px;
-    user-select:text;-webkit-user-select:text;
-  }
-  input::placeholder{color:var(--muted);}
-  .btn:disabled{opacity:.6;cursor:default;}
-  #score .error{margin-top:8px;min-height:21px;color:#ffb4a8;}
-  .link{background:none;border:0;padding:8px 4px;color:var(--fg);text-decoration:underline;text-underline-offset:3px;}
-  .hoy{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;}
-  .mini{display:grid;gap:2px;width:100%;max-width:73px;margin:8px auto 0;}
-  .mini div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;}
-  .mini span{width:auto;height:auto;aspect-ratio:1;border-radius:2px;}
-  #score .lider{color:var(--fg);font-weight:700;font-size:15px;}
-  table{width:100%;margin:10px 0;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;}
-  th,td{padding:7px 4px;border-bottom:1px solid var(--border);}
-  th[scope="row"]{text-align:left;font-weight:400;color:var(--muted);}
-  #save-line{margin-top:6px;font-size:13px;}
-  /* Primera pantalla: un globo de diálogo que sale del nombre del juego */
-  #who{
-    width:min(340px,calc(100% - 32px));max-height:calc(100dvh - 16px);
-    margin:auto;padding:16px 0 0;
-    background:transparent;border-radius:0;box-shadow:none;overflow:auto;
-  }
-  #who::backdrop{background:rgba(9,9,10,.8);}
-  #who[open]{animation:globo .45s var(--out);transform-origin:50% 0;}
-  @keyframes globo{from{opacity:0;transform:translateY(-12px) scale(.86);}}
-  .globo{
-    --tinta:#19191b;
-    position:relative;padding:26px 20px 22px;
-    background:#f6f6f4;color:var(--tinta);border-radius:28px;
-  }
-  .globo::before{
-    content:"";position:absolute;top:-15px;left:50%;width:36px;height:16px;transform:translateX(-50%);
-    background:inherit;clip-path:path("M0 16C10 15 13 2 18 0C23 2 26 15 36 16Z");
-  }
-  #who h2{margin:0;font-size:22px;letter-spacing:-.01em;}
-  #who p{color:#54545a;}
-  #who .chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:10px;margin:20px 0 0;}
-  .jugador{
-    display:flex;flex-direction:column;align-items:center;gap:8px;
-    padding:14px 8px 10px;background:transparent;color:var(--tinta);
-    border:2px solid #dededa;border-radius:18px;font-size:16px;font-weight:700;
-    transition:border-color .15s ease, background-color .15s ease, opacity .2s ease, transform .15s var(--out);
-  }
-  .jugador .ficha{
-    display:grid;place-items:center;width:64px;height:64px;border-radius:14px;
-    background:var(--correct);color:#fff;font-size:32px;font-weight:800;
-    transition:transform .35s var(--out);
-  }
-  .jugador:nth-child(2) .ficha{background:var(--present);}
-  .jugador:nth-child(3) .ficha{background:#4a6c9e;}
-  .jugador:nth-child(4) .ficha{background:#8a5a8c;}
-  #who .chips:has(> :nth-child(4):last-child){grid-template-columns:repeat(2,1fr);}
-  @media (hover:hover){.jugador:hover{border-color:#a9a9a4;}}
-  .jugador:active{transform:scale(.96);}
-  .jugador[aria-pressed="true"]{border-color:var(--tinta);background:#fff;}
-  .jugador[aria-pressed="true"] .ficha{transform:rotate(-6deg) scale(1.06);}
-  .chips.elegido .jugador[aria-pressed="false"]{opacity:.5;}
-  #who form > div:last-child{margin-top:16px;}
-  #who form p:not(.error){margin-bottom:10px;}
-  #who input{color:var(--tinta);caret-color:var(--tinta);background:#fff;border-color:#c4c4bf;border-radius:14px;}
-  #who input::placeholder{color:#6c6c72;letter-spacing:.05em;}
-  #who input + input{margin-top:8px;}
-  #who input[placeholder="Código"]{text-transform:uppercase;}
-  #who :focus-visible{outline-color:var(--tinta);}
-  #who .error{min-height:21px;margin-top:8px;color:#a8281c;}
-  #who .modal-btns{margin-top:6px;}
-  #who .btn{min-height:52px;border-radius:14px;}
-  #who .btn.principal{background:var(--tinta);color:#fff;}
-  #who .link{color:var(--tinta);}
-  #who h2:focus{outline:none;}
-  .bicho{width:56px;height:56px;padding:0;background:none;border:0;border-radius:50%;transition:opacity .2s ease;}
-  .bicho svg,.moth-line svg,#help .moth svg{width:100%;height:100%;stroke:none;}
-  .alas{transform-box:view-box;transform-origin:32px 30px;}
-  header.hablando .alas{animation:aleteo .22s ease-in-out 6 alternate;}
-  @keyframes aleteo{to{transform:scaleX(.8) scaleY(1.04);}}
-  .parpado{display:none;}
-  header.callada .bicho{opacity:.45;}
-  header.callada .ojo{display:none;}
-  header.callada .parpado{display:inline;}
-  /* el globo ocupa el lugar del título; si es largo crece hacia abajo por encima del margen, nunca sobre las letras */
-  .dicho{
-    position:absolute;left:62px;right:96px;top:50%;z-index:4;
-    margin:0;padding:8px 12px;
-    background:#f6f6f4;color:#19191b;border-radius:16px;
-    font-size:14px;font-weight:600;line-height:1.3;text-wrap:pretty;
-    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
-    box-shadow:0 8px 22px rgba(0,0,0,.45);cursor:pointer;
-    opacity:0;transform:translate(-6px,-50%) scale(.96);transform-origin:0 50%;pointer-events:none;
-    transition:opacity .18s ease, transform .35s var(--out);
-  }
-  header.hablando .dicho{opacity:1;transform:translate(0,-50%);pointer-events:auto;}
-  .cola{
-    position:absolute;left:54px;top:calc(50% + 2px);z-index:4;width:10px;height:12px;
-    background:#f6f6f4;clip-path:path("M10 0C8 5 4 9 0 12C5 12 9 10 10 8Z");
-    opacity:0;transition:opacity .18s ease;
-  }
-  header.hablando .cola{opacity:1;}
-  .moth-line{display:flex;align-items:center;gap:10px;margin:16px 0 0;text-align:left;}
-  .moth-line > svg{flex:none;width:44px;height:44px;}
-  .moth-line p{margin:0;color:var(--fg);font-size:14px;font-style:italic;}
-  .moth-line p + p{margin-top:4px;}
-  #help .moth{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;margin-top:18px;text-align:left;}
-  #help .moth span{width:44px;height:44px;}
-  #help .moth .link{padding:0;font-size:14px;}
-  .example{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;margin-top:12px;text-align:left;}
-  .example .tile{width:44px;height:44px;font-size:22px;}
-  #help p.tip{margin-top:18px;}
-
-  @media (max-height:580px){
-    header{height:56px;grid-template-columns:48px minmax(0,1fr) auto;}
-    .bicho{width:48px;height:48px;}
-    .dicho{left:54px;font-size:13px;}
-    .cola{left:46px;}
-    .key{height:36px;}
-    #keyboard{gap:5px;}
-  }
-  @media (prefers-reduced-motion:reduce){
-    *,*::before,*::after{animation:none!important;transition-duration:.01ms!important;}
-  }
+  .juego:active{transform:scale(.98);}
+  @media (hover:hover){.juego:hover{background:#252528;}}
+  .datos{display:flex;flex-direction:column;gap:2px;min-width:0;}
+  .datos strong{font-size:18px;line-height:1.2;}
+  .datos span{font-size:13px;line-height:1.35;color:var(--muted);}
+  .datos em{font-style:normal;font-size:13px;font-weight:700;margin-top:4px;min-height:18px;color:#e2c766;}
+  .datos em.hecho{color:#8fd089;}
+  .arte{width:88px;height:72px;display:grid;place-content:center;}
+  .arte i{font-style:normal;font-weight:800;display:grid;place-items:center;}
+  .a-pal{grid-auto-flow:column;gap:3px;}
+  .a-pal i{width:27px;height:27px;border-radius:5px;font-size:15px;color:#fff;}
+  .a-pal .c{background:var(--correct);}.a-pal .p{background:var(--present);}.a-pal .a{background:var(--absent);}
+  .a-esc{width:56px;margin:0 16px;border-inline:5px solid #b3a684;gap:12px;grid-template-columns:46px;}
+  .a-esc i{height:7px;background:#b3a684;}
+  .a-esc i:first-child{background:var(--correct);}
+  .a-sie{grid-template-columns:repeat(4,19px);gap:3px;}
+  .a-sie i{height:23px;border-radius:4px;background:#f6f6f4;color:#19191b;font-size:12px;}
+  .a-mem{grid-template-columns:repeat(2,30px);gap:8px;}
+  .a-mem i{height:30px;border-radius:50%;background:#4a6c9e;}
+  .a-mem i:nth-child(2){background:#f2c94c;box-shadow:0 4px 16px rgba(242,201,76,.55);}
+  .a-mem i:nth-child(3){background:#8a5a8c;}.a-mem i:nth-child(4){background:var(--correct);}
+  .quien{margin:0;text-align:center;font-size:14px;color:var(--muted);}
+  @media (max-height:620px){.juego{min-height:84px;padding:8px 12px;}.arte{height:60px;}.datos span{font-size:12px;}}
 </style>
 </head>
 <body>
 
-<header>
-  <span id="moth-slot"></span>
-  <div class="title">
-    <h1>Palabrita</h1>
-    <div id="day-info"></div>
-  </div>
-  <div class="acciones">
-    <button class="icon-btn solo-juego" id="score-btn" type="button" aria-label="Marcador">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg>
-    </button>
-    <button class="icon-btn" id="help-btn" type="button" aria-label="Cómo se juega">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 1 1 3.9 2.6c-.8.4-1.2 1-1.2 1.9v.3"/><path d="M12 17.2h.01"/></svg>
-    </button>
-  </div>
-</header>
+<main class="menu"><nav id="juegos" aria-label="Juegos"></nav></main>
+<div id="bottom"><p class="quien" id="quien"></p></div>
 
-<main>
-  <div id="message" role="status" aria-live="polite"></div>
-  <div id="board"></div>
-</main>
-
-<div id="bottom">
-  <div id="keyboard"></div>
-  <div id="result-bar" hidden><button class="btn" id="open-result" type="button">Ver resultado</button></div>
-</div>
-
-<dialog id="result" aria-labelledby="modal-title">
-  <button class="icon-btn close" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  <h2 id="modal-title" tabindex="-1" autofocus></h2>
-  <div id="result-word"></div>
-  <p id="attempts-line"></p>
-  <div class="moth-line" id="moth-line" hidden></div>
-  <div id="share-grid" aria-hidden="true"></div>
-  <p class="next solo-juego" id="next-line"></p>
-  <p class="solo-juego" id="save-line" role="status"></p>
-  <button class="link solo-juego" id="open-score" type="button">Ver el marcador</button>
-  <div class="modal-btns solo-practica" hidden>
-    <a class="btn" href="?practica">Otra vez</a>
-    <a class="btn" href="./">Volver al juego</a>
-  </div>
-  <div class="modal-btns solo-juego">
-    <button class="btn" id="copy-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><span aria-live="polite">Copiar</span></button>
-    <a class="btn whatsapp" id="whatsapp-btn" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10.5 13.5M21 3l-6.5 18-4-7.5L3 9.500z"/></svg>WhatsApp</a>
-  </div>
-</dialog>
-
-<dialog id="who" aria-labelledby="who-title">
-  <div class="globo">
-    <h2 id="who-title" tabindex="-1" autofocus>¿Quién va a jugar?</h2>
-    <div id="who-body"></div>
-  </div>
-</dialog>
-
-<dialog id="score" aria-labelledby="score-title">
-  <button class="icon-btn close" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  <h2 id="score-title" tabindex="-1" autofocus>Marcador</h2>
-  <div id="score-body"></div>
-</dialog>
-
-<dialog id="help" aria-labelledby="help-title">
-  <button class="icon-btn close" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  <h2 id="help-title" tabindex="-1" autofocus>Cómo se juega</h2>
-  <p>Adiviná la palabra de 5 letras en 6 intentos.</p>
-  <div class="example"><div class="tile correct">P</div><p>Está en ese lugar.</p></div>
-  <div class="example"><div class="tile present">A</div><p>Está en la palabra, pero en otro lugar.</p></div>
-  <div class="example"><div class="tile absent">Z</div><p>No está en la palabra.</p></div>
-  <p class="tip">Tocá cualquier casilla de tu intento para cambiar esa letra.</p>
-  <div class="moth"><span id="help-moth"></span><p>La polilla opina de cada intento. No da pistas, solo critica.<br><button class="link" id="moth-toggle" type="button"></button></p></div>
-  <p class="tip"><a class="link solo-juego" href="?practica">Jugar una partida de práctica</a><a class="link solo-practica" href="./" hidden>Volver al juego del día</a></p>
-</dialog>
-
-<script src="words.js?v=15"></script>
-<script src="marcador.js?v=15"></script>
-<script src="polilla.js?v=15"></script>
+<script src="marcador.js?v=16"></script>
+<script src="polilla.js?v=16"></script>
+<script src="comun.js?v=16"></script>
 <script>
 (function(){
   "use strict";
+  // los links viejos de práctica siguen andando
+  if(/[?&]practica(&|=|$)/.test(location.search)) return location.replace("palabrita.html?practica");
+  var C = Centro, $ = C.$, el = C.el;
+  C.armar({inicio:true, ayuda:'<p>Cuatro juegos cortos. Cada uno tiene un desafío por día, igual para todos.</p>' +
+    '<p class="tip">En cada juego, el mejor resultado del día suma un día ganado, si jugaron al menos dos. La tabla general está en el ícono de barras.</p>' +
+    '<p class="tip">Tocá la polilla para callarla.</p>'});
 
-  var VALID = new Set(VALIDAS);
-
-  // medianoche del 1/1/2026 en Argentina: el día cambia a la misma hora en todos los celulares y en el servidor
-  var EPOCH = Date.UTC(2026, 0, 1, 3);
-  var dayIndex = Math.floor((Date.now() - EPOCH) / 86400000);
-  var dayNumber = dayIndex + 1; // interno: elige la palabra y la identifica en el marcador
-  var edicion = dayNumber - 337; // el que se muestra: Palabrita #1 fue el 4/12/2026
-  // ?practica: siempre la misma palabra, sin jugador, sin guardar nada y sin marcador
-  var practica = /[?&]practica(&|=|$)/.test(location.search);
-  var answer = SOLUCIONES[((dayIndex % SOLUCIONES.length) + SOLUCIONES.length) % SOLUCIONES.length];
-
-  // reinicio del 4/12/2026: ese día lleva otra palabra
-  if(dayNumber === 338) answer = SOLUCIONES[641];
-  if(practica) answer = "CASAS"; // nunca es la palabra del día: las soluciones van en singular
-
-  var MAX_ROWS = 6, WORD_LEN = 5;
-  var board = document.getElementById("board");
-  var messageEl = document.getElementById("message");
-  var keyboardEl = document.getElementById("keyboard");
-  document.getElementById("day-info").textContent = "La palabra del día · #" + edicion;
-
-  var state = {
-    row: 0, col: 0,
-    grid: [],
-    rowsEls: [],
-    finished: false,
-    busy: true, // hasta que se elija jugador
-    results: [],
-    keyState: {}
-  };
-
-  var saveKey = "wordle-es-v4-save"; // se completa con el nombre del jugador
-
-  function loadSave(){
-    if(practica) return null;
-    try{
-      var raw = localStorage.getItem(saveKey);
-      if(!raw) return null;
-      var data = JSON.parse(raw);
-      if(data.day === dayNumber) return data;
-      return null;
-    }catch(e){ return null; }
+  function tiles(letras, clases){
+    return letras.split("").map(function(l, i){ return '<i class="' + clases[i] + '">' + l + '</i>'; }).join("");
   }
-  function save(){
-    if(practica) return;
-    try{
-      localStorage.setItem(saveKey, JSON.stringify({
-        day: dayNumber, row: state.row, grid: state.grid, finished: state.finished, won: state.won
-      }));
-    }catch(e){}
-  }
-
-  function buildBoard(){
-    for(var r=0;r<MAX_ROWS;r++){
-      var rowEl = document.createElement("div");
-      rowEl.className = "row";
-      var tiles = [];
-      for(var c=0;c<WORD_LEN;c++){
-        var t = document.createElement("button");
-        t.type = "button";
-        t.tabIndex = -1;
-        t.className = "tile";
-        t.addEventListener("click", select.bind(null, r, c));
-        rowEl.appendChild(t);
-        tiles.push(t);
-      }
-      board.appendChild(rowEl);
-      state.rowsEls.push(tiles);
-      state.grid.push(["","","","",""]);
-    }
-  }
-
-  var KEY_ROWS = [
-    "Q W E R T Y U I O P".split(" "),
-    "A S D F G H J K L Ñ".split(" "),
-    ["ENTER","Z","X","C","V","B","N","M","BACK"]
+  var JUEGOS = [
+    {id:"palabrita", url:"palabrita.html", nombre:"Palabrita", texto:"La palabra del día en seis intentos.",
+     arte:'<span class="arte a-pal">' + tiles("PAL", ["c","p","a"]) + '</span>'},
+    {id:"escalera", url:"escalera.html", nombre:"Escalera", texto:"De una palabra a otra, letra por letra.",
+     arte:'<span class="arte a-esc"><i></i><i></i><i></i></span>'},
+    {id:"siete", url:"siete.html", nombre:"Siete letras", texto:"Todas las palabras que puedas en 90 segundos.",
+     arte:'<span class="arte a-sie">' + tiles("SIETEYA", ["","","","","","",""]) + '</span>'},
+    {id:"memoria", url:"memoria.html", nombre:"Memoria de polilla", texto:"Repetí las luces. Cada vez son más.",
+     arte:'<span class="arte a-mem"><i></i><i></i><i></i><i></i></span>'}
   ];
-  var keyEls = {};
-  function buildKeyboard(){
-    KEY_ROWS.forEach(function(rowKeys){
-      var krow = document.createElement("div");
-      krow.className = "krow";
-      rowKeys.forEach(function(k){
-        var btn = document.createElement("button");
-        btn.className = "key";
-        btn.type = "button";
-        if(k === "ENTER" || k === "BACK"){
-          btn.classList.add("wide");
-          if(k === "ENTER"){ btn.textContent = "ENTRAR"; keyEls.ENTER = btn; }
-          else {
-            btn.setAttribute("aria-label", "Borrar");
-            btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7z"/><path d="M12 9.500l5 5M17 9.500l-5 5"/></svg>';
-          }
-        } else {
-          btn.textContent = k;
-        }
-        btn.addEventListener("click", function(){ handleKey(k); });
-        krow.appendChild(btn);
-        if(k !== "ENTER" && k !== "BACK") keyEls[k] = btn;
+  var lista = $("juegos"), estados = {};
+  JUEGOS.forEach(function(j){
+    var a = el("a", "juego");
+    a.href = j.url;
+    a.innerHTML = j.arte + '<span class="datos"><strong>' + j.nombre + '</strong><span>' + j.texto + '</span><em></em></span>';
+    lista.appendChild(a);
+    estados[j.id] = a.querySelector("em");
+  });
+
+  Marcador.elegir(function(nombre){
+    $("day-info").textContent = "Hola, " + nombre;
+    var pie = $("quien");
+    pie.textContent = "Jugás como " + nombre + ". ";
+    pie.appendChild(C.boton("Cambiar", "link", Marcador.salir));
+    var dichoAlgo = false;
+    setTimeout(function(){ if(!dichoAlgo){ dichoAlgo = true; Polilla.decir("hub", {Y:nombre}); } }, 600);
+    function pintar(){
+      Marcador.centro().then(function(d){
+        if(!d) return;
+        var filas = Marcador.normalizar(d).filter(function(f){ return f.dia === d.hoy; });
+        JUEGOS.forEach(function(j){
+          var deHoy = filas.filter(function(f){ return f.juego === j.id; });
+          var mia = deHoy.filter(function(f){ return f.nombre === nombre; })[0];
+          var otros = deHoy.filter(function(f){ return f.nombre !== nombre; }).map(function(f){ return f.nombre; });
+          var e = estados[j.id];
+          e.classList.toggle("hecho", !!mia);
+          e.textContent = mia ? "Hoy: " + mia.texto
+            : otros.length ? "Ya " + (otros.length > 1 ? "jugaron " : "jugó ") + otros.join(", ") : "Sin jugar hoy";
+        });
       });
-      keyboardEl.appendChild(krow);
-    });
-  }
-
-  function showMessage(text, timeout){
-    messageEl.textContent = text;
-    messageEl.classList.add("show");
-    clearTimeout(messageEl._t);
-    messageEl._t = setTimeout(function(){ messageEl.classList.remove("show"); }, timeout || 1600);
-  }
-
-  var calm = window.matchMedia("(prefers-reduced-motion: reduce)");
-  function animate(el, frames, opts){
-    if(!calm.matches && el.animate) el.animate(frames, opts);
-  }
-
-  function shakeRow(r){
-    animate(state.rowsEls[r][0].parentNode,
-      [0,-9,8,-6,4,-2,0].map(function(x){ return {transform:"translateX(" + x + "px)"}; }),
-      {duration:420, easing:"ease-out"});
-    if(navigator.vibrate && !calm.matches) navigator.vibrate(60);
-  }
-
-  // Pinta la fila en juego: letras, cursor y estado de la tecla ENTRAR.
-  function paint(){
-    state.rowsEls.forEach(function(tiles, r){
-      var active = r === state.row && !state.finished && !state.busy;
-      tiles[0].parentNode.classList.toggle("active", active);
-      tiles.forEach(function(t, c){
-        var letter = state.grid[r][c];
-        t.textContent = letter;
-        t.classList.toggle("filled", !!letter);
-        t.classList.toggle("cursor", active && c === state.col);
-        t.setAttribute("aria-label", "Intento " + (r+1) + ", letra " + (c+1) + ": " + (letter || "vacía"));
-      });
-    });
-    var full = state.row < MAX_ROWS && state.grid[state.row].every(Boolean);
-    keyEls.ENTER.classList.toggle("ready", full && !state.finished && !state.busy);
-  }
-
-  function select(r, c){
-    if(state.finished || state.busy || r !== state.row) return;
-    state.col = c;
-    paint();
-  }
-
-  // Próxima casilla vacía a partir de "from"; WORD_LEN si la fila está completa.
-  function nextEmpty(from){
-    for(var i=0;i<WORD_LEN;i++){
-      var c = (from + i) % WORD_LEN;
-      if(!state.grid[state.row][c]) return c;
     }
-    return WORD_LEN;
-  }
-
-  function handleKey(k){
-    if(state.finished || state.busy) return;
-    var row = state.grid[state.row];
-    if(k !== "ENTER") Polilla.callar();
-    if(k === "ENTER"){
-      submitRow();
-    } else if(k === "BACK"){
-      // Borra la casilla marcada; si ya está vacía, borra la anterior.
-      if(!(state.col < WORD_LEN && row[state.col])) state.col = Math.max(0, state.col - 1);
-      row[state.col] = "";
-      paint();
-    } else if(state.col < WORD_LEN){
-      var tile = state.rowsEls[state.row][state.col];
-      row[state.col] = k;
-      state.col = nextEmpty(state.col + 1);
-      paint();
-      animate(tile, [{transform:"scale(.88)"},{transform:"scale(1.07)",offset:.6},{transform:"scale(1)"}],
-        {duration:170, easing:"ease-out"});
-    }
-  }
-
-  function submitRow(){
-    var row = state.grid[state.row];
-    if(!row.every(Boolean)){
-      state.col = nextEmpty(0);
-      paint();
-      if(!Polilla.decir("faltan")) showMessage("Faltan letras");
-      shakeRow(state.row);
-      return;
-    }
-    var guess = row.join("");
-    if(!VALID.has(guess)){
-      if(!Polilla.decir("invalida", {P:guess})) showMessage("Esa palabra no está en la lista. Tocá una letra para cambiarla.", 2600);
-      shakeRow(state.row);
-      return;
-    }
-    evaluateRow(guess);
-  }
-
-  function score(guess){
-    var answerArr = answer.split("");
-    var result = new Array(WORD_LEN).fill("absent");
-    var used = new Array(WORD_LEN).fill(false);
-    for(var i=0;i<WORD_LEN;i++){
-      if(guess[i] === answerArr[i]){ result[i] = "correct"; used[i] = true; }
-    }
-    for(var i2=0;i2<WORD_LEN;i2++){
-      if(result[i2] === "correct") continue;
-      for(var j=0;j<WORD_LEN;j++){
-        if(!used[j] && guess[i2] === answerArr[j]){ result[i2] = "present"; used[j] = true; break; }
-      }
-    }
-    return result;
-  }
-
-  function learnKeys(guess, result){
-    var rank = {absent:0, present:1, correct:2};
-    guess.split("").forEach(function(letter, i){
-      var prev = state.keyState[letter];
-      if(!prev || rank[result[i]] > rank[prev]) state.keyState[letter] = result[i];
-    });
-  }
-  function paintKeys(){
-    Object.keys(state.keyState).forEach(function(letter){
-      var el = keyEls[letter];
-      if(!el) return;
-      el.classList.remove("correct","present","absent");
-      el.classList.add(state.keyState[letter]);
-    });
-  }
-
-  var STEP = 260, HALF = 230, SETTLE = 380;
-  var NAMES = {correct:"en su lugar", present:"en otro lugar", absent:"no está"};
-  function mark(tile, st){
-    tile.classList.add(st);
-    tile.setAttribute("aria-label", tile.textContent + ": " + NAMES[st]);
-  }
-  // Giro en dos mitades: el color aparece cuando la casilla está de canto.
-  function flip(tile, st){
-    if(calm.matches || !tile.animate){ mark(tile, st); return; }
-    var away = tile.animate([
-      {transform:"perspective(600px) rotateX(0) scale(1)"},
-      {transform:"perspective(600px) rotateX(-90deg) scale(1.08)"}
-    ], {duration:HALF, easing:"cubic-bezier(.5,0,.9,.5)", fill:"forwards"});
-    setTimeout(function(){
-      mark(tile, st);
-      away.cancel();
-      tile.animate([
-        {transform:"perspective(600px) rotateX(90deg) scale(1.08)"},
-        {transform:"perspective(600px) rotateX(0) scale(1)"}
-      ], {duration:SETTLE, easing:"cubic-bezier(.2,1.35,.4,1)"});
-    }, HALF);
-  }
-
-  function celebrate(r){
-    state.rowsEls[r].forEach(function(t, i){
-      animate(t, [{transform:"translateY(0)"},{transform:"translateY(-18px)",offset:.4},{transform:"translateY(0)"}],
-        {duration:520, delay:i*80, easing:"cubic-bezier(.3,.7,.4,1)"});
-    });
-  }
-
-  function evaluateRow(guess){
-    var r = state.row;
-    var result = score(guess);
-    var won = guess === answer;
-    messageEl.classList.remove("show");
-    Polilla.callar();
-    // lo sabido antes de este intento, para que la polilla opine
-    var opinion = {
-      guess:guess, result:result, row:r,
-      antes:state.grid.slice(0, r).map(function(f){ return f.join(""); }),
-      colores:state.results.slice(),
-      teclas:Object.assign({}, state.keyState)
-    };
-    state.results.push(result);
-    state.busy = true;
-    state.row++;
-    state.col = 0;
-    state.won = won;
-    var over = won || state.row >= MAX_ROWS;
-    state.finished = over;
-    save(); // antes de animar: recargar a mitad del giro no pierde el intento
-    if(over && !practica) Marcador.partida(dayNumber, state.results);
-    paint();
-
-    state.rowsEls[r].forEach(function(tile, i){
-      setTimeout(function(){ flip(tile, result[i]); }, i * STEP);
-    });
-
-    var revealed = (WORD_LEN - 1) * STEP + HALF + SETTLE;
-    setTimeout(function(){
-      learnKeys(guess, result);
-      paintKeys();
-      state.busy = false;
-      paint();
-      if(!over){ Polilla.reaccionar(opinion); return; }
-      showResultBar();
-      if(won){
-        celebrate(r);
-        showMessage(["¡Increíble!","¡Brillante!","¡Muy bien!","¡Bien ahí!","¡Buena!","¡Por poco!"][r], 1500);
-      }
-      setTimeout(showEndModal, won ? 1300 : 500);
-    }, revealed);
-  }
-
-  var EMOJI = {correct:"🟩", present:"🟨", absent:"⬜"};
-  function buildShareText(){
-    var tries = state.won ? state.row : "X";
-    var header = "Palabrita #" + edicion + " " + tries + "/" + MAX_ROWS;
-    var grid = state.results.map(function(row){
-      return row.map(function(s){ return EMOJI[s]; }).join("");
-    }).join("\n");
-    return header + "\n" + grid + "\n" + window.location.origin + window.location.pathname;
-  }
-
-  var resultDialog = document.getElementById("result");
-  var helpDialog = document.getElementById("help");
-  function open(dialog){ if(!dialog.open) dialog.showModal(); }
-
-  function el(tag, cls, text){
-    var e = document.createElement(tag);
-    if(cls) e.className = cls;
-    if(text) e.textContent = text;
-    return e;
-  }
-
-  function tick(){
-    var left = EPOCH + (dayIndex + 1) * 86400000 - Date.now();
-    var line = document.getElementById("next-line");
-    if(left <= 0){ line.textContent = "Ya hay palabra nueva: recargá la página."; return; }
-    var t = Math.floor(left / 1000);
-    var two = function(n){ return (n < 10 ? "0" : "") + n; };
-    line.textContent = "Próxima palabra en ";
-    line.appendChild(el("strong", "", two(Math.floor(t/3600)) + ":" + two(Math.floor(t/60)%60) + ":" + two(t%60)));
-  }
-
-  function showResultBar(){
-    keyboardEl.hidden = true;
-    document.getElementById("result-bar").hidden = false;
-  }
-
-  function showEndModal(){
-    document.getElementById("modal-title").textContent = state.won ? "¡La sacaste!" : "La próxima sale";
-    var word = document.getElementById("result-word");
-    word.textContent = "";
-    word.setAttribute("aria-label", "La palabra era " + answer);
-    answer.split("").forEach(function(l){ word.appendChild(el("div", "tile correct", l)); });
-    document.getElementById("attempts-line").textContent = state.won
-      ? "En " + state.row + " de " + MAX_ROWS + " intentos."
-      : "Esa era la palabra de hoy.";
-    var mothLine = document.getElementById("moth-line");
-    Polilla.final(mothLine, state.won, state.row, answer);
-    Marcador.hoy().then(function(d){ Polilla.rival(mothLine, d, jugador); });
-    var grid = document.getElementById("share-grid");
-    grid.textContent = "";
-    state.results.forEach(function(row){
-      var line = el("div");
-      row.forEach(function(s){ var cell = el("span", "tile " + s); line.appendChild(cell); });
-      grid.appendChild(line);
-    });
-    document.getElementById("whatsapp-btn").href = "https://wa.me/?text=" + encodeURIComponent(buildShareText());
-    tick();
-    clearInterval(resultDialog._t);
-    resultDialog._t = setInterval(tick, 1000);
-    open(resultDialog);
-  }
-  resultDialog.addEventListener("close", function(){ clearInterval(resultDialog._t); });
-
-  [resultDialog, helpDialog, document.getElementById("score")].forEach(function(d){
-    d.querySelector(".close").addEventListener("click", function(){ d.close(); });
-    d.addEventListener("click", function(e){ // toque fuera de la hoja
-      var b = d.getBoundingClientRect();
-      if(e.target === d && (e.clientY < b.top || e.clientY > b.bottom || e.clientX < b.left || e.clientX > b.right)) d.close();
-    });
-  });
-  document.getElementById("open-result").addEventListener("click", showEndModal);
-  document.getElementById("help-btn").addEventListener("click", function(){ open(helpDialog); });
-
-  document.getElementById("copy-btn").addEventListener("click", function(){
-    var label = this.querySelector("span");
-    function done(ok){
-      label.textContent = ok ? "Copiado" : "No se pudo copiar";
-      setTimeout(function(){ label.textContent = "Copiar"; }, 1800);
-    }
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(buildShareText()).then(function(){ done(true); }, function(){ done(false); });
-    } else {
-      done(false);
-    }
-  });
-
-  document.addEventListener("keydown", function(e){
-    if(document.querySelector("dialog[open]") || e.ctrlKey || e.metaKey || e.altKey) return;
-    var k = e.key;
-    if(k === "Enter"){
-      // con un botón enfocado por teclado, Enter activa ese botón
-      if(e.target.matches && e.target.matches("button:focus-visible")) return;
-      e.preventDefault();
-      handleKey("ENTER");
-    }
-    else if(k === "Backspace"){ handleKey("BACK"); }
-    else if(k === "ArrowLeft"){ select(state.row, Math.max(0, state.col - 1)); }
-    else if(k === "ArrowRight"){ select(state.row, Math.min(WORD_LEN - 1, state.col + 1)); }
-    else if(/^[a-zñáéíóúü]$/i.test(k)){
-      k = k.toUpperCase();
-      handleKey(k === "Ñ" ? k : k.normalize("NFD")[0]);
-    }
-  });
-
-  function restoreIfAny(){
-    var data = loadSave();
-    if(!data) return;
-    state.row = data.row;
-    state.finished = data.finished;
-    state.won = data.won;
-    for(var r=0;r<data.row;r++){
-      state.grid[r] = data.grid[r].slice();
-      var guess = state.grid[r].join("");
-      var result = score(guess);
-      state.results.push(result);
-      learnKeys(guess, result);
-    }
-  }
-
-  Marcador.iniciar();
-  Polilla.iniciar(document.querySelector("header"));
-  document.getElementById("help-moth").innerHTML = document.querySelector(".bicho").innerHTML;
-  var jugador = null;
-  buildBoard();
-  buildKeyboard();
-  paint();
-  if(practica){
-    document.getElementById("day-info").textContent = "Partida de práctica";
-    Array.prototype.forEach.call(document.querySelectorAll(".solo-juego"), function(e){ e.hidden = true; });
-    Array.prototype.forEach.call(document.querySelectorAll(".solo-practica"), function(e){ e.hidden = false; });
-    state.busy = false;
-    paint();
-    setTimeout(function(){ Polilla.decir("practica"); }, 600);
-  } else Marcador.elegir(function(nombre){
-    saveKey += "-" + nombre;
-    jugador = nombre;
-    document.getElementById("day-info").textContent = "#" + edicion + " · " + nombre;
-    state.busy = false;
-    restoreIfAny();
-    paint();
-    state.results.forEach(function(result, r){
-      state.rowsEls[r].forEach(function(tile, i){ mark(tile, result[i]); });
-    });
-    paintKeys();
-    if(state.finished){
-      Marcador.partida(dayNumber, state.results);
-      showResultBar();
-      setTimeout(showEndModal, 300);
-    } else if(state.row === 0){
-      Polilla.saludar(nombre, Marcador.hoy());
-    }
+    pintar();
+    window.addEventListener("pageshow", function(e){ if(e.persisted) pintar(); });
   });
 })();
 </script>
