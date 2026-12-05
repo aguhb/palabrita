@@ -1,482 +1,410 @@
-// La polilla: comenta cada intento con cariño y bastante veneno.
-// Nunca da pistas: solo opina sobre lo que los colores ya mostraron.
+// El acompañante del día: Polilla, Sapo, Gato o Pulpo (dibujos y frases en bichos.js).
+// Comenta cada jugada sin dar pistas, vive solo cuando no tocás nada y reacciona si lo tocás.
+// Se llama Polilla por compatibilidad: los juegos usan Polilla.decir, Polilla.callar, etc.
 var Polilla = (function(){
   "use strict";
 
-  // {Y} quien juega · {R} rival · {P} la palabra probada · {L} una letra · {N} un número · {W} la solución
-  var F = {
-    saludo: [
-      "Buenas, {Y}. Vengo a mirar cómo sufrís.",
-      "Llegó {Y}. Me acomodo los anteojos.",
-      "Otra vez vos. Bueno, alguien tiene que entretenerme.",
-      "Hoy tengo fe en vos. Poca, pero tengo.",
-      "Me comí medio diccionario esperándote.",
-      "Cinco letras, seis intentos. Hasta vos podés.",
-      "Traje pochoclo. Dale, empezá.",
-      "Vamos, {Y}. Sorprendeme. Para bien, digo.",
-      "Leí todos los libros de la biblioteca. Vos, el menú del delivery.",
-      "Respirá hondo. Yo ya me estoy riendo.",
-      "Prometo no reírme. Mentira.",
-      "Arrancamos. Yo tomo nota de cada error.",
-      "Hola, {Y}. ¿Desayunaste? Porque pensar en ayunas no te va.",
-      "Hoy la palabra es facilísima. Para mí.",
-      "Me puse los anteojos de ver papelones. Cuando quieras.",
-      "Tengo una bufanda de lana para morder si esto se pone tenso.",
-      "Otro día, otra oportunidad de decepcionarme. Vamos."
-    ],
-    saludoRival: [
-      "{R} ya la terminó. Sin presión, eh.",
-      "{R} pasó por acá hace rato. Vos, tranqui.",
-      "{R} ya jugó. Yo vi cómo le fue. No digo nada.",
-      "Llegás tarde: {R} ya la resolvió. O no. Secreto.",
-      "{R} ya hizo lo suyo. Ahora te toca hacer el ridículo a vos.",
-      "{R} ya jugó y yo ya me reí. Te toca.",
-      "Te cuento algo: {R} madrugó. Vos no."
-    ],
-    saludoPrimero: [
-      "Sos la primera persona del día. Marcá la vara alta. O bajita, como te salga.",
-      "Nadie jugó todavía. Podés equivocarte sin testigos. Bueno, estoy yo.",
-      "Primera del día. El resto va a copiar tu cara de sufrimiento.",
-      "Nadie jugó aún. Dejá un récord. Del tipo que sea."
-    ],
-    faltan: [
-      "Son cinco letras. Usá los dedos de una mano.",
-      "¿Y las demás letras? ¿Te las comiste vos?",
-      "Te faltan letras. Y a mí, paciencia.",
-      "Cinco. C-I-N-C-O. Contalas conmigo.",
-      "Una palabra entera, por favor. No un adelanto.",
-      "Eso no es una palabra, es un borrador."
-    ],
-    invalida: [
-      "¿{P}? Eso no existe ni en tus sueños.",
-      "Revisé tres diccionarios. {P} no está en ninguno.",
-      "{P}. Lindo invento. Patentalo.",
-      "Yo como palabras. Esa no la tengo en el menú.",
-      "{P} no es una palabra, es un estornudo.",
-      "¿{P}? Te creo que en tu casa se dice así.",
-      "Eso lo escribiste con el codo.",
-      "La RAE te manda saludos. Y una denuncia.",
-      "{P}: cinco letras y ningún sentido.",
-      "Inventar palabras no vale. Bueno, vale, pero no anda.",
-      "¿Teclado nuevo? Porque eso no es castellano.",
-      "No, {P} no. Probá con una que exista.",
-      "Me atraganté con {P}. Escupila.",
-      "{P}. Suena a remedio para la tos.",
-      "Eso es un nombre de planeta, no una palabra.",
-      "¿{P}? Hasta el corrector se ríe."
-    ],
-    repetida: [
-      "¿{P} otra vez? Los colores no van a cambiar.",
-      "Ya probaste {P}. Tenés memoria de polilla. Y yo me ofendo.",
-      "Repetir {P} no es estrategia, es terquedad.",
-      "{P}, la secuela. Peor que la primera."
-    ],
-    nada: [
-      "Cinco grises. Eso requiere talento.",
-      "Ni una. Ni de casualidad. Admirable.",
-      "Felicitaciones: descartaste cinco letras. Era la idea, ¿no? ¿No?",
-      "Todo gris. Como tu futuro en este juego.",
-      "Cero. Hasta yo, que soy polilla, embocaba alguna.",
-      "Gris, gris, gris, gris, gris. Qué paleta.",
-      "{P}. Ninguna sirve. Mirá el lado bueno: ahora sabés más.",
-      "Ni tibio. Helado.",
-      "Esto parece un apagón. Ni una luz.",
-      "Si la idea era no acertar nada, salió perfecto.",
-      "Cinco letras al tacho. Reciclar es importante.",
-      "{P} no tiene nada que ver. Absolutamente nada."
-    ],
-    nadaPrimera: [
-      "Arranque frío. Muy frío. Polar.",
-      "Buen comienzo para descartar. Malísimo para todo lo demás.",
-      "Primera y en blanco. Un clásico.",
-      "Mirá cuántas letras menos para pensar. Te hiciste un favor.",
-      "Cero de cinco en la primera. Prometedor. Para mí, que me río."
-    ],
-    vocales: [
-      "{P}, la jugada de manual. Muy original.",
-      "Todas vocales. Estratégico. Y aburrido.",
-      "Arrancar con vocales: lo que haría cualquiera. Vos sos cualquiera.",
-      "{P}. Ok, la táctica del ahorro. Veamos si rinde."
-    ],
-    enie: [
-      "Una Ñ. Patriota.",
-      "¿Ñ? Me gusta. Muy de acá.",
-      "Ñ en el intento. Puntos por estilo, no por acierto."
-    ],
-    amarillos: [
-      "Todo amarillo. Están, pero no ahí. Como vos en las reuniones.",
-      "{N} en la palabra y ninguna en su lugar. Desordenado, ¿eh?",
-      "Amarillo es 'casi'. Vos sos 'casi' profesional.",
-      "Tenés las piezas. Te falta armar el rompecabezas.",
-      "Las letras están. La puntería, no.",
-      "Amarillo: la palabra te guiña el ojo. Mirala.",
-      "Vas bien, pero en el orden equivocado. Como las medias arriba de los zapatos.",
-      "Encontraste letras. Ahora encontrales casa.",
-      "Mucho amarillo. Parece un patio de jardín de infantes."
-    ],
-    unVerde: [
-      "Una verde. Algo es algo.",
-      "Uno de cinco. Si fuera examen, desaprobado.",
-      "Una en su lugar. Las otras cuatro están de vacaciones.",
-      "Un verde. No te emociones.",
-      "Bien, una. Faltan cuatro. Nomás.",
-      "Arrancó la cosecha. Muy de a poquito.",
-      "Una letrita verde. Te la enmarco.",
-      "Un acierto. Que no se te suba a la cabeza."
-    ],
-    variosVerdes: [
-      "{N} verdes. Ya olés la palabra.",
-      "Ahí vamos. Te estás poniendo peligroso.",
-      "{N} en su lugar. Casi me preocupo.",
-      "Ojo que vas encaminado. No lo arruines.",
-      "Mitad de camino. La parte fácil, obvio.",
-      "{N} verdes. Me saqué los anteojos para ver mejor.",
-      "Esto se pone interesante. Traigan más pochoclo.",
-      "Bien. No te lo voy a decir dos veces. Bien.",
-      "{N} verdes. ¿Quién te está soplando?"
-    ],
-    casi: [
-      "Cuatro verdes. No la arruines ahora.",
-      "Una letra. UNA. Te veo transpirar.",
-      "Estás a una letra de la gloria. O del ridículo.",
-      "Cuatro de cinco. El abecedario entero te mira.",
-      "Una sola letra. Elegí bien, que yo me río igual.",
-      "Tan cerca que da vergüenza ajena.",
-      "Cuatro verdes y una incógnita. Qué nervios. Tuyos, no míos."
-    ],
-    descartada: [
-      "La {L} ya te dijo que no. Superalo.",
-      "¿Otra vez la {L}? Esa relación no va más.",
-      "La {L} estaba descartada. Leer los colores es gratis.",
-      "Insistir con la {L} no la va a hacer aparecer.",
-      "La {L} es gris. Gris significa 'no'. De nada.",
-      "Te encanta la {L}, eh. A la palabra no.",
-      "Repetiste la {L}. Yo también repito: no está.",
-      "La {L} ya fue eliminada. Dejala descansar.",
-      "La {L} otra vez. ¿Le debés plata?",
-      "Mirá el teclado: la {L} está apagada. Por algo."
-    ],
-    verdePerdido: [
-      "Tenías la {L} en su lugar y la sacaste. ¿Por qué sos así?",
-      "La {L} verde te esperaba. La abandonaste.",
-      "Soltaste una verde. Eso no se hace.",
-      "La {L} estaba perfecta ahí. Perfecta. Y la moviste.",
-      "Tenías un verde y lo tiraste. Generosidad pura.",
-      "¿Dónde quedó la {L}? Estaba tan bien..."
-    ],
-    amarilloMismoLugar: [
-      "La {L} ahí ya era amarilla. Sigue sin ir ahí.",
-      "Otra vez la {L} en el mismo lugar. Moverla también es una opción.",
-      "La {L} está, pero NO ahí. Te lo dijo el amarillo.",
-      "Pusiste la {L} donde ya sabías que no iba. Valentía.",
-      "La {L} quiere mudarse. Dejala."
-    ],
-    ultimo: [
-      "Último intento. Sin presión. Bueno, toda la presión.",
-      "Queda una. Yo ya preparo el pañuelo.",
-      "Última bala. Apuntá bien.",
-      "Sexto intento. La historia te mira.",
-      "Una más y se terminó. Tranqui, mañana hay revancha.",
-      "Me estoy mordiendo la bufanda. Dale."
-    ],
-    gano1: [
-      "¿En el primero? Sospechoso. Muy sospechoso.",
-      "Primer intento. ¿Quién te pasó la palabra?",
-      "Hola, vidente.",
-      "No tengo nada para burlarme. Odio esto.",
-      "En uno. Voy a revisar las cámaras."
-    ],
-    gano2: [
-      "En dos. Bueno, está bien. No lo voy a repetir.",
-      "Dos intentos. Te salió de suerte, admitilo.",
-      "Rápido. Demasiado. Me quedé sin chistes.",
-      "En dos. Te odio un poquito."
-    ],
-    gano3: [
-      "En tres. Respetable. Me duele admitirlo.",
-      "Tres intentos. Ok, hoy no te jodo. Mucho.",
-      "Tres. Ni brillante ni papelón.",
-      "En tres. Te doy una palmadita. Con el ala."
-    ],
-    gano4: [
-      "Cuatro. Lo normal. Sos normal. Felicitaciones.",
-      "En cuatro. Ni frío ni calor.",
-      "La sacaste en cuatro. Aplausos tibios.",
-      "Cuatro intentos. Del montón, pero del montón que gana."
-    ],
-    gano5: [
-      "En cinco. Sufriste, pero llegaste.",
-      "Cinco intentos. Hubo drama, eh.",
-      "Raspando. Pero vale.",
-      "En cinco. La próxima, sin tanta novela."
-    ],
-    gano6: [
-      "En el sexto. ¿Te gusta el suspenso?",
-      "Sobraba tiempo, ¿eh?",
-      "Al límite. Casi me como una bufanda de los nervios.",
-      "En el último. Mi corazoncito de polilla no aguanta.",
-      "Sexto intento. Ganaste, pero con olor a milagro."
-    ],
-    perdio: [
-      "Era {W}. Estaba ahí, frente a tus ojos.",
-      "{W}. Seis intentos y nada. Mañana será otro día.",
-      "No pasa nada. Bueno, sí: perdiste.",
-      "Era {W}. Te la dejo de tarea.",
-      "{W}. Hasta un libro cerrado la sacaba.",
-      "Perdiste con {W}. La voy a enmarcar.",
-      "Era {W}. Andá a leer un poco, que hace bien.",
-      "Seis tiros, cero goles. Era {W}."
-    ],
-    mejor: [
-      "Le ganaste a {R}. Mandale captura, sin piedad.",
-      "{R} necesitó más intentos. Yo no digo nada. Bueno, sí: jaja.",
-      "Mejor que {R}. Disfrutalo, que mañana no sé.",
-      "Hoy el diccionario es tuyo. {R}, que mire y aprenda.",
-      "Le pasaste el trapo a {R}. Avisale, por las dudas."
-    ],
-    peor: [
-      "{R} la sacó en menos. Te lo digo con cariño: perdiste.",
-      "{R} te pasó el trapo hoy.",
-      "{R} lo hizo en menos intentos. Duele, ¿no?",
-      "Hoy gana {R}. Te espero mañana para la revancha.",
-      "{R} te ganó. No llores, que se corre la tinta."
-    ],
-    igual: [
-      "Empate con {R}. Aburrido, pero justo.",
-      "Igual que {R}. Están hechos el uno para el otro.",
-      "Mismo resultado que {R}. Nadie se ríe de nadie. Excepto yo.",
-      "Empate con {R}. Desempaten mañana."
-    ],
-    sinRivales: [
-      "Nadie más jugó todavía. Mandales el resultado y que sufran.",
-      "Sos la primera persona en terminar. Que los demás te persigan.",
-      "Todavía no jugó nadie más. Presioná un poquito."
-    ],
-    practica: [
-      "Modo práctica. Acá nadie te ve. Bueno, yo sí.",
-      "Práctica. Equivocate tranqui, que no cuenta. Igual me río.",
-      "Entrenamiento. La palabra es siempre la misma y aun así te puede costar.",
-      "Práctica, ¿eh? Muy bien. Los grandes también entrenan. Vos, más."
-    ],
-    hub: [
-      "¿A cuál le vas a fallar primero, {Y}?",
-      "Cinco juegos, {Y}. Cinco oportunidades de hacer papelones.",
-      "Bienvenido a mi casa. Limpiate los pies y elegí uno.",
-      "Elegí tranqui. Yo ya elegí reírme de todos.",
-      "Menú del día: palabras, escaleras y luces. Y tu orgullo."
-    ],
-    escSaludo: [
-      "Una letra por vez. Como subir escaleras, pero pensando.",
-      "De arriba abajo. Si te caés, yo vuelo.",
-      "Cambiá una letra y que siga siendo palabra. Mirá qué exigencia."
-    ],
-    escInvalida: [
-      "{P} no existe. Ese escalón está podrido.",
-      "¿{P}? Pisaste en el aire.",
-      "{P} la inventaste recién. Se nota."
-    ],
-    escAtras: [
-      "Para atrás. La escalera también baja, parece.",
-      "Deshacer es gratis para el ego, no para la cuenta."
-    ],
-    escVuelta: [
-      "Por {P} ya pasaste. Estás dando vueltas.",
-      "Otra vez {P}. Esto es una escalera, no una calesita."
-    ],
-    escCerca: [
-      "Cuatro letras en su lugar. No te tropieces ahora.",
-      "Estás a un escaloncito. Hasta yo lo veo."
-    ],
-    escIdeal: [
-      "Por el camino justo. ¿Lo tenías anotado?",
-      "Ni un paso de más. Qué fastidio."
-    ],
-    escMas: [
-      "Llegaste. Por la ruta turística, pero llegaste.",
-      "Había un camino más corto. Y vos paseando."
-    ],
-    escRendido: [
-      "Te bajaste de la escalera. Entiendo, daba vértigo.",
-      "Rendirse también es un paso. Para atrás."
-    ],
-    sieSaludo: [
-      "Siete letras, noventa segundos. Respirá después.",
-      "A juntar palabras. Rápido, que me aburro.",
-      "Mezclá sin miedo. Peor no te puede ir."
-    ],
-    sieSiete: [
-      "¡Las siete! Me atraganté con una pelusa.",
-      "Usaste todas. ¿Quién sos y qué hiciste con {Y}?"
-    ],
-    sieNo: [
-      "{P} no entra en el diccionario. Ni empujando.",
-      "{P}. Muy creativo. No.",
-      "¿{P}? Guardala para tus memorias."
-    ],
-    sieRepetida: [
-      "{P} ya la tenías. No pago doble.",
-      "Repetida. Como tus excusas."
-    ],
-    sieFinBien: [
-      "Cosecha digna. Te dejo dormir en el diccionario.",
-      "Bastante bien. No se lo digas a nadie.",
-      "Mirá cuántas palabras. Hasta parece que leés."
-    ],
-    sieFinPoco: [
-      "Noventa segundos para eso. Las polillas vivimos poco, no me hagas perderlos.",
-      "Cortita la lista. Como el vocabulario.",
-      "Había muchas más. Estaban ahí, mirándote."
-    ],
-    memSaludo: [
-      "Mirá las lámparas y repetí. Lo de mirar lámparas me sale natural.",
-      "Memoria de polilla. Vos dirás que es poca; probá.",
-      "Prestá atención. Una sola vez que pestañees y chau."
-    ],
-    memRonda: [
-      "Bien. Va una más.",
-      "¿Te acordás de todo? Sospechoso.",
-      "Seguís en pie. Subo la apuesta.",
-      "{N} luces. Ya estás sudando."
-    ],
-    memCorto: [
-      "{N} luces. Un pez dorado te gana.",
-      "Se te apagó rápido la lamparita.",
-      "{N}. Anotátelo, así no te lo olvidás también."
-    ],
-    memMedio: [
-      "{N} luces. Memoria de persona promedio. Felicitaciones, supongo.",
-      "Nada mal: {N}. Tampoco para un monumento."
-    ],
-    memLargo: [
-      "{N} luces. Me das un poco de miedo.",
-      "{N}. ¿Tenés un cuaderno escondido?"
-    ],
-    ganaA: [
-      "Le ganaste a {R}. Mandale captura, sin piedad.",
-      "Mejor que {R}. Disfrutalo, que mañana no sé."
-    ],
-    pierdeA: [
-      "{R} te pasó el trapo en esta.",
-      "Gana {R}. Te espero mañana para la revancha."
-    ],
-    empateA: [
-      "Empate con {R}. Aburrido, pero justo.",
-      "Igual que {R}. Desempaten mañana."
-    ],
-    cubSaludo: [
-      "Cubos. Los de atrás también cuentan, aunque se hagan los tímidos.",
-      "Mirá rápido y contá. Con los dedos no llegás.",
-      "Ocho pilas. Yo las conté todas, pero tengo ojos compuestos."
-    ],
-    cubExacto: [
-      "{N} justos. ¿Hiciste trampa con la mirada?",
-      "Exacto. Qué molesto.",
-      "Clavado. Dejame algo para criticar."
-    ],
-    cubMenos: [
-      "Te faltaron {N}. Los escondidos existen igual.",
-      "Contaste solo lo que se ve. Típico.",
-      "Abajo también hay cubos, genio."
-    ],
-    cubMas: [
-      "Te sobraron {N}. ¿De dónde los sacaste?",
-      "Inventaste cubos. Arquitectura creativa.",
-      "De más: {N}. Veías doble."
-    ],
-    cubFinBien: [
-      "{N} exactas. Tenés ojo, lo admito con dolor.",
-      "Muy bien contado. Podrías apilar libros para mí."
-    ],
-    cubFinMal: [
-      "Exactas: {N}. Los cubos se rieron primero.",
-      "Contar no era lo tuyo hoy. Mañana traé ábaco."
-    ],
-    callarse: [
-      "Bueno, me callo. Si me extrañás, tocame.",
-      "Ok, silencio. Igual te estoy mirando."
-    ],
-    volver: [
-      "Volví. ¿Me extrañaste? Obvio.",
-      "Ya estoy acá de nuevo. Sufrí en silencio, ¿no?"
-    ]
+  var EPOCH = Date.UTC(2026, 0, 1, 3); // medianoche argentina, igual que el resto del sitio
+  var DIA = Math.floor((Date.now() - EPOCH) / 86400000) + 1;
+  var INICIO = 339; // 5/12/2026: primer día con acompañantes, y ese día sin polilla
+  var ORDEN = ["polilla", "sapo", "gato", "pulpo"];
+  var practica = /[?&]practica(&|=|$)/.test(location.search);
+  var calma = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : {matches:false};
+
+  // Qué ánimo pone cada situación. Lo que no figura es "habla".
+  var ANIMO = {};
+  function grupo(animo, lista){ lista.split(" ").forEach(function(c){ ANIMO[c] = animo; }); }
+  grupo("mal", "nada nadaPrimera invalida escInvalida escRendido sieNo sieFinPoco memCorto cubFinMal");
+  grupo("ups", "faltan repetida descartada verdePerdido amarilloMismoLugar escAtras escVuelta escMas sieRepetida cubMenos cubMas");
+  grupo("bien", "vocales enie amarillos unVerde variosVerdes memRonda memMedio");
+  grupo("nervio", "casi ultimo escCerca");
+  grupo("gana", "gano1 gano2 gano3 gano4 gano5 gano6 mejor ganaA escIdeal sieSiete sieFinBien memLargo cubExacto cubFinBien");
+  grupo("pierde", "perdio peor pierdeA");
+  grupo("mira", "aburrido");
+  grupo("bostezo", "bostezo");
+  grupo("susto", "despertar");
+  var SALUDOS = "saludo saludoRival saludoPrimero hub escSaludo sieSaludo memSaludo cubSaludo".split(" ");
+
+  // Cara de cada ánimo: [ojos, boca, sonido]. Sin entrada: la cara de siempre.
+  var CARAS = {
+    polilla:{habla:["abiertos","sonrisa"], bien:["sobra","sonrisa"], ups:["sobra","recta"], mal:["felices","risa","ji ji ji"],
+      nervio:["chicos","tiembla"], gana:["sobra","recta"], pierde:["felices","risa","JI JI JI"], mira:["abiertos","recta"],
+      bostezo:["cerrados","o"], duerme:["cerrados","recta"], susto:["chicos","o"], toque1:["chicos","o"],
+      toque2:["felices","sonrisa"], toque3:["cerrados","recta","hmpf"], golpe:["cerrados","o","¡plaf!"]},
+    sapo:{habla:["abiertos","sonrisa"], bien:["felices","sonrisa"], ups:["abiertos","recta","mmm..."], mal:["abiertos","recta","mmm..."],
+      nervio:["abiertos","recta"], gana:["felices","abierta","croac"], pierde:["abiertos","recta"], mira:["abiertos","recta"],
+      bostezo:["cerrados","o","uaaah"], duerme:["cerrados","recta"], susto:["chicos","o"], toque1:["chicos","sonrisa"],
+      toque2:["felices","abierta"], toque3:["felices","sonrisa","croac"]},
+    gato:{habla:["abiertos","abierta"], bien:["abiertos","sonrisa"], ups:["cerrados","recta"], mal:["cerrados","recta","Hmpf."],
+      nervio:["chicos","recta"], gana:["cerrados","recta","Hmpf."], pierde:["felices","sonrisa","Prrr."], mira:["cerrados","sonrisa"],
+      bostezo:["cerrados","o"], duerme:["cerrados","sonrisa","prrr"], susto:["chicos","abierta"], toque1:["cerrados","sonrisa"],
+      toque2:["felices","sonrisa","Prrr."], toque3:["chicos","abierta","¡Ñac!"]},
+    pulpo:{habla:["abiertos","tiembla"], bien:["abiertos","sonrisa"], ups:["chicos","tiembla"], mal:["chicos","o","¡blup!"],
+      nervio:["chicos","tiembla","pum pum pum"], gana:["felices","abierta","ji... ay... jeje"], pierde:["abiertos","tiembla"],
+      mira:["abiertos","tiembla"], bostezo:["cerrados","o"], duerme:["cerrados","tiembla","blub"], susto:["chicos","o","¡blup!"],
+      toque1:["chicos","o","¡blup!"], toque2:["felices","sonrisa","jeje"], toque3:["cerrados","sonrisa"]}
   };
 
   var silencio = leer("polilla-silencio") === true;
-  var caja, texto, reloj, interactuo = false, finales = {}; // caja: la barra de arriba
+  var caja, texto, boton, zz, reloj, relojAnimo, relojPendiente, relojToques;
+  var actual = null, jugador = null, animo = null, finales = {};
+  var interactuo = false, ruletaAbierta = false, pendiente = null, saludoHecho = false, ausenciaPendiente = false;
+  var quieto = 0, oculto = 0, toques = 0, porToque = false;
 
   function leer(k){ try{ return JSON.parse(localStorage.getItem("wordle-es-" + k)); }catch(e){ return null; } }
   function escribir(k, v){ try{ localStorage.setItem("wordle-es-" + k, JSON.stringify(v)); }catch(e){} }
-
-  // Elige una frase de la categoría sin repetir las últimas que dijo.
-  function frase(cat, vars){
-    var lista = F[cat], vistas = leer("polilla-vistas") || [];
-    var libres = lista.filter(function(f){ return vistas.indexOf(f) < 0; });
-    var f = (libres.length ? libres : lista)[Math.floor(Math.random() * (libres.length || lista.length))];
-    escribir("polilla-vistas", vistas.concat(f).slice(-60));
-    return f.replace(/\{(\w)\}/g, function(m, k){ return vars && vars[k] !== undefined ? vars[k] : m; });
+  function registro(){ return (jugador && leer("bicho-" + jugador)) || {}; }
+  function anotar(campo, valor){
+    if(!jugador || practica) return;
+    var r = registro();
+    r[campo] = valor;
+    escribir("bicho-" + jugador, r);
   }
 
-  function dibujo(){
-    return '<svg viewBox="0 0 64 64" aria-hidden="true">' +
-      '<g class="alas">' +
-        '<path d="M30 30C22 14 6 12 4 22c-2 9 9 15 26 12Z" fill="#cbbf9f"/>' +
-        '<path d="M34 30C42 14 58 12 60 22c2 9-9 15-26 12Z" fill="#cbbf9f"/>' +
-        '<path d="M30 36C20 38 10 46 14 53c4 6 13-2 17-12Z" fill="#b3a684"/>' +
-        '<path d="M34 36C44 38 54 46 50 53c-4 6-13-2-17-12Z" fill="#b3a684"/>' +
-        '<circle cx="15" cy="23" r="3.2" fill="#8f8162"/><circle cx="49" cy="23" r="3.2" fill="#8f8162"/>' +
-      '</g>' +
-      '<ellipse cx="32" cy="39" rx="5.5" ry="13" fill="#6e604a"/>' +
-      '<path d="M28.5 34h7M28 39h8M28.5 44h7" stroke="#5a4e3b" stroke-width="1.2" stroke-linecap="round"/>' +
-      '<path d="M29 15c-2-5-5-8-9-9M35 15c2-5 5-8 9-9" fill="none" stroke="#6e604a" stroke-width="1.6" stroke-linecap="round"/>' +
-      '<circle cx="20" cy="6" r="1.8" fill="#6e604a"/><circle cx="44" cy="6" r="1.8" fill="#6e604a"/>' +
-      '<circle cx="32" cy="22" r="9" fill="#857457"/>' +
-      '<circle cx="28" cy="21" r="3.6" fill="#f6f6f4" stroke="#19191b" stroke-width="1.4"/>' +
-      '<circle cx="36" cy="21" r="3.6" fill="#f6f6f4" stroke="#19191b" stroke-width="1.4"/>' +
-      '<path d="M31.6 21h0.8" stroke="#19191b" stroke-width="1.4"/>' +
-      '<circle class="ojo" cx="28.6" cy="21.4" r="1.4" fill="#19191b"/><circle class="ojo" cx="36.6" cy="21.4" r="1.4" fill="#19191b"/>' +
-      '<path class="parpado" d="M25.6 21.4q2.4 1.6 4.8 0M33.6 21.4q2.4 1.6 4.8 0" fill="none" stroke="#19191b" stroke-width="1.3" stroke-linecap="round"/>' +
-      '<path d="M29 26.5c1.6 1.3 4.5 1.3 6.4-0.6" fill="none" stroke="#19191b" stroke-width="1.3" stroke-linecap="round"/>' +
-    '</svg>';
+  // ---------- Sorteo del día ----------
+  function hash(s){
+    var h = 2166136261;
+    for(var i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function azar(semilla){
+    var a = semilla >>> 0;
+    return function(){
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  // De a cuatro días salen los cuatro, mezclados, y nunca el mismo dos días seguidos.
+  function bichoDe(nombre, d){
+    var base = hash(String(nombre));
+    var previo = ["sapo", "gato", "pulpo"][Math.floor(azar(base ^ 0x9E3779B9)() * 3)];
+    if(d <= INICIO) return previo;
+    for(var k = 0; ; k++){
+      var desde = INICIO + 1 + 4 * k, r = azar(base + 7919 * (k + 1)), p = ORDEN.slice();
+      for(var i = 3; i > 0; i--){ var j = Math.floor(r() * (i + 1)), x = p[i]; p[i] = p[j]; p[j] = x; }
+      if(p[0] === previo) p.push(p.shift());
+      if(d < desde + 4) return p[d - desde];
+      previo = p[3];
+    }
+  }
+  function sesion(){ var s = leer("sesion"); return s && s.nombre; }
+
+  function B(){ return BICHOS[actual]; }
+  function quien(){ var b = B(); return b.art + " " + b.nombre; }
+  function Quien(){ var q = quien(); return q.charAt(0).toUpperCase() + q.slice(1); }
+
+  // ---------- Frases ----------
+  // Elige sin repetir las últimas dichas y descarta las que piden datos que no hay.
+  function frase(cat, vars, indice){
+    var lista = (B().frases[cat] || []).filter(function(f){
+      return (f.match(/\{\w\}/g) || []).every(function(m){ return vars && vars[m.charAt(1)] !== undefined && vars[m.charAt(1)] !== null; });
+    });
+    if(!lista.length) return null;
+    var f;
+    if(indice !== undefined) f = lista[indice % lista.length];
+    else {
+      var vistas = leer("polilla-vistas") || [];
+      var libres = lista.filter(function(x){ return vistas.indexOf(x) < 0; });
+      var de = libres.length ? libres : lista;
+      f = de[Math.floor(Math.random() * de.length)];
+      escribir("polilla-vistas", vistas.concat(f).slice(-60));
+    }
+    return f.replace(/\{(\w)\}/g, function(m, k){ return vars[k]; });
   }
 
-  function mostrar(t){
+  // Momento del día para "hora": madrugada, mañana, siesta, noche. Fuera de eso, nada.
+  function momento(){
+    var h = new Date().getHours();
+    return h < 6 ? 0 : h >= 6 && h < 11 ? 1 : h >= 13 && h < 17 ? 2 : h >= 21 ? 3 : -1;
+  }
+  // El primer saludo del día puede cambiarse por la vuelta tras días sin venir, o por la hora.
+  function especial(cat){
+    if(SALUDOS.indexOf(cat) < 0 || saludoHecho) return null;
+    saludoHecho = true;
+    if(!jugador) return null;
+    var r = registro();
+    if(ausenciaPendiente && r.ausencia !== DIA){ anotar("ausencia", DIA); return ["ausencia"]; }
+    var m = momento(), horas = B().frases.hora;
+    if(m >= 0 && r.hora !== DIA && Math.random() < 0.3){
+      anotar("hora", DIA);
+      return ["hora", horas.length === 4 ? m : undefined];
+    }
+    return null;
+  }
+
+  // ---------- Cuerpo ----------
+  function sonido(t){
+    var s = document.createElement("span");
+    s.className = "sonido";
+    s.setAttribute("aria-hidden", "true");
+    s.textContent = t;
+    caja.appendChild(s);
+    setTimeout(function(){ s.remove(); }, 1900);
+  }
+  function ponerAnimo(m, ms){
+    if(!boton || !actual) return;
+    var c = CARAS[actual][m] || CARAS[actual].habla;
+    boton.className = "bicho b-" + actual;
+    void boton.offsetWidth; // reinicia la animación si se repite el ánimo
+    boton.classList.add("m-" + m);
+    boton.setAttribute("data-ojos", c[0]);
+    boton.setAttribute("data-boca", c[1]);
+    caja.classList.toggle("durmiendo", m === "duerme");
+    animo = m;
+    if(c[2] && !silencio) sonido(c[2]); // callado: solo gestos
+    clearTimeout(relojAnimo);
+    if(ms) relojAnimo = setTimeout(reposo, ms);
+  }
+  function reposo(){
+    clearTimeout(relojAnimo);
+    if(!boton || !actual) return;
+    boton.className = "bicho b-" + actual;
+    boton.removeAttribute("data-ojos");
+    boton.removeAttribute("data-boca");
+    caja.classList.remove("durmiendo");
+    animo = null;
+  }
+  function parpadear(){
+    if(!boton || animo || ruletaAbierta || document.hidden) return;
+    boton.classList.add("parpadea");
+    setTimeout(function(){ boton.classList.remove("parpadea"); }, 150);
+  }
+
+  // ---------- Hablar ----------
+  function mostrar(t, m){
     texto.textContent = t;
     caja.classList.remove("hablando");
     void caja.offsetWidth; // reinicia la entrada si ya estaba hablando
     caja.classList.add("hablando");
+    var dura = (2800 + t.length * 55) * (actual === "sapo" ? 1.3 : 1);
+    ponerAnimo(m, dura);
     clearTimeout(reloj);
-    reloj = setTimeout(callar, 2800 + t.length * 55);
+    reloj = setTimeout(callar, dura);
   }
   function callar(){
     clearTimeout(reloj);
     if(caja) caja.classList.remove("hablando");
   }
-  function decir(cat, vars){
-    if(silencio || !caja) return false;
-    mostrar(frase(cat, vars));
+  function decir(cat, vars, indice){
+    if(!caja || !actual) return false;
+    if(ruletaAbierta){ pendiente = [cat, vars]; return true; }
+    var otra = especial(cat);
+    vars = vars || {};
+    if(otra){
+      vars = {Y:jugador};
+      var t2 = frase(otra[0], vars, otra[1]);
+      if(t2){ if(silencio){ ponerAnimo("habla", 1500); return false; } mostrar(t2, "habla"); return true; }
+    }
+    var t = frase(cat, vars, indice);
+    if(!t) return false;
+    var m = ANIMO[cat] || "habla";
+    if(silencio){ ponerAnimo(m, 1800); return false; }
+    mostrar(t, m);
     return true;
   }
 
-  function marcarSilencio(){
-    caja.classList.toggle("callada", silencio);
-    var bicho = caja.querySelector(".bicho");
-    bicho.setAttribute("aria-label", silencio ? "Despertar a la polilla" : "Callar a la polilla");
-    var b = document.getElementById("moth-toggle");
-    if(b) b.textContent = silencio ? "Despertar a la polilla" : "Callar a la polilla";
+  // ---------- Vida propia ----------
+  // Cada frase de aburrimiento sale como mucho una vez cada dos minutos; si no, solo el gesto.
+  var ultimaCharla = {};
+  function charla(cat){
+    if(Date.now() - (ultimaCharla[cat] || 0) < 120000){ ponerAnimo(ANIMO[cat], 2400); return; }
+    ultimaCharla[cat] = Date.now();
+    decir(cat, {Y:jugador || "vos"});
   }
-
-  function alternar(){
-    if(silencio){
-      silencio = false; escribir("polilla-silencio", false);
-      decir("volver");
-    } else {
-      silencio = true; escribir("polilla-silencio", true);
-      mostrar(frase("callarse"));
+  function latido(){
+    if(!actual || ruletaAbierta || document.hidden) return;
+    if(document.querySelector("dialog[open]")){ quieto = 0; return; }
+    quieto++;
+    if(quieto === 12) ponerAnimo("mira", 2600);
+    else if(quieto === 25) charla("aburrido");
+    else if(quieto === 50) charla("bostezo");
+    else if(quieto === 90){ callar(); ponerAnimo("duerme"); }
+    else if(quieto === 180 && actual === "polilla"){ callar(); caja.classList.remove("durmiendo"); ponerAnimo("lejos"); }
+  }
+  // Al volver no habla mientras se escribe: espera una pausa.
+  var esperando = null;
+  function mas(cat, ya){
+    clearTimeout(relojPendiente);
+    esperando = cat;
+    var intentos = 0;
+    function probar(){
+      if(document.querySelector("dialog[open]") || ruletaAbierta){ esperando = null; return; }
+      if(caja.classList.contains("hablando")){
+        if(intentos++ < 2) relojPendiente = setTimeout(probar, 2500); else esperando = null; // si sigue opinando del juego, lo deja pasar
+        return;
+      }
+      esperando = null;
+      decir(cat, {Y:jugador || "vos"});
     }
-    marcarSilencio();
-    return silencio;
+    if(ya) probar(); else relojPendiente = setTimeout(probar, 2500);
+  }
+  function actividad(e){
+    if(!actual || ruletaAbierta) return;
+    var alBicho = e.type === "pointerdown" && boton.contains(e.target);
+    var era = animo === "duerme" ? "despertar" : animo === "lejos" ? "regreso" : null;
+    quieto = 0;
+    if(era){
+      ponerAnimo("susto", 900);
+      porToque = alBicho;
+      mas(era, alBicho);
+    } else if(esperando && !alBicho){
+      mas(esperando, false); // sigue escribiendo: espera otra pausa
+    } else if(animo === "mira" || animo === "bostezo") reposo();
+  }
+  function visibilidad(){
+    if(document.hidden){ oculto = Date.now(); return; }
+    if(oculto && Date.now() - oculto > 180000 && actual) mas("regreso", false);
+    oculto = 0;
   }
 
+  function tocar(e){
+    if(e && e.detail) boton.blur(); // con el dedo o el mouse: que Enter siga siendo del juego
+    if(!actual || ruletaAbierta) return;
+    if(porToque){ porToque = false; return; } // ese toque ya lo despertó
+    quieto = 0;
+    if(actual === "polilla" && (animo === "mal" || animo === "pierde")){
+      var golpes = (leer("bicho-golpes") || 0) + 1;
+      escribir("bicho-golpes", golpes);
+      var g = frase("golpe", {N:golpes});
+      if(silencio || !g) return ponerAnimo("golpe", 1200);
+      return mostrar(g, "golpe");
+    }
+    var lista = B().frases.tocado, i = toques % lista.length;
+    toques++;
+    clearTimeout(relojToques);
+    relojToques = setTimeout(function(){ toques = 0; }, 20000);
+    var m = "toque" + Math.min(i + 1, 3);
+    if(silencio) return ponerAnimo(m, 1400);
+    mostrar(frase("tocado", {Y:jugador || "vos"}, i) || lista[i], m);
+  }
+
+  // ---------- Dibujo, ayuda y silencio ----------
+  function dibujo(){ return actual ? B().svg : ""; }
+  function pintar(){
+    if(!boton) return;
+    boton.innerHTML = dibujo();
+    boton.className = "bicho b-" + actual;
+    boton.setAttribute("aria-label", Quien() + ", tu acompañante de hoy");
+    ORDEN.forEach(function(c){ caja.classList.remove("k-" + c); });
+    caja.classList.add("k-" + actual);
+    pintarAyuda();
+  }
+  function pintarAyuda(){
+    var lugar = document.querySelector("#help .moth");
+    if(!lugar || !actual) return;
+    lugar.innerHTML = '<span id="help-moth"></span><p><span class="de-hoy"></span><br><button class="link" id="moth-toggle" type="button"></button></p>';
+    lugar.querySelector("#help-moth").innerHTML = dibujo();
+    lugar.querySelector(".de-hoy").textContent = "Hoy te acompaña " + quien() + ". " + B().texto +
+      " Nunca da pistas, y cada día te puede tocar otro.";
+    lugar.querySelector("#moth-toggle").addEventListener("click", alternar);
+    marcarSilencio();
+  }
+  function marcarSilencio(){
+    if(!caja) return;
+    caja.classList.toggle("callada", silencio);
+    var b = document.getElementById("moth-toggle");
+    if(b && actual) b.textContent = silencio ? "Que vuelva a hablar" : "Callar " + (B().art === "la" ? "a la " : "al ") + B().nombre;
+  }
+  // Se calla o vuelve desde la ayuda; lo dice cuando se cierra la ventana, para que se vea.
+  function alternar(){
+    silencio = !silencio;
+    escribir("polilla-silencio", silencio);
+    marcarSilencio();
+    var cat = silencio ? "callarse" : "volver";
+    var ayuda = document.getElementById("help");
+    function luego(){
+      ayuda.removeEventListener("close", luego);
+      setTimeout(function(){
+        var t = frase(cat, {Y:jugador || "vos"});
+        if(t) mostrar(t, silencio ? "duerme" : "habla");
+      }, 250);
+    }
+    if(ayuda && ayuda.open) ayuda.addEventListener("close", luego); else luego();
+  }
+
+  // ---------- Ruleta del primer ingreso del día ----------
+  function ruleta(listo){
+    var gano = ORDEN.indexOf(actual), fin = false, paso = 0, giro;
+    var d = document.createElement("dialog");
+    d.id = "ruleta";
+    d.setAttribute("aria-labelledby", "ruleta-t");
+    d.innerHTML = '<h2 id="ruleta-t" tabindex="-1" autofocus>¿Quién te acompaña hoy?</h2>' +
+      '<div class="lugares" aria-hidden="true">' + ORDEN.map(function(c){
+        return '<div class="lugar"><span class="sombra">' + BICHOS[c].svg + '</span><span class="color">' + BICHOS[c].svg + '</span></div>';
+      }).join("") + '</div><p class="r-nombre" aria-live="polite"></p><p class="r-dicho" hidden></p>' +
+      '<div class="r-btns"><button class="btn" type="button" hidden>Vamos</button><button class="link" type="button">Saltear</button></div>';
+    document.body.appendChild(d);
+    var lugares = d.querySelectorAll(".lugar"), dicho = d.querySelector(".r-dicho");
+    var vamos = d.querySelector(".btn"), saltear = d.querySelector(".link");
+    function luz(i){ Array.prototype.forEach.call(lugares, function(l, j){ l.classList.toggle("luz", j === i); }); }
+    function revelar(){
+      if(fin) return;
+      fin = true;
+      clearTimeout(giro);
+      luz(gano);
+      lugares[gano].classList.add("elegido");
+      d.querySelector(".lugares").classList.add("listo");
+      d.querySelector(".r-nombre").textContent = "¡" + Quien() + "!";
+      dicho.textContent = frase("ruleta", {Y:jugador}) || "";
+      dicho.className = "r-dicho k-" + actual;
+      dicho.style.setProperty("--x", (gano * 25 + 12.5) + "%");
+      dicho.hidden = false;
+      saltear.hidden = true;
+      vamos.hidden = false;
+      vamos.focus();
+      if(navigator.vibrate && !calma.matches) navigator.vibrate(25);
+    }
+    var inicio = Math.floor(Math.random() * 4), total = 12 + ((gano - inicio + 4) % 4);
+    function girar(){
+      luz((inicio + paso) % 4);
+      if(paso >= total) return revelar();
+      paso++;
+      giro = setTimeout(girar, 60 + 430 * Math.pow(paso / total, 3));
+    }
+    function cerrar(){ if(d.open) d.close(); }
+    vamos.addEventListener("click", cerrar);
+    saltear.addEventListener("click", cerrar);
+    d.addEventListener("close", function(){
+      clearTimeout(giro);
+      d.remove();
+      ruletaAbierta = false;
+      anotar("ruleta", DIA);
+      listo();
+      if(pendiente){
+        var p = pendiente;
+        pendiente = null;
+        setTimeout(function(){ if(!interactuo) decir(p[0], p[1]); }, 500);
+      }
+    });
+    ruletaAbierta = true;
+    d.showModal();
+    if(calma.matches) revelar(); else giro = setTimeout(girar, 450);
+  }
+
+  // Jugador elegido (o null en práctica): sortea el acompañante, lo dibuja y, la primera vez del día, la ruleta.
+  function conocer(nombre, listo){
+    listo = listo || function(){};
+    jugador = nombre && !practica ? nombre : null;
+    actual = bichoDe(jugador || sesion() || "práctica", DIA);
+    if(!window.BICHOS || !BICHOS[actual]){ // sin dibujos (falló la descarga): el juego sigue con sus avisos de texto
+      actual = null;
+      var ayuda = document.querySelector("#help .moth");
+      if(ayuda) ayuda.style.display = "none";
+      return listo();
+    }
+    if(jugador){
+      var r = registro();
+      ausenciaPendiente = !!(r.visita && DIA - r.visita >= 2);
+      anotar("visita", DIA);
+    }
+    pintar();
+    if(jugador && registro().ruleta !== DIA && window.HTMLDialogElement) ruleta(listo);
+    else listo();
+  }
+
+  // ---------- Lo que los juegos ya usaban ----------
   // Opina sobre un intento ya revelado. info: guess, result, row y lo sabido antes de este intento.
   function reaccionar(info){
     var g = info.guess, res = info.result, i, j;
@@ -507,58 +435,57 @@ var Polilla = (function(){
     return decir("variosVerdes", {N:verdes});
   }
 
-  // Saludo al empezar el día. Espera un momento los datos del marcador para picantear con el rival.
+  // Saludo de Palabrita: espera un momento los datos del marcador para nombrar al rival.
   function saludar(nombre, datosPromesa){
-    if(silencio) return;
     var hecho = false;
     function hablar(cat, vars){ if(hecho || interactuo) return; hecho = true; decir(cat, vars); }
     var plazo = setTimeout(function(){ hablar("saludo", {Y:nombre}); }, 2500);
     datosPromesa.then(function(d){
       clearTimeout(plazo);
       var otros = d ? d.partidas.filter(function(p){ return p.dia === d.hoy && p.nombre !== nombre; }) : [];
-      if(otros.length) hablar("saludoRival", {R:otros[Math.floor(Math.random() * otros.length)].nombre});
-      else if(d && Math.random() < 0.5) hablar("saludoPrimero");
+      if(otros.length) hablar("saludoRival", {R:otros[Math.floor(Math.random() * otros.length)].nombre, Y:nombre});
+      else if(d && Math.random() < 0.5) hablar("saludoPrimero", {Y:nombre});
       else hablar("saludo", {Y:nombre});
     });
   }
 
-  // Línea de la polilla en el resultado final.
-  function final(caja2, gano, intentos, palabra){
-    caja2.hidden = silencio;
-    if(silencio) return;
+  function cajaFinal(caja2){
+    caja2.hidden = silencio || !actual;
+    if(caja2.hidden) return null;
     if(!caja2.firstChild){
       caja2.innerHTML = dibujo();
       caja2.appendChild(document.createElement("div"));
     }
-    var textos = caja2.lastChild;
+    return caja2.lastChild;
+  }
+  // Línea del acompañante en el resultado final de Palabrita.
+  function final(caja2, gano, intentos, palabra){
+    var textos = cajaFinal(caja2);
+    if(!textos) return;
     var clave = gano ? "gano" + intentos : "perdio";
     finales[clave] = finales[clave] || frase(clave, {W:palabra});
     textos.textContent = "";
     var p = document.createElement("p");
     p.textContent = finales[clave];
     textos.appendChild(p);
+    ponerAnimo(ANIMO[clave], 2600);
   }
-
   // Comentario suelto dentro de un resultado (caja con el dibujo y una o más líneas).
   function linea(caja2, cat, vars){
-    caja2.hidden = silencio;
-    if(silencio) return;
-    if(!caja2.firstChild){
-      caja2.innerHTML = dibujo();
-      caja2.appendChild(document.createElement("div"));
-    }
+    var textos = cajaFinal(caja2);
+    if(!textos) return;
     var clave = cat + JSON.stringify(vars || {});
-    finales[clave] = finales[clave] || frase(cat, vars);
-    var textos = caja2.lastChild;
-    if([].some.call(textos.children, function(p){ return p.textContent === finales[clave]; })) return;
+    finales[clave] = finales[clave] || frase(cat, vars || {});
+    if(!finales[clave] || [].some.call(textos.children, function(p){ return p.textContent === finales[clave]; })) return;
     var p = document.createElement("p");
     p.textContent = finales[clave];
     textos.appendChild(p);
+    if(ANIMO[cat]) ponerAnimo(ANIMO[cat], 2600);
   }
 
   function puntaje(p){ return p.gano ? p.intentos : 7; }
   function rival(caja2, d, nombre){
-    if(silencio || !d || caja2.hidden) return;
+    if(silencio || !d || caja2.hidden || !actual) return;
     var hoy = d.partidas.filter(function(p){ return p.dia === d.hoy && p.intentos !== null; });
     var mia = hoy.filter(function(p){ return p.nombre === nombre; })[0];
     if(!mia) return;
@@ -572,6 +499,7 @@ var Polilla = (function(){
       cat = puntaje(mia) < puntaje(mejor) ? "mejor" : puntaje(mia) > puntaje(mejor) ? "peor" : "igual";
     }
     finales[cat] = finales[cat] || frase(cat, vars);
+    if(!finales[cat]) return;
     var textos = caja2.lastChild;
     if(textos.children.length > 1) textos.removeChild(textos.lastChild);
     var p = document.createElement("p");
@@ -582,12 +510,11 @@ var Polilla = (function(){
   return {
     iniciar: function(barra){
       caja = barra;
-      var bicho = document.createElement("button");
-      bicho.type = "button";
-      bicho.className = "bicho";
-      bicho.innerHTML = dibujo();
-      bicho.addEventListener("click", alternar);
-      document.getElementById("moth-slot").replaceWith(bicho);
+      boton = document.createElement("button");
+      boton.type = "button";
+      boton.className = "bicho";
+      boton.addEventListener("click", tocar);
+      document.getElementById("moth-slot").replaceWith(boton);
       texto = document.createElement("p");
       texto.className = "dicho";
       texto.setAttribute("role", "status");
@@ -595,18 +522,28 @@ var Polilla = (function(){
       var cola = document.createElement("span");
       cola.className = "cola";
       cola.setAttribute("aria-hidden", "true");
+      zz = document.createElement("span");
+      zz.className = "zz";
+      zz.setAttribute("aria-hidden", "true");
+      zz.innerHTML = "z<i>z</i>";
+      caja.appendChild(zz);
       caja.appendChild(cola);
       caja.appendChild(texto);
-      var b = document.getElementById("moth-toggle");
-      if(b) b.addEventListener("click", alternar);
-      marcarSilencio();
+      document.addEventListener("pointerdown", actividad, true);
+      document.addEventListener("keydown", actividad, true);
+      document.addEventListener("visibilitychange", visibilidad);
+      setInterval(latido, 1000);
+      setInterval(parpadear, 3700);
     },
-    decir: decir,
-    callar: function(){ interactuo = true; callar(); },
+    conocer: conocer,
+    decir: function(cat, vars){ return decir(cat, vars); },
+    callar: function(){ interactuo = true; callar(); if(animo && animo !== "duerme" && animo !== "lejos") reposo(); },
     reaccionar: reaccionar,
     saludar: saludar,
     final: final,
     linea: linea,
-    rival: rival
+    rival: rival,
+    actual: function(){ return actual; },
+    sorteo: bichoDe // para revisar la distribución en pruebas
   };
 })();

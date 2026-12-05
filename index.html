@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://wordle-marcador.aguhb.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>La Polillera</title>
-<link rel="stylesheet" href="estilos.css?v=17">
+<link rel="stylesheet" href="estilos.css?v=18">
 <style>
   main.menu{display:block;overflow:auto;container-type:normal;padding:4px 12px 0;}
   #juegos{display:flex;flex-direction:column;gap:10px;max-width:476px;min-height:100%;margin:0 auto;justify-content:center;}
@@ -47,8 +47,9 @@
 <div id="bottom"><p class="quien" id="quien"></p></div>
 
 <script src="marcador.js?v=18"></script>
-<script src="polilla.js?v=17"></script>
-<script src="comun.js?v=17"></script>
+<script src="bichos.js?v=1"></script>
+<script src="polilla.js?v=18"></script>
+<script src="comun.js?v=18"></script>
 <script>
 (function(){
   "use strict";
@@ -56,8 +57,7 @@
   if(/[?&]practica(&|=|$)/.test(location.search)) return location.replace("palabrita.html?practica");
   var C = Centro, $ = C.$, el = C.el;
   C.armar({inicio:true, ayuda:'<p>Cinco juegos cortos. Cada uno tiene un desafío por día, igual para todos.</p>' +
-    '<p class="tip">En cada juego, el mejor resultado del día suma un día ganado, si jugaron al menos dos. La tabla general está en el ícono de barras.</p>' +
-    '<p class="tip">Tocá la polilla para callarla.</p>'});
+    '<p class="tip">En cada juego, el mejor resultado del día suma un día ganado, si jugaron al menos dos. La tabla general está en el ícono de barras.</p>'});
 
   function tiles(letras, clases){
     return letras.split("").map(function(l, i){ return '<i class="' + clases[i] + '">' + l + '</i>'; }).join("");
@@ -86,7 +86,8 @@
     estados[j.id] = a.querySelector("em");
   });
 
-  Marcador.elegir(function(nombre){
+  Marcador.elegir(function(nombre){ Polilla.conocer(nombre, function(){ empezar(nombre); }); });
+  function empezar(nombre){
     $("day-info").textContent = "Hola, " + nombre;
     var pie = $("quien");
     pie.textContent = "Jugás como " + nombre + ". ";
@@ -110,7 +111,7 @@
     }
     pintar();
     window.addEventListener("pageshow", function(e){ if(e.persisted) pintar(); });
-  });
+  }
 })();
 </script>
 </body>

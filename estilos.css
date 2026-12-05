@@ -243,20 +243,128 @@
   #who .btn.principal{background:var(--tinta);color:#fff;}
   #who .link{color:var(--tinta);}
   #who h2:focus{outline:none;}
-  .bicho{width:56px;height:56px;padding:0;background:none;border:0;border-radius:50%;transition:opacity .2s ease;}
-  .bicho svg,.moth-line svg,#help .moth svg{width:100%;height:100%;stroke:none;}
-  .alas{transform-box:view-box;transform-origin:32px 30px;}
-  header.hablando .alas{animation:aleteo .22s ease-in-out 6 alternate;}
+  /* El acompañante del día (polilla.js + bichos.js): Polilla, Sapo, Gato o Pulpo */
+  .k-polilla{--globo:#f6f6f4;--globo-tinta:#19191b;}
+  .k-sapo{--globo:#eef1dc;--globo-tinta:#26301c;}
+  .k-gato{--globo:#f7f2e4;--globo-tinta:#2a1b20;}
+  .k-pulpo{--globo:#fde6df;--globo-tinta:#3a1a14;}
+  .bicho{position:relative;z-index:3;width:56px;height:56px;padding:0;background:none;border:0;border-radius:50%;touch-action:manipulation;transition:opacity .3s ease;}
+  .bicho:empty{visibility:hidden;}
+  .bicho svg,.moth-line svg,#help .moth svg,.lugar svg{width:100%;height:100%;stroke:none;overflow:visible;}
+  .bicho svg *,.lugar svg *{transform-box:view-box;}
+  /* caras: cada ánimo prende sus ojos y su boca */
+  .cara > [class^="o-"],.cara > [class^="b-"]{display:none;}
+  .cara > .def{display:inline;}
+  .bicho[data-ojos] .cara > [class^="o-"],.bicho[data-boca] .cara > [class^="b-"]{display:none;}
+  .bicho[data-ojos=abiertos] .cara > .o-abiertos,.bicho[data-ojos=cerrados] .cara > .o-cerrados,
+  .bicho[data-ojos=felices] .cara > .o-felices,.bicho[data-ojos=sobra] .cara > .o-sobra,.bicho[data-ojos=chicos] .cara > .o-chicos,
+  .bicho[data-boca=sonrisa] .cara > .b-sonrisa,.bicho[data-boca=risa] .cara > .b-risa,.bicho[data-boca=recta] .cara > .b-recta,
+  .bicho[data-boca=o] .cara > .b-o,.bicho[data-boca=tiembla] .cara > .b-tiembla,.bicho[data-boca=abierta] .cara > .b-abierta{display:inline;}
+  .bicho.parpadea:not([data-ojos]) .cara > .o-abiertos{display:none;}
+  .bicho.parpadea:not([data-ojos]) .cara > .o-cerrados{display:inline;}
+  header.callada .bicho{opacity:.5;}
+  header.callada .bicho .cara > [class^="o-"]{display:none!important;}
+  header.callada .bicho .cara > .o-cerrados{display:inline!important;}
+  .sudor,.burbuja,.lengua{display:none;}
+  .tinta{opacity:0;transform-origin:32px 44px;}
+  .piel{fill:var(--piel,#e8846f);transition:fill .5s ease;}
+  .brazos{stroke:var(--piel,#e8846f);transition:stroke .5s ease;}
+  .brazos-atras{stroke:var(--piel2,#c4604f);transition:stroke .5s ease;}
+  .mov{transform-origin:32px 60px;}
+  .pupila{transition:transform .35s var(--out);}
+
+  /* en reposo cada uno respira a su manera */
+  header .b-polilla .alas{transform-origin:32px 30px;animation:respira 3.4s ease-in-out infinite;}
+  header.hablando .b-polilla .alas{animation:aleteo .22s ease-in-out 6 alternate;}
+  header .b-sapo .buche{transform-origin:32px 54px;animation:buche 4.2s ease-in-out infinite;}
+  header.hablando .b-sapo .buche{animation:buche 1.3s ease-in-out;}
+  header .b-gato .rabo{transform-origin:44px 55px;animation:rabo 3.8s ease-in-out infinite;}
+  header.hablando .b-gato .rabo{animation:rabo .9s ease-in-out 2;}
+  header .b-pulpo .brazos,header .b-pulpo .brazos-atras{transform-origin:32px 42px;animation:respira 2.4s ease-in-out infinite;}
+  header.hablando .b-pulpo .brazos{animation:respira .5s ease-in-out 4;}
+  header .b-pulpo .taza{transform-origin:54px 48px;animation:taza 1.9s ease-in-out infinite;}
+  @keyframes respira{50%{transform:scale(.96,1.04);}}
   @keyframes aleteo{to{transform:scaleX(.8) scaleY(1.04);}}
-  .parpado{display:none;}
-  header.callada .bicho{opacity:.45;}
-  header.callada .ojo{display:none;}
-  header.callada .parpado{display:inline;}
+  @keyframes buche{0%,70%,100%{transform:none;}82%{transform:scale(1.12,1.18);}}
+  @keyframes rabo{50%{transform:rotate(-12deg);}}
+  @keyframes taza{50%{transform:rotate(4deg);}}
+
+  /* ánimos */
+  .m-bien .mov,.m-toque1 .mov{animation:salto .5s var(--out);}
+  .m-susto .mov{animation:susto .35s var(--out);}
+  .m-bostezo .mov{animation:bostezo 1.8s ease-in-out;}
+  .m-mira .pupila{animation:mira 2.4s ease-in-out;}
+  .m-duerme .mov{transform:rotate(-8deg) translateY(2px);transition:transform 1.2s ease;}
+  @keyframes salto{40%{transform:translateY(-7px);}}
+  @keyframes susto{40%{transform:translateY(-6px) scale(1.05);}}
+  @keyframes bostezo{45%{transform:scale(.95,1.08);}}
+  @keyframes mira{0%,100%{transform:none;}20%,45%{transform:translateX(-1.4px);}60%,85%{transform:translateX(1.4px);}}
+  /* la Polilla se ríe de tus errores, sin palabras */
+  .b-polilla.m-mal .mov,.b-polilla.m-pierde .mov{animation:risa .13s ease-in-out 12 alternate;}
+  .b-polilla.m-mal .alas,.b-polilla.m-pierde .alas,.b-polilla.m-toque2 .alas{animation:aleteo .14s ease-in-out 10 alternate;}
+  .b-polilla.m-gana .mov{animation:salto .6s var(--out);}
+  .b-polilla.m-nervio .sudor{display:inline;}
+  .b-polilla.m-nervio .alas{animation:aleteo .08s linear 24 alternate;}
+  .b-polilla.m-toque3 .mov{transform:rotate(-14deg) translateX(-3px);transition:transform .3s var(--out);}
+  .b-polilla.m-golpe .mov{animation:aplasta .9s var(--out);}
+  .b-polilla.m-lejos .vuela{opacity:0;transform:translate(34px,-36px) scale(.3) rotate(20deg);transition:transform 1.4s cubic-bezier(.5,0,.75,0),opacity 1.3s ease;}
+  .b-polilla.m-lejos .bufanda{transform:translateY(16px) rotate(-10deg);transition:transform .9s .5s var(--out);}
+  @keyframes risa{from{transform:rotate(-5deg);}to{transform:rotate(5deg) translateY(-2px);}}
+  @keyframes aplasta{12%,55%{transform:scale(1.25,.45);}}
+  /* el Sapo, lento: acompaña, festeja tarde, hace lugar */
+  .b-sapo.m-mal .mov,.b-sapo.m-ups .mov{animation:asiente 1.3s ease-in-out 2;}
+  .b-sapo.m-gana .mov,.b-sapo.m-toque3 .mov{animation:saltoSapo 1s .6s var(--out) 2;}
+  .b-sapo.m-pierde .mov{transform:translateX(-4px);transition:transform 1.4s ease;}
+  .b-sapo.m-nervio .buche{animation:buche 2.2s ease-in-out infinite;}
+  .b-sapo.m-toque2 .boina{animation:boina 1.6s var(--out);}
+  .b-sapo.m-duerme .boina{transform:translate(4px,8px) rotate(16deg);transition:transform 1.6s ease;}
+  .b-sapo.m-duerme .burbuja{display:inline;transform-origin:41px 40px;animation:burbuja 3s ease-in infinite;}
+  @keyframes asiente{35%{transform:translateY(2px) rotate(-2deg);}70%{transform:none;}}
+  @keyframes saltoSapo{35%{transform:translateY(-12px) scale(.96,1.06);}70%{transform:scale(1.1,.88);}}
+  @keyframes boina{30%,75%{transform:translate(-6px,14px) rotate(-30deg);}}
+  @keyframes burbuja{0%{transform:scale(.2);opacity:.9;}85%{transform:scale(1.3);opacity:.9;}100%{transform:scale(1.5);opacity:0;}}
+  /* el Gato: desdén, ronroneo cuando perdés, mordisco a la tercera */
+  .b-gato .cabeza{transform-origin:32px 34px;transition:transform .45s var(--out);}
+  .b-gato.m-mal .cabeza,.b-gato.m-ups .cabeza{transform:rotate(-12deg);}
+  .b-gato.m-gana .cabeza{transform:rotate(10deg) translateY(-1px);}
+  .b-gato.m-pierde .mov,.b-gato.m-toque2 .mov{animation:ronroneo .08s linear infinite alternate;}
+  .b-gato.m-nervio .rabo{animation:rabo .45s ease-in-out infinite;}
+  .b-gato.m-mira .lengua{display:inline;}
+  .b-gato.m-toque3 .mov{animation:muerde .45s var(--out);}
+  @keyframes ronroneo{to{transform:translateX(.6px);}}
+  @keyframes muerde{40%{transform:scale(1.18) translateY(3px);}}
+  /* el Pulpo: cambia de color según los nervios y larga tinta */
+  .b-pulpo.m-bien,.b-pulpo.m-gana,.b-pulpo.m-toque2{--piel:#f09ab5;--piel2:#d27393;}
+  .b-pulpo.m-mal,.b-pulpo.m-susto,.b-pulpo.m-toque1,.b-pulpo.m-ups{--piel:#d9d2e3;--piel2:#b9b0c6;}
+  .b-pulpo.m-pierde,.b-pulpo.m-duerme{--piel:#9fb4d8;--piel2:#7d93ba;}
+  .b-pulpo.m-toque3{--piel:#e0574a;--piel2:#b8443a;}
+  .b-pulpo.m-mal .tinta,.b-pulpo.m-toque3 .tinta{animation:tinta 2.2s var(--out);}
+  .b-pulpo.m-gana .mov{animation:salto .45s var(--out) 3;}
+  .b-pulpo.m-nervio .mov{animation:temblor .07s linear 30 alternate;}
+  .b-pulpo.m-nervio .piel{animation:colores 1.2s steps(1) 2;}
+  .b-pulpo.m-pierde .mov{transform:translateY(2px) scaleY(.96);transition:transform .8s ease;}
+  @keyframes tinta{0%{opacity:0;transform:scale(.3);}25%{opacity:.92;transform:none;}70%{opacity:.8;}100%{opacity:0;transform:scale(1.1);}}
+  @keyframes temblor{to{transform:translateX(1px);}}
+  @keyframes colores{0%{fill:#e8846f;}33%{fill:#b39ddb;}66%{fill:#f2c94c;}}
+
+  /* sonidos y sueño */
+  .sonido{
+    position:absolute;left:2px;top:44px;z-index:5;pointer-events:none;
+    padding:1px 6px;border-radius:7px;background:rgba(18,18,19,.82);
+    font-size:12px;font-weight:800;line-height:1.35;color:#f6f6f4;white-space:nowrap;
+    animation:sonido 1.9s var(--out) forwards;
+  }
+  @keyframes sonido{0%{opacity:0;transform:translateY(6px);}15%,70%{opacity:1;}100%{opacity:0;transform:translateY(-14px);}}
+  .zz{position:absolute;left:46px;top:6px;z-index:5;pointer-events:none;font-size:12px;font-weight:800;color:var(--muted);opacity:0;transition:opacity .6s ease;}
+  .zz i{font-style:normal;font-size:9px;margin-left:1px;vertical-align:super;}
+  header.durmiendo .zz{opacity:1;animation:zz 2.6s ease-in-out infinite;}
+  @keyframes zz{50%{transform:translate(3px,-4px);}}
+
   /* el globo ocupa el lugar del título; si es largo crece hacia abajo por encima del margen, nunca sobre las letras */
   .dicho{
     position:absolute;left:62px;right:96px;top:50%;z-index:4;
     margin:0;padding:8px 12px;
-    background:#f6f6f4;color:#19191b;border-radius:16px;
+    background:var(--globo,#f6f6f4);color:var(--globo-tinta,#19191b);border-radius:16px;
     font-size:14px;font-weight:600;line-height:1.3;text-wrap:pretty;
     display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
     box-shadow:0 8px 22px rgba(0,0,0,.45);cursor:pointer;
@@ -266,16 +374,66 @@
   header.hablando .dicho{opacity:1;transform:translate(0,-50%);pointer-events:auto;}
   .cola{
     position:absolute;left:54px;top:calc(50% + 2px);z-index:4;width:10px;height:12px;
-    background:#f6f6f4;clip-path:path("M10 0C8 5 4 9 0 12C5 12 9 10 10 8Z");
+    background:var(--globo,#f6f6f4);clip-path:path("M10 0C8 5 4 9 0 12C5 12 9 10 10 8Z");
     opacity:0;transition:opacity .18s ease;
   }
   header.hablando .cola{opacity:1;}
+  header.k-sapo .dicho{border-radius:22px;box-shadow:inset 0 0 0 2px #8a9a5b,0 8px 22px rgba(0,0,0,.45);transform:translate(0,calc(-50% + 8px));transition:opacity .5s ease, transform .8s var(--out);}
+  header.k-gato .dicho{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:15px;border-radius:6px;box-shadow:inset 0 0 0 1px #8c2f45,inset 0 0 0 3px #f7f2e4,inset 0 0 0 4px #8c2f45,0 8px 22px rgba(0,0,0,.45);transform:translate(-14px,-50%);transition:opacity .45s ease .12s, transform .9s var(--out) .12s;}
+  header.k-pulpo .dicho{border-radius:20px 14px 22px 12px;box-shadow:inset 0 0 0 2px #e8846f,0 8px 22px rgba(0,0,0,.45);}
+  header.k-pulpo.hablando .dicho{animation:globoTiembla .28s ease-in-out;}
+  header.k-sapo.hablando .dicho,header.k-gato.hablando .dicho{transform:translate(0,-50%);}
+  @keyframes globoTiembla{25%{transform:translate(-3px,-50%);}75%{transform:translate(3px,-50%);}}
+
+  /* La ruleta: la primera vez del día se apaga la luz y un farol elige quién te acompaña */
+  #ruleta{
+    width:min(380px,calc(100% - 24px));max-height:calc(100dvh - 16px);
+    margin:auto;padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px));
+    background:transparent;box-shadow:none;border-radius:0;overflow:auto;
+  }
+  #ruleta[open]{animation:apagon .5s var(--out);}
+  #ruleta::backdrop{background:rgba(9,9,10,.96);}
+  @keyframes apagon{from{opacity:0;}}
+  #ruleta h2{margin:0 0 22px;font-size:22px;letter-spacing:-.01em;}
+  .lugares{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;}
+  .lugar{position:relative;display:grid;place-items:center;aspect-ratio:1;}
+  .lugar::before{
+    content:"";position:absolute;inset:-8%;border-radius:50%;
+    background:radial-gradient(closest-side,rgba(255,233,168,.6),rgba(255,233,168,.14) 62%,transparent);
+    opacity:0;transition:opacity .1s ease;
+  }
+  .lugar.luz::before{opacity:1;}
+  .lugar > span{grid-area:1/1;position:relative;width:84%;height:84%;}
+  .lugar .sombra svg{filter:brightness(0) invert(.24);transition:filter .1s ease;}
+  .lugar.luz .sombra svg{filter:brightness(0) invert(.6);}
+  .lugar .color{opacity:0;transition:opacity .5s ease;}
+  .lugar.elegido .color{opacity:1;}
+  .lugar.elegido > span{animation:elegido .7s var(--out);}
+  .lugares.listo .lugar:not(.elegido){opacity:.3;transition:opacity .5s ease;}
+  @keyframes elegido{40%{transform:translateY(-10px) scale(1.14);}}
+  #ruleta .r-nombre{min-height:40px;margin:14px 0 0;color:var(--fg);font-size:30px;font-weight:800;line-height:1.3;letter-spacing:-.02em;}
+  #ruleta .r-dicho{
+    position:relative;margin:14px 0 0;padding:12px 16px;border-radius:18px;
+    background:var(--globo);color:var(--globo-tinta);
+    font-size:15px;font-weight:600;line-height:1.4;text-align:left;
+    animation:apagon .5s .15s var(--out) both;
+  }
+  #ruleta .r-dicho::before{
+    content:"";position:absolute;top:-11px;left:var(--x,50%);width:22px;height:12px;transform:translateX(-50%);
+    background:inherit;clip-path:path("M0 12C6 11 9 2 11 0C13 2 16 11 22 12Z");
+  }
+  #ruleta .r-dicho.k-gato{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:16px;border-radius:6px;box-shadow:inset 0 0 0 1px #8c2f45,inset 0 0 0 3px #f7f2e4,inset 0 0 0 4px #8c2f45;}
+  #ruleta .r-dicho.k-sapo{box-shadow:inset 0 0 0 2px #8a9a5b;border-radius:24px;}
+  #ruleta .r-dicho.k-pulpo{box-shadow:inset 0 0 0 2px #e8846f;border-radius:20px 14px 22px 12px;}
+  .r-btns{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:20px;}
+  .r-btns .btn{width:100%;flex:none;background:var(--fg);color:var(--bg);}
+  .r-btns .link{min-height:44px;color:var(--muted);}
   .moth-line{display:flex;align-items:center;gap:10px;margin:16px 0 0;text-align:left;}
   .moth-line > svg{flex:none;width:44px;height:44px;}
   .moth-line p{margin:0;color:var(--fg);font-size:14px;font-style:italic;}
   .moth-line p + p{margin-top:4px;}
   #help .moth{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;margin-top:18px;text-align:left;}
-  #help .moth span{width:44px;height:44px;}
+  #help .moth > span{width:44px;height:44px;}
   #help .moth .link{padding:0;font-size:14px;}
   .example{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;margin-top:12px;text-align:left;}
   .example .tile{width:44px;height:44px;font-size:22px;}

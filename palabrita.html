@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://wordle-marcador.aguhb.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Palabrita</title>
-<link rel="stylesheet" href="estilos.css?v=17">
+<link rel="stylesheet" href="estilos.css?v=18">
 </head>
 <body>
 
@@ -78,13 +78,14 @@
   <div class="example"><div class="tile present">A</div><p>Está en la palabra, pero en otro lugar.</p></div>
   <div class="example"><div class="tile absent">Z</div><p>No está en la palabra.</p></div>
   <p class="tip">Tocá cualquier casilla de tu intento para cambiar esa letra.</p>
-  <div class="moth"><span id="help-moth"></span><p>La polilla opina de cada intento. No da pistas, solo critica.<br><button class="link" id="moth-toggle" type="button"></button></p></div>
+  <div class="moth"><span id="help-moth"></span><p>Tu acompañante opina de cada intento. Nunca da pistas.<br><button class="link" id="moth-toggle" type="button"></button></p></div>
   <p class="tip"><a class="link solo-juego" href="?practica">Jugar una partida de práctica</a><a class="link solo-practica" href="palabrita.html" hidden>Volver al juego del día</a></p>
 </dialog>
 
 <script src="words.js?v=17"></script>
 <script src="marcador.js?v=18"></script>
-<script src="polilla.js?v=17"></script>
+<script src="bichos.js?v=1"></script>
+<script src="polilla.js?v=18"></script>
 <script>
 (function(){
   "use strict";
@@ -510,7 +511,6 @@
 
   Marcador.iniciar();
   Polilla.iniciar(document.querySelector("header"));
-  document.getElementById("help-moth").innerHTML = document.querySelector(".bicho").innerHTML;
   var jugador = null;
   buildBoard();
   buildKeyboard();
@@ -521,8 +521,10 @@
     Array.prototype.forEach.call(document.querySelectorAll(".solo-practica"), function(e){ e.hidden = false; });
     state.busy = false;
     paint();
+    Polilla.conocer(null);
     setTimeout(function(){ Polilla.decir("practica"); }, 600);
-  } else Marcador.elegir(function(nombre){
+  } else Marcador.elegir(function(nombre){ Polilla.conocer(nombre, function(){ empezar(nombre); }); });
+  function empezar(nombre){
     saveKey += "-" + nombre;
     jugador = nombre;
     document.getElementById("day-info").textContent = "#" + edicion + " · " + nombre;
@@ -540,7 +542,7 @@
     } else if(state.row === 0){
       Polilla.saludar(nombre, Marcador.hoy());
     }
-  });
+  }
 })();
 </script>
 </body>

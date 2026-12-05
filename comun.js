@@ -63,7 +63,7 @@ var Centro = (function(){
       '<dialog id="who" aria-labelledby="who-title"><div class="globo"><h2 id="who-title" tabindex="-1" autofocus>¿Quién va a jugar?</h2><div id="who-body"></div></div></dialog>' +
       ventana("score", op.inicio ? "Tabla general" : "Marcador", '<div id="score-body"></div>') +
       ventana("help", "Cómo se juega", op.ayuda +
-        '<div class="moth"><span id="help-moth"></span><p>La polilla comenta todo. No ayuda, solo opina.<br><button class="link" id="moth-toggle" type="button"></button></p></div>' +
+        '<div class="moth"><span id="help-moth"></span><p>Tu acompañante comenta cada jugada. Nunca da pistas.<br><button class="link" id="moth-toggle" type="button"></button></p></div>' +
         (op.inicio ? "" : '<p class="tip"><a class="link solo-juego" href="?practica">Jugar una partida de práctica</a><a class="link solo-practica" href="' + location.pathname.split("/").pop() + '" hidden>Volver al desafío del día</a></p>')) +
       (op.inicio ? "" : ventana("result", "", '<p id="result-text"></p><div id="result-extra"></div><div class="moth-line" id="moth-line" hidden></div>' +
         '<p class="solo-juego" id="save-line" role="status"></p><button class="link solo-juego" id="open-score" type="button">Ver el marcador</button>' +
@@ -72,7 +72,6 @@ var Centro = (function(){
     while(cola.firstChild) document.body.appendChild(cola.firstChild);
     Marcador.iniciar(op.inicio ? "general" : juego);
     Polilla.iniciar(cabeza);
-    $("help-moth").innerHTML = document.querySelector(".bicho").innerHTML;
     Array.prototype.forEach.call(document.querySelectorAll("dialog:not(#who)"), function(d){
       d.querySelector(".close").addEventListener("click", function(){ d.close(); });
       d.addEventListener("click", function(e){ // toque fuera de la hoja
@@ -104,9 +103,10 @@ var Centro = (function(){
   function entrar(listo){
     if(practica){
       $("day-info").textContent = "Práctica";
-      return listo(null, null, null);
+      return Polilla.conocer(null, function(){ listo(null, null, null); });
     }
-    Marcador.elegir(function(quien){
+    Marcador.elegir(function(quien){ Polilla.conocer(quien, function(){ empezar(quien); }); });
+    function empezar(quien){
       nombre = quien;
       $("day-info").textContent = "#" + edicion + " · " + quien;
       var local = leer();
@@ -121,7 +121,7 @@ var Centro = (function(){
         var mio = d && d.retos.filter(function(r){ return r.juego === juego && r.dia === d.hoy && d.hoy === dia && r.nombre === quien; })[0];
         seguir(mio || null);
       });
-    });
+    }
   }
 
   function rival(caja){
