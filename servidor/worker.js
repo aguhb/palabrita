@@ -9,6 +9,10 @@ const CABECERAS = {
 const MAX_CUERPO = 2000; // ningún pedido legítimo pesa más
 const responder = (datos) => new Response(JSON.stringify(datos), { headers: CABECERAS });
 const diaActual = () => Math.floor((Date.now() - Date.UTC(2026, 0, 1, 3)) / 86400000) + 1;
+// Días reiniciados: día -> vuelta (la misma tabla que REINICIOS en marcador.js). Un resultado de una
+// vuelta anterior, que puede mandar un celular con el juego viejo, no se acepta.
+const REINICIOS = { 339: 1 };
+const vigente = (dia, r) => (Number(r) || 0) === (REINICIOS[dia] || 0);
 
 async function sha256(texto) {
   const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(texto));
@@ -93,7 +97,7 @@ async function guardar(env, p) {
   const valida = Number.isInteger(dia) && dia <= hoy && dia >= hoy - 7 &&
     intentos.length <= 6 && intentos.every((f) => /^[cpa]{5}$/.test(f)) &&
     intentos.indexOf("ccccc") === (gano ? intentos.length - 1 : -1) &&
-    (gano || intentos.length === 6);
+    (gano || intentos.length === 6) && vigente(dia, p.r);
   if (!valida) return { ok: false, error: "datos" };
   // vale el primer resultado de cada día
   await env.DB.prepare("INSERT OR IGNORE INTO partidas VALUES (?, ?, ?, ?, ?, ?)")
@@ -110,7 +114,7 @@ async function reto(env, p) {
   const valido = Object.prototype.hasOwnProperty.call(TOPES, p.juego) &&
     Number.isInteger(dia) && dia <= hoy && dia >= hoy - 7 &&
     Number.isInteger(puntos) && puntos >= 0 && puntos <= TOPES[p.juego] &&
-    /^[A-ZÑ0-9,]{0,1200}$/.test(detalle);
+    /^[A-ZÑ0-9,]{0,1200}$/.test(detalle) && vigente(dia, p.r);
   if (!valido) return { ok: false, error: "datos" };
   await env.DB.prepare("INSERT OR IGNORE INTO retos VALUES (?, ?, ?, ?, ?, ?)")
     .bind(p.juego, dia, p.nombre, puntos, detalle, new Date().toISOString()).run();

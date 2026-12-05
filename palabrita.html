@@ -83,7 +83,7 @@
 </dialog>
 
 <script src="words.js?v=17"></script>
-<script src="marcador.js?v=18"></script>
+<script src="marcador.js?v=19"></script>
 <script src="bichos.js?v=1"></script>
 <script src="polilla.js?v=19"></script>
 <script>
@@ -103,6 +103,7 @@
 
   // reinicio del 4/12/2026: ese día lleva otra palabra
   if(dayNumber === 338) answer = SOLUCIONES[641];
+  if(dayNumber === 339) answer = SOLUCIONES[695]; // reinicio del 5/12/2026 (ver README, "Reiniciar un día")
   if(practica) answer = "CASAS"; // nunca es la palabra del día: las soluciones van en singular
 
   var MAX_ROWS = 6, WORD_LEN = 5;
@@ -129,7 +130,7 @@
       var raw = localStorage.getItem(saveKey);
       if(!raw) return null;
       var data = JSON.parse(raw);
-      if(data.day === dayNumber) return data;
+      if(data.day === dayNumber && Marcador.vigente({dia:data.day, r:data.r})) return data;
       return null;
     }catch(e){ return null; }
   }
@@ -137,7 +138,7 @@
     if(practica) return;
     try{
       localStorage.setItem(saveKey, JSON.stringify({
-        day: dayNumber, row: state.row, grid: state.grid, finished: state.finished, won: state.won
+        day: dayNumber, r: Marcador.vuelta(dayNumber), row: state.row, grid: state.grid, finished: state.finished, won: state.won
       }));
     }catch(e){}
   }

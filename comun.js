@@ -90,12 +90,13 @@ var Centro = (function(){
   function guardar(estado){
     if(practica) return;
     estado.dia = dia;
+    estado.r = Marcador.vuelta(dia);
     try{ localStorage.setItem(clave(), JSON.stringify(estado)); }catch(e){}
   }
   function leer(){
     try{
       var d = JSON.parse(localStorage.getItem(clave()));
-      return d && d.dia === dia ? d : null;
+      return d && d.dia === dia && Marcador.vigente(d) ? d : null;
     }catch(e){ return null; }
   }
 
@@ -182,7 +183,7 @@ var Centro = (function(){
   }
 
   return {
-    dia:dia, edicion:edicion, practica:practica, $:$, el:el, boton:boton, azar:azar, delDia:delDia,
+    dia:dia, vuelta:Marcador.vuelta(dia), edicion:edicion, practica:practica, $:$, el:el, boton:boton, azar:azar, delDia:delDia,
     armar:armar, abrir:abrir, entrar:entrar, guardar:guardar, enviar:enviar, resultado:resultado,
     animar:animar, sacudir:sacudir, aviso:aviso, finDelDia:EPOCH + dia * 86400000
   };

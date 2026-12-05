@@ -22,7 +22,7 @@ def lista(nombre):
 SOL, VAL = lista("SOLUCIONES"), set(lista("VALIDAS"))
 
 def respuesta(dia):  # la de Palabrita: nunca se debe adelantar en otro juego
-    return SOL[641] if dia == 338 else SOL[(dia - 1) % len(SOL)]
+    return SOL[{338: 641, 339: 695}[dia]] if dia in (338, 339) else SOL[(dia - 1) % len(SOL)]
 
 def vecinas(w, universo):
     for i in range(len(w)):

@@ -14,6 +14,12 @@ var Marcador = (function(){
 
   var dialog, cuerpo, partidaActual = null, datos = null, periodo = "mes", activo = false;
 
+  // Días reiniciados: día -> vuelta. Lo jugado en una vuelta anterior no vale, ni en el celular
+  // ni en el servidor (servidor/worker.js tiene la misma tabla). Ver README, "Reiniciar un día".
+  var REINICIOS = {339:1};
+  function vuelta(dia){ return REINICIOS[dia] || 0; }
+  function vigente(x){ return !!x && (x.r || 0) === vuelta(x.dia); }
+
   function leer(k){ try{ return JSON.parse(localStorage.getItem("wordle-es-" + k)); }catch(e){ return null; } }
   function escribir(k, v){ try{ localStorage.setItem("wordle-es-" + k, JSON.stringify(v)); }catch(e){} }
   function sesion(){ return activo ? leer("sesion") : null; }
@@ -52,7 +58,7 @@ var Marcador = (function(){
     if(!s || !partidaActual) return;
     var cola = leer("pendientes3") || [];
     if(!cola.some(function(p){ return p.dia === partidaActual.dia && p.nombre === s.nombre; })){
-      cola.push({dia:partidaActual.dia, nombre:s.nombre, grilla:partidaActual.grilla});
+      cola.push({dia:partidaActual.dia, nombre:s.nombre, grilla:partidaActual.grilla, r:vuelta(partidaActual.dia)});
       escribir("pendientes3", cola);
     }
   }
@@ -69,6 +75,7 @@ var Marcador = (function(){
     if(!p) return Promise.resolve(true);
     estado("Guardando en el marcador…");
     var extra = p.juego ? {juego:p.juego, dia:p.dia, puntos:p.puntos, detalle:p.detalle} : {dia:p.dia, grilla:p.grilla};
+    extra.r = p.r || 0;
     enviando = con(accion, extra).then(function(r){
       enviando = null;
       if(r.ok || r.error === "datos"){ // "datos": el servidor no la va a aceptar nunca
@@ -524,6 +531,13 @@ var Marcador = (function(){
       ["jugador","jugador2","nombres","nombres2"].forEach(function(k){
         try{ localStorage.removeItem("wordle-es-" + k); }catch(e){}
       });
+      // lo pendiente de una vuelta vieja no se manda: queda aparte en el celular, como lo rechazado
+      COLAS.forEach(function(c){
+        var cola = leer(c[0]) || [], viejas = cola.filter(function(p){ return !vigente(p); });
+        if(!viejas.length) return;
+        escribir("rechazadas", (leer("rechazadas") || []).concat(viejas));
+        escribir(c[0], cola.filter(vigente));
+      });
       // borrón de lo guardado por la versión anterior (una sola vez)
       if(!leer("v2")){
         ["save","duenio","pendientes","help"].forEach(function(k){
@@ -534,13 +548,15 @@ var Marcador = (function(){
     },
     elegir: elegir,
     salir: salir,
+    vuelta: vuelta,
+    vigente: vigente,
     centro: centro,
     normalizar: normalizar,
     reto: function(juego, dia, puntos, detalle){
       var s = sesion();
       if(!s) return;
       var cola = leer("retos-pendientes") || [];
-      var nuevo = {juego:juego, dia:dia, nombre:s.nombre, puntos:puntos, detalle:detalle};
+      var nuevo = {juego:juego, dia:dia, nombre:s.nombre, puntos:puntos, detalle:detalle, r:vuelta(dia)};
       if(!cola.some(function(p){ return mismo(p, nuevo); })) escribir("retos-pendientes", cola.concat(nuevo));
       enviar();
     },

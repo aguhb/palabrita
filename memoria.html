@@ -36,10 +36,10 @@
   <div id="result-bar" hidden><button class="btn" id="open-result" type="button">Ver resultado</button></div>
 </div>
 
-<script src="marcador.js?v=18"></script>
+<script src="marcador.js?v=19"></script>
 <script src="bichos.js?v=1"></script>
 <script src="polilla.js?v=19"></script>
-<script src="comun.js?v=18"></script>
+<script src="comun.js?v=19"></script>
 <script>
 (function(){
   "use strict";
@@ -50,7 +50,7 @@
     '<p class="tip">Un solo error termina. Un intento por día; si salís mientras estás repitiendo, también termina.</p>'});
   var COLORES = ["#e0604c", "#e7a53a", "#f2d84c", "#5cae55", "#4f86d6", "#a666b8"];
   var NOTAS = [262, 330, 392, 440, 523, 659];
-  var sorteo = C.azar(C.practica ? Math.floor(Math.random() * 1e9) : C.dia * 7919);
+  var sorteo = C.azar(C.practica ? Math.floor(Math.random() * 1e9) : C.dia * 7919 + C.vuelta * 15485863); // un día reiniciado trae otra secuencia
   var secuencia = [];
   while(secuencia.length < 100){
     var n = Math.floor(sorteo() * 6), c = secuencia.length;

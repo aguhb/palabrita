@@ -18,9 +18,12 @@ Los desafíos de Escalera (`escaleras.js`) y Siete letras (`siete.js`) se genera
 
 `?practica` (desde la ayuda de cada juego). En Palabrita: partida con la palabra fija CASAS, sin jugador, sin guardar nada y sin marcador.
 
-## La polilla
+## Acompañantes
 
-`polilla.js`: un personaje que opina (con veneno) de cada intento, saluda picanteando con el rival y deja un comentario al final. Nunca da pistas. Se calla tocándola o desde la ayuda. Para sumar frases, agregarlas a la categoría que corresponda en `F`.
+Cada jugador tiene un acompañante por día: Polilla, Sapo, Gato o Pulpo. Opina de cada jugada sin dar pistas, vive solo si no tocás nada y reacciona si lo tocás. Se calla solo desde la ayuda.
+
+- `bichos.js`: dibujos y frases. Se genera con `polilla-viva/armar_bichos.py` (fuera del repo) desde las bases de personalidad.
+- `polilla.js`: el motor (se sigue llamando `Polilla`). Sorteo por jugador y día, sin servidor: de a cuatro días salen los cuatro y nunca el mismo dos días seguidos. La primera vez del día, una ruleta que no se puede saltear.
 
 ## Marcador
 
@@ -44,3 +47,13 @@ Para regenerar la lista (las exclusiones se editan en `tools/excluir.txt`):
 - Diccionario `es_AR` de [RLA-ES](https://github.com/sbosio/rla-es), tomado de [LibreOffice/dictionaries](https://github.com/LibreOffice/dictionaries/tree/master/es) (GPL 3+ / LGPL 3+ / MPL 1.1+).
 - Frecuencias de [hermitdave/FrequencyWords](https://github.com/hermitdave/FrequencyWords) (contenido CC BY-SA 4.0). La selección de soluciones deriva de ellas y se comparte con esa misma licencia.
 - Lista `spanish` del paquete Debian `wspanish` (dominio público).
+
+## Reiniciar un día
+
+Si hay que borrar las partidas de un día y que se vuelva a jugar con contenido nuevo (se hizo el 5/12/2026, día 339):
+
+1. Respaldar la base D1 entera (`palabrita-respaldos/`, fuera del repo).
+2. Sumar el día con su número de vuelta en `REINICIOS`, igual en `marcador.js` y en `servidor/worker.js`. Lo jugado en una vuelta anterior deja de valer: el celular lo ignora (y lo pendiente pasa a `rechazadas`, sin borrarse) y el servidor no lo acepta, aunque lo mande un celular con el juego viejo.
+3. Contenido nuevo: palabra de Palabrita en `palabrita.html` (y en `respuesta()` de `tools/build_juegos.py` y `PALABRITA` de `tools/reiniciar_dia.py`); Escalera y Siete letras con `tools/reiniciar_dia.py DIA es_AR.dic es_AR.aff es_full.txt`, que cambia solo ese día; Memoria y Cubitos cambian solos con la vuelta.
+4. Publicar el Worker (conservando el secreto `PEPPER`), borrar las filas de ese día y después publicar el juego, subiendo los `?v=`.
+
