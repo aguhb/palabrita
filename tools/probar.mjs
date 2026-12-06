@@ -147,5 +147,32 @@ const sale = (w, base) => Object.entries(cuenta(w)).every(([l, k]) => (cuenta(ba
 ok(datos.S.lista.every(([base, comunes, otras]) => (comunes + " " + otras).trim().split(" ").every((w) => sale(w, base))),
   "siete letras: cada palabra aceptada se arma con las fichas");
 
+// ---------- Cubitos: el puntaje premia contar bien ----------
+// Desde el 7/12/2026 (día 341): pilas de tamaño impredecible, rapidez que pesa menos que acertar
+// y más tolerancia en las pilas grandes. Hasta el 6/12 rige lo de antes, sin tocar.
+const cub = {};
+vm.runInNewContext(leer("juegos/cubos.js").split("// ---------- El juego ----------")[0] + ";this.CR=CubosReglas;", cub);
+const VIEJAS = cub.CR.de(340), NUEVAS = cub.CR.de(341);
+ok(VIEJAS !== NUEVAS && cub.CR.de(cub.CR.DESDE - 1) === VIEJAS, "cubitos: las reglas nuevas empiezan el día 341");
+ok(VIEJAS.puntos(10, 10, 1) === 20 && VIEJAS.puntos(9, 10, 1) === 10 && VIEJAS.puntos(10, 10, 6) === 10 &&
+  VIEJAS.puntos(8, 10, 1) === 2 && VIEJAS.total(5, 0) === 4 && VIEJAS.total(5, 0.99) === 6, "cubitos: hasta el 340, el puntaje de antes");
+const SEGS = Array.from({ length: 121 }, (_, i) => i / 10);
+let ordenMalo = 0, barraMala = 0;
+for (let real = 3; real <= 34; real++) for (const s of SEGS) for (const t of SEGS) {
+  const p = (d, seg) => NUEVAS.puntos(real + d, real, seg);
+  if (!(p(0, s) > p(1, t) && p(1, s) > p(2, t) && p(2, s) >= p(3, t) && p(-1, s) === p(1, s))) ordenMalo++;
+}
+for (const s of SEGS) if ((NUEVAS.barra(s) === 0) !== (NUEVAS.extra(s) === 0)) barraMala++;
+ok(ordenMalo === 0, "cubitos: acertar siempre vale más que errar por 1, aunque sea más lento; y así para abajo");
+ok(barraMala === 0, "cubitos: la barra se vacía justo cuando el extra llega a 0");
+ok(NUEVAS.puntos(20, 20, 0) * cub.CR.RONDAS.length <= 300, "cubitos: el máximo entra en el tope del servidor");
+// contestar sin mirar el número de cada ronda, rápido: antes daba casi lo mismo que contar
+const sinMirar = (R) => cub.CR.RONDAS.reduce((s, r) => {
+  let suma = 0;
+  for (let k = 0; k < 1000; k++) suma += R.puntos(r[3], R.total(r[3], (k + 0.5) / 1000), 1.5);
+  return s + suma / 1000;
+}, 0);
+ok(sinMirar(VIEJAS) > 90 && sinMirar(NUEVAS) < 60, `cubitos: adivinar sin mirar ya no conviene (antes ${Math.round(sinMirar(VIEJAS))}, ahora ${Math.round(sinMirar(NUEVAS))})`);
+
 console.log(fallas ? `${fallas} de ${pruebas} pruebas fallaron` : `${pruebas} pruebas, todas bien`);
 process.exit(fallas ? 1 : 0);

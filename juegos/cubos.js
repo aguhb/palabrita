@@ -1,17 +1,60 @@
 // Cubitos: cuántos cubos tenía la pila.
-(function(){
-  "use strict";
-  var C = Centro, $ = C.$, el = C.el;
-  C.armar({juego:"cubos", titulo:"Cubitos", ayuda:
-    '<p>Una pila de cubos aparece un momento y se va. Escribí cuántos cubos había, <b>contando los escondidos</b>.</p>' +
-    '<p class="tip">Ningún cubo flota, y las columnas de atrás nunca son más bajas que las de adelante: siempre se puede saber el total.</p>' +
-    '<p class="tip">8 rondas. Exacto: 10 puntos. Errar por 1: 5. Por 2: 2.</p>' +
-    '<p class="tip">Mientras respondés corre el cronómetro. Responder rápido suma hasta <b>10 puntos más</b> si fue exacto y hasta 5 si erraste por 1. A igual puntaje gana quien acumuló menos tiempo.</p>' +
-    '<p class="tip">Un intento por día. Si salís después de ver una pila, esa ronda vale cero.</p>'});
 
+// Las reglas: tamaño de las pilas y puntaje. Cada día se juega con las suyas: hasta el 6/12/2026
+// (día 340) las de antes, desde el 7/12/2026 (día 341) las nuevas, así el cambio entra solo a la
+// medianoche. Van antes del juego para que tools/probar.mjs las revise sin abrir la página
+// (lee este archivo hasta "El juego").
+var CubosReglas = (function(){
+  "use strict";
   // [ancho, fondo, alto máximo, cubos, milisegundos a la vista]
   var RONDAS = [[3,2,2,5,2800],[3,2,3,7,2600],[3,3,3,10,2500],[3,3,3,13,2300],
                 [3,3,4,15,2100],[4,3,4,18,2000],[4,4,4,22,1800],[4,4,4,27,1600]];
+  var ANTES = {
+    // cada ronda tenía siempre su número de cubos, más o menos 1: se podía contestar sin mirar
+    total: function(cubos, u){ return cubos + Math.floor(u * 3) - 1; },
+    // 10 hasta 1,5 s y un punto menos cada medio segundo
+    extra: function(seg){ return Math.max(0, Math.min(10, 10 - Math.floor((seg - 1.5) / 0.5) - 1)); },
+    extraMax: 10,
+    puntos: function(dicho, real, seg){
+      var d = Math.abs(dicho - real), e = ANTES.extra(seg);
+      return d === 0 ? 10 + e : d === 1 ? 5 + Math.floor(e / 2) : d === 2 ? 2 : 0;
+    },
+    barra: function(seg){ return Math.max(0, 1 - Math.max(0, seg - 1.5) / 5); },
+    ayuda: '<p>Una pila de cubos aparece un momento y se va. Escribí cuántos cubos había, <b>contando los escondidos</b>.</p>' +
+      '<p class="tip">Ningún cubo flota, y las columnas de atrás nunca son más bajas que las de adelante: siempre se puede saber el total.</p>' +
+      '<p class="tip">8 rondas. Exacto: 10 puntos. Errar por 1: 5. Por 2: 2.</p>' +
+      '<p class="tip">Mientras respondés corre el cronómetro. Responder rápido suma hasta <b>10 puntos más</b> si fue exacto y hasta 5 si erraste por 1. A igual puntaje gana quien acumuló menos tiempo.</p>' +
+      '<p class="tip">Un intento por día. Si salís después de ver una pila, esa ronda vale cero.</p>'
+  };
+  var NUEVAS = {
+    // un 20 % más o menos que el número de la ronda: no queda otra que contar
+    total: function(cubos, u){ return Math.round(cubos * (0.8 + 0.4 * u)); },
+    // 5 hasta los 2 s (con dos cifras hay que tocar tres teclas) y uno menos por segundo; 0 desde los 6 s
+    extra: function(seg){ return Math.max(0, Math.min(5, 5 - Math.floor(seg - 1))); },
+    extraMax: 5,
+    // acertar despacio (10) le gana siempre a errar por 1 rápido (9 como mucho);
+    // en las pilas grandes, errar por poco vale más
+    puntos: function(dicho, real, seg){
+      var d = Math.abs(dicho - real), e = NUEVAS.extra(seg), grande = real >= 15;
+      return d === 0 ? 10 + e : d === 1 ? (grande ? 7 : 5) + Math.floor(e / 2) : d === 2 ? (grande ? 4 : 2) : 0;
+    },
+    // se vacía justo cuando el extra llega a 0
+    barra: function(seg){ return Math.max(0, 1 - Math.max(0, seg - 2) / 4); },
+    ayuda: '<p>Una pila de cubos aparece un momento y se va. Escribí cuántos cubos había, <b>contando los escondidos</b>.</p>' +
+      '<p class="tip">Ningún cubo flota, y las columnas de atrás nunca son más bajas que las de adelante: siempre se puede saber el total.</p>' +
+      '<p class="tip">8 rondas; las pilas van creciendo. Exacto: 10 puntos. Errar por 1: 5. Por 2: 2. En pilas de 15 cubos o más, errar por 1 da 7 y por 2 da 4.</p>' +
+      '<p class="tip">Mientras respondés corre el cronómetro. Si fue exacto, responder rápido suma hasta <b>5 puntos más</b>: 5 hasta los 2 segundos y uno menos por cada segundo. Si erraste por 1, la mitad. A igual puntaje gana quien acumuló menos tiempo.</p>' +
+      '<p class="tip">Un intento por día. Si salís después de ver una pila, esa ronda vale cero.</p>'
+  };
+  return {DESDE: 341, RONDAS: RONDAS, de: function(dia){ return dia >= 341 ? NUEVAS : ANTES; }};
+})();
+
+// ---------- El juego ----------
+(function(){
+  "use strict";
+  var C = Centro, $ = C.$, el = C.el;
+  var R = CubosReglas.de(C.dia), RONDAS = CubosReglas.RONDAS;
+  C.armar({juego:"cubos", titulo:"Cubitos", ayuda:R.ayuda});
   var semilla = C.practica ? Math.floor(Math.random() * 1e9) : C.dia * 104729 + C.vuelta * 15485863; // un día reiniciado trae otras pilas
 
   // La pila de cada ronda: alturas[x][y]. (0,0) es el rincón del fondo.
@@ -19,7 +62,7 @@
     var conf = RONDAS[r], sorteo = C.azar(semilla + r * 31 + 7);
     var h = [], x, y;
     for(x = 0; x < conf[0]; x++){ h.push([]); for(y = 0; y < conf[1]; y++) h[x].push(0); }
-    var total = conf[3] + Math.floor(sorteo() * 3) - 1;
+    var total = R.total(conf[3], sorteo());
     for(var n = 0; n < total; n++){
       var libres = [];
       for(x = 0; x < conf[0]; x++) for(y = 0; y < conf[1]; y++){
@@ -72,12 +115,6 @@
   function estado(){ C.guardar({resp:resp, puntos:puntos, tiempo:tiempo, vista:vista, fin:fin}); }
   function detalle(){ return resp.join(",").replace(/-1/g, "X") + ",T" + tiempo; }
   function segundos(d){ return (d / 10).toFixed(1).replace(".", ","); }
-  // el extra por rapidez: 10 hasta 1,5 s y un punto menos cada medio segundo
-  function rapidez(seg){ return Math.max(0, Math.min(10, 10 - Math.floor((seg - 1.5) / 0.5) - 1)); }
-  function valor(dicho, real, seg){
-    var d = Math.abs(dicho - real);
-    return d === 0 ? 10 + rapidez(seg) : d === 1 ? 5 + Math.floor(rapidez(seg) / 2) : d === 2 ? 2 : 0;
-  }
   function turno(t){ $("turno").textContent = t; }
   function escena(nodo){ $("escena").textContent = ""; if(nodo) $("escena").appendChild(nodo); }
   function cartel(t){ var d = el("div", "", t); d.id = "cartel"; escena(d); }
@@ -120,12 +157,12 @@
     latir();
   }
   function latir(){
-    var seg = (Date.now() - desde) / 1000, extra = rapidez(seg);
+    var seg = (Date.now() - desde) / 1000, extra = R.extra(seg), poco = extra < R.extraMax / 2;
     $("crono").textContent = segundos(tiempo + Math.round(seg * 10));
     $("extra").textContent = "extra +" + extra;
-    $("extra").className = !extra ? "nada" : extra < 5 ? "poco" : "";
-    $("barra").firstChild.style.transform = "scaleX(" + Math.max(0, 1 - Math.max(0, seg - 1.5) / 5) + ")";
-    $("barra").classList.toggle("poco", extra < 5);
+    $("extra").className = !extra ? "nada" : poco ? "poco" : "";
+    $("barra").firstChild.style.transform = "scaleX(" + R.barra(seg) + ")";
+    $("barra").classList.toggle("poco", poco);
   }
   function frenar(){
     clearInterval(marcha);
@@ -145,7 +182,7 @@
   function responder(n){
     var r = resp.length, h = pila(r), real = contar(h);
     var tardo = (Date.now() - desde) / 1000;
-    var gana = valor(n, real, tardo);
+    var gana = R.puntos(n, real, tardo);
     resp.push(n); puntos += gana; tiempo += Math.round(tardo * 10); vista = false; fase = "quieto";
     frenar();
     var ultima = resp.length >= RONDAS.length;

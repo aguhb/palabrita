@@ -95,16 +95,41 @@ Cada regla dice en qué archivo vive, para poder comprobarla.
 ### Cubitos (`juegos/cubos.js`)
 
 - **8 rondas.** Una pila de cubos aparece un momento y hay que decir cuántos cubos tenía, contando los escondidos.
-- Las pilas crecen de una ronda a otra (de unos 5 cubos a unos 27) y se ven cada vez menos tiempo (de 2,8 a 1,6 segundos). Antes de cada pila hay una cuenta 3, 2, 1.
+- Las pilas van creciendo y se ven cada vez menos tiempo (de 2,8 a 1,6 segundos). Antes de cada pila hay una cuenta 3, 2, 1.
 - **Siempre se puede saber el total:** ningún cubo flota y las columnas de atrás nunca son más bajas que las de adelante.
-- **Puntos por ronda:**
-  - Exacto: 10, más un extra por rapidez.
-  - Errar por 1: 5, más la mitad del extra.
-  - Errar por 2: 2.
-  - Errar por más: 0.
-- **Extra por rapidez:** 10 si respondés en menos de 1,5 segundos, un punto menos por cada medio segundo más, y 0 desde los 6 segundos. Máximo del juego: 160 puntos.
 - El tiempo de respuesta se acumula: **a igual puntaje gana el que tardó menos**.
 - Si salís después de ver una pila, esa ronda vale 0 y suma 15 segundos.
+- **Cada día se juega con las reglas de ese día.** Están al principio de `juegos/cubos.js` (`CubosReglas`), y las pruebas comprueban que acertar siempre valga más que errar por 1.
+
+**Desde el 7/12/2026:**
+
+- **Tamaño de las pilas:** cada ronda tiene un número de cubos de referencia (5, 7, 10, 13, 15, 18, 22 y 27), y la pila lleva hasta un 20 % más o menos. La ronda 8, por ejemplo, va de 22 a 32. No se puede contestar sin mirar.
+- **Puntos por ronda:**
+
+  | | Pila de menos de 15 cubos | Pila de 15 o más |
+  |---|---|---|
+  | Exacto | 10 + extra | 10 + extra |
+  | Errar por 1 | 5 + la mitad del extra | 7 + la mitad del extra |
+  | Errar por 2 | 2 | 4 |
+  | Errar por más | 0 | 0 |
+
+- **Extra por rapidez:** 5 si respondés en menos de 2 segundos y un punto menos por cada segundo más; 0 desde los 6 segundos. La barra se vacía justo ahí. Máximo del juego: 120 puntos.
+- **Así queda una ronda:**
+
+  | Segundos | 1 | 2 | 3 | 4 | 5 | 6 o más |
+  |---|---|---|---|---|---|---|
+  | Exacto | 15 | 14 | 13 | 12 | 11 | 10 |
+  | Errar por 1, pila chica | 7 | 7 | 6 | 6 | 5 | 5 |
+  | Errar por 1, pila grande | 9 | 9 | 8 | 8 | 7 | 7 |
+
+- **Acertar despacio siempre le gana a errar por 1 rápido.** Contestar sin mirar el número de referencia de cada ronda da unos 56 puntos; contar bien y tardar entre 3 y 5 segundos da de 88 a 104.
+
+**Hasta el 6/12/2026** (lo que se jugó esos días):
+
+- Cada ronda tenía siempre su número de cubos de referencia, más o menos 1.
+- Exacto: 10 + extra. Errar por 1: 5 + la mitad del extra. Errar por 2: 2. Errar por más: 0.
+- El extra era de 10 si respondías en menos de 1,5 segundos, un punto menos por cada medio segundo más, y 0 desde los 6 segundos. Máximo del juego: 160.
+- Ojo: el "Récord" de Cubitos en el marcador compara días con las dos escalas, así que un récord del 5/12 o del 6/12 puede quedar más alto que cualquiera posterior.
 
 ## 5. El marcador: quién gana
 
@@ -165,10 +190,11 @@ Reglas que hoy funcionan así pero quizás no tienen sentido. Ninguna se cambió
 6. **Siete letras acepta abreviaturas** como NRO, DTO, RTE, RDO, PTS o CFR, que suman puntos.
 7. **Siete letras: las letras repetidas no se avisan.** Un tablero puede tener letras repetidas y no se avisa. Hoy dio la impresión de que DERROTA no se podía armar.
 8. **Memoria: se puede volver a ver la secuencia.** Saliendo y volviendo *mientras se muestra*, antes de tocar la primera lámpara, la ronda arranca de nuevo y se vuelve a ver. Solo termina si salís mientras repetís.
-9. **Cubitos: la barra no coincide con el extra.** La barra se vacía a los 6,5 segundos, pero el extra ya es 0 a los 6.
-    - **Cubitos: el tamaño de la pila se puede adivinar.** Cada ronda tiene siempre el mismo número de cubos, más o menos 1: 5, 7, 10, 13, 15, 18, 22 y 27 (la ronda 8 tiene siempre entre 26 y 28). Contestar ese número rápido, sin mirar, da unos 13 puntos por ronda, unos 100 en total: casi lo mismo que contar bien y tardar 4 segundos (112). El mismo juego enseña esos números, porque al final de cada ronda muestra cuántos había.
-    - **Cubitos: la rapidez pesa tanto como acertar.** El extra (hasta 10) vale lo mismo que acertar exacto (10). Exacto en 6 segundos da lo mismo que errar por 1 en menos de 1,5 (10 puntos). Además, con dos cifras hay que tocar tres teclas, así que el extra completo casi solo se alcanza en las dos primeras rondas.
-    - **Cubitos: el error se mide en cubos, no en proporción.** Errar por 1 en una pila de 5 puntúa igual que errar por 1 en una de 27.
+9. **Cubitos** (resuelto desde el 7/12/2026; ver la sección de Cubitos):
+    - ~~La barra no coincidía con el extra.~~ Ahora se vacía justo cuando el extra llega a 0.
+    - ~~El tamaño de la pila se podía adivinar.~~ Contestar sin mirar daba unos 99 puntos, casi lo mismo que contar bien y tardar 4 segundos (112). Ahora da unos 56.
+    - ~~La rapidez pesaba tanto como acertar.~~ Ahora el extra llega a 5 y el extra completo dura hasta los 2 segundos.
+    - ~~El error se medía solo en cubos.~~ En pilas de 15 o más, errar por 1 o por 2 vale más.
 10. **Escalera: rendirse y no llegar dan lo mismo.** Rendirse temprano o llegar a 40 pasos queda igual, "Sin llegar".
 11. **Escalera del 6/12:** anunciaba 4 pasos y se podía en 3. Desde el 7/12 eso no pasa, pero ese arreglo todavía no está publicado.
 
