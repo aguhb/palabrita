@@ -188,6 +188,34 @@
   table{width:100%;margin:10px 0;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;}
   th,td{padding:7px 4px;border-bottom:1px solid var(--border);}
   th[scope="row"]{text-align:left;font-weight:400;color:var(--muted);}
+  /* Marcador con cuadros (desde el 7/12/2026): una casilla por jugador, verde el mejor, amarillo empate */
+  #score .sub{margin:2px 0 10px;color:var(--muted);font-size:13px;}
+  table.cuadros{width:calc(100% + 6px);margin:6px -3px;border-collapse:separate;border-spacing:3px;table-layout:fixed;}
+  .cuadros th,.cuadros td{padding:0;border:0;}
+  .cuadros tr:first-child th{padding:0 2px 4px;font-size:13px;font-weight:700;color:var(--muted);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .cuadros tr:first-child th.yo{color:var(--fg);}
+  .cuadros tr:first-child td{width:30%;height:auto;background:none;}
+  .cuadros th[scope="row"]{padding:0 2px;font-size:13px;font-weight:700;line-height:1.2;color:var(--fg);}
+  .cuadros th small,.cuadros td small{display:block;font-size:11px;font-weight:500;color:var(--muted);}
+  .cuadros td{height:44px;border-radius:9px;background:var(--bg);text-align:center;font-size:16px;font-weight:800;line-height:1.15;}
+  .cuadros td.palabra{font-size:12px;font-weight:600;}
+  .cuadros td.mejor{background:var(--correct);color:#fff;}
+  .cuadros td.empate{background:var(--present);color:#fff;}
+  .cuadros td.mejor small,.cuadros td.empate small{color:rgba(255,255,255,.8);}
+  .cuadros td.oculto{font-size:12px;font-weight:600;color:var(--muted);background:repeating-linear-gradient(135deg,var(--bg) 0 6px,#232326 6px 12px);}
+  .cuadros td.falta{color:#5a5a5f;font-weight:600;}
+  .cuadros td.grilla{height:auto;padding:6px 4px;}
+  .cuadros td.grilla .mini{margin:0 auto;}
+  .cuadros tr.total td{height:40px;border-top:2px solid var(--border);border-radius:0;background:none;font-size:19px;}
+  .cuadros tr.total td.mejor{color:#8fd089;}
+  .cuadros tr.total td.empate{color:#e2c766;}
+  .leyenda{display:flex;flex-wrap:wrap;gap:6px 14px;margin:4px 0 0;color:var(--muted);font-size:12px;}
+  .leyenda span{display:inline-flex;align-items:center;gap:6px;}
+  .leyenda i{display:inline-grid;place-items:center;width:14px;height:14px;border-radius:4px;font-style:normal;font-weight:800;}
+  .leyenda .l-mejor{background:var(--correct);}
+  .leyenda .l-empate{background:var(--present);}
+  .leyenda .l-oculto{background:repeating-linear-gradient(135deg,var(--bg) 0 3px,#2e2e31 3px 6px);outline:1px solid var(--border);}
+  .leyenda .l-falta{color:#7a7a80;}
   #save-line{margin-top:6px;font-size:13px;}
   /* Primera pantalla: un globo de diálogo que sale del nombre del juego */
   #who{

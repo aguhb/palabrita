@@ -112,6 +112,41 @@ for (const [quien, b] of Object.entries(B)) {
   }
 }
 
+// ---------- Marcador: quién gana cada día ----------
+// El mismo cálculo arma "Días ganados" y la tabla de hoy: si cambia, estas pruebas lo frenan.
+const { duelo, ganados, mejorDeFila } = M.calculo;
+const f = (juego, dia, nombre, valor) => ({ juego, dia, nombre, valor });
+const nombresDuelo = (d) => d && JSON.stringify([d.mejores, d.ganador]);
+ok(duelo([f("siete", 1, "Ana", -40)]) === null, "duelo: con uno solo no hay duelo");
+ok(nombresDuelo(duelo([f("siete", 1, "Ana", -40), f("siete", 1, "Beto", -52)])) === '[["Beto"],"Beto"]', "duelo: gana el único mejor");
+ok(nombresDuelo(duelo([f("siete", 1, "Ana", -52), f("siete", 1, "Beto", -52), f("siete", 1, "Caro", -10)])) === '[["Ana","Beto"],null]',
+  "duelo: empate arriba, el punto no es para nadie");
+ok(nombresDuelo(duelo([f("escalera", 1, "Ana", 999), f("escalera", 1, "Beto", 999)])) === "[[],null]", "duelo: si nadie llegó en Escalera, nadie gana");
+ok(nombresDuelo(duelo([f("escalera", 1, "Ana", 999), f("escalera", 1, "Beto", 6)])) === '[["Beto"],"Beto"]', "duelo: llegar le gana a no llegar");
+const jug = ["Ana", "Beto", "Caro"], hoyM = M.dia;
+const historia = [
+  f("siete", hoyM, "Ana", -50), f("siete", hoyM, "Beto", -40), f("siete", hoyM, "Caro", null),   // Caro oculta
+  f("escalera", hoyM, "Ana", 5), f("escalera", hoyM, "Beto", 5),                                // empate
+  f("memoria", hoyM, "Beto", -9),                                                                 // sin rival
+  f("siete", hoyM - 40, "Beto", -60), f("siete", hoyM - 40, "Ana", -30)                           // otro mes
+];
+const ganadosEn = (c) => JSON.stringify(ganados(historia, jug, hoyM, c));
+ok(ganadosEn("hoy") === '{"Ana":1,"Beto":0,"Caro":0}', "días ganados de hoy: solo hoy, sin ocultos, empates ni partidas sin rival");
+ok(ganadosEn("todo") === '{"Ana":1,"Beto":1,"Caro":0}', "días ganados históricos");
+ok(ganados(historia, jug, hoyM, "mes").Beto === 0, "días ganados del mes: no cuenta otro mes");
+const filasM = M.normalizar({ hoy: hoyM, partidas: [
+  { dia: hoyM, nombre: "Ana", intentos: 6, gano: false }, { dia: hoyM, nombre: "Beto", intentos: 6, gano: true }],
+  retos: [{ juego: "cubos", dia: hoyM, nombre: "Ana", puntos: 90, detalle: "1,2,T300" }, { juego: "cubos", dia: hoyM, nombre: "Beto", puntos: 90, detalle: "1,2,T250" },
+    { juego: "escalera", dia: hoyM, nombre: "Caro", puntos: 0, detalle: "" }, { juego: "siete", dia: hoyM, nombre: "Ana", puntos: null, detalle: null }] });
+const de = (j, n) => filasM.find((x) => x.juego === j && x.nombre === n);
+ok(de("palabrita", "Ana").valor === 7 && de("palabrita", "Beto").valor === 6 && de("palabrita", "Ana").corto === "X/6",
+  "Palabrita: no adivinar cuenta 7, peor que adivinar en 6");
+ok(de("cubos", "Beto").valor < de("cubos", "Ana").valor && de("cubos", "Beto").sub === "25,0 s", "Cubitos: a igual puntaje gana quien tardó menos");
+ok(de("escalera", "Caro").valor === 999 && de("escalera", "Caro").corto === "no llegó", "Escalera: no llegar vale 999");
+ok(de("siete", "Ana").valor === null && de("siete", "Ana").corto === null, "lo oculto no muestra nada");
+ok(JSON.stringify(mejorDeFila({ Ana: -3, Beto: -1, Caro: null })) === '{"Ana":"mejor"}' &&
+  JSON.stringify(mejorDeFila({ Ana: -3, Beto: -3 })) === '{"Ana":"empate","Beto":"empate"}', "estadísticas: se destaca el mejor, o los empatados");
+
 // ---------- Contenido de cada día: lo que el juego le dice al jugador tiene que ser cierto ----------
 // Lo que se anuncia ("se podía en 4", "se te escaparon") se comprueba con las mismas palabras
 // que acepta el juego. El 340 (6/12/2026) se jugó con un atajo (BARCA MARCA MARTA TARTA, 3
