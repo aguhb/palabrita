@@ -79,12 +79,10 @@ Cada regla dice en qué archivo vive, para poder comprobarla.
 - **3 minutos.** El reloj arranca al tocar "Empezar" y no se frena aunque salgas. Un intento por día.
 - **Puntos:** 4 letras, 1. De 5 en adelante, 1 por letra. La que usa las siete letras (**la luz plena**) suma 7 más: ANTIGUO vale 14. Una palabra repetida no suma. El duelo lo gana quien hace más puntos, como antes.
 - **Niveles:** Huevo, Oruga (5 %), Capullo (15 %), Primer vuelo (30 %), Polilla (50 %), Gran polilla (70 %) y Polilla de oro (100 %), sobre los puntos que dan las palabras comunes del día. Las raras también suman, así que se puede llegar arriba sin encontrar todas las comunes. Solo muestran cómo vas: el duelo es por puntos.
-- **Palabras aceptadas:** todas las formas del diccionario `es_AR` (plurales, conjugaciones) que se arman con esas letras. No valen:
-  - nombres propios;
-  - las de `tools/excluir.txt`, salvo las de `tools/siete_tambien.txt` (conjugaciones y palabras como TENÍA, ESTÁN, DÓNDE o USTED, que no sirven como respuesta de Palabrita pero acá sí);
-  - las de `tools/siete_fuera.txt`: abreviaturas (SRA, ETC, NRO…), palabras que no son castellano (ART, YES) y groserías;
-  - ninguna forma de joder, follar, cagar ni coger (`GROSEROS` en `tools/build_panal.py`).
-- **"Algunas que se te escaparon":** hasta 8 palabras comunes que no encontraste, de la más larga a la más corta. "Comunes" son las aceptadas que aparecen 1000 veces o más en una lista de frecuencias armada con subtítulos, salvo las de `tools/siete_no_comunes.txt` (DATE, DARE, TELL, MISS), que se aceptan pero no se sugieren.
+- **Palabras aceptadas: todo el castellano del diccionario `es_AR`** que se arma con esas letras: plurales, conjugaciones y también las malas palabras. Valen además las que `tools/excluir.txt` saca de Palabrita (USTED, DÓNDE, EXTRA, JULIO…), porque esa lista es solo para Palabrita. No valen:
+  - nombres propios (los que el diccionario escribe con mayúscula);
+  - las de `tools/siete_fuera.txt`: abreviaturas (SRA, ETC, AYTO…) y palabras de otros idiomas que el diccionario trae sin adaptar (TELL, MISS, SHOW, HALL, SEXY…). Las que la RAE ya tomó como propias (CLUB, CHAT, ROBOT, JAZZ, TEST) valen.
+- **"Algunas que se te escaparon":** hasta 8 palabras comunes que no encontraste, de la más larga a la más corta. "Comunes" son las aceptadas que aparecen 1000 veces o más en una lista de frecuencias armada con subtítulos, salvo las de `tools/siete_no_comunes.txt`, que se aceptan pero no se sugieren: DATE y DARE, y nombres que también son palabras (MARÍA, JUAN, PEDRO…), que parecen comunes solo por ser nombres.
 - **Cómo se arma cada tablero** (`tools/build_panal.py`; las pruebas comprueban todo esto):
   - Entre 20 y 50 comunes, no más de 220 aceptadas y al menos una luz plena entre las comunes.
   - Ninguna aceptada es respuesta de Palabrita de dos días antes a siete después.

@@ -6,9 +6,9 @@ Uso: build_panal.py es_AR.dic es_AR.aff es_full.txt [DESDE]
 Cada tablero tiene siete letras distintas. La primera es la del centro, que va en todas
 las palabras; las palabras tienen 4 letras o más y cada letra se puede repetir.
 
-- Aceptadas: todas las formas del diccionario (plurales, conjugaciones) que se arman con
-  esas letras, menos tools/excluir.txt (salvo tools/siete_tambien.txt), tools/siete_fuera.txt
-  y todas las formas de los verbos de GROSEROS.
+- Aceptadas: todas las formas del diccionario en castellano (plurales, conjugaciones, también
+  las malas palabras) que se arman con esas letras, menos tools/siete_fuera.txt: abreviaturas
+  y palabras que no son castellano. tools/excluir.txt no se usa: es para Palabrita.
 - Comunes: las aceptadas que aparecen 1000 veces o más en la lista de frecuencias, menos
   tools/siete_no_comunes.txt. Son las que se sugieren al final y la base de los niveles.
 - Un tablero sirve si tiene entre 20 y 50 comunes, no más de 220 aceptadas y al menos una
@@ -32,7 +32,6 @@ PRACTICA = 120
 FRECUENTE = 1000
 MUESTRA = frozenset("AGINOTU")        # el tablero de la vista previa: no sale nunca
 FORMA = re.compile(r"[a-zñ]{4,15}")
-GROSEROS = {"joder", "follar", "cagar", "coger"}   # verbos: ninguna de sus formas se acepta
 ARCHIVO = RAIZ / "panal.js"
 
 CABEZA = """// Generado por tools/build_panal.py. Siete letras desde el 7/12/2026: un panal por día.
@@ -41,9 +40,7 @@ CABEZA = """// Generado por tools/build_panal.py. Siete letras desde el 7/12/202
 """
 
 def palabras(dic, aff, freq):
-    excluir = {norm(w) for w in (RAIZ / "tools/excluir.txt").read_text(encoding="utf-8").split()}
-    fuera, no_comunes, tambien = listas_siete()
-    excluir = (excluir - tambien) | fuera
+    fuera, no_comunes, _ = listas_siete()
     reglas = leer_aff(aff)
     es = lambda w: w == w.lower() and FORMA.fullmatch(w.translate(TILDES))
     todas = set()
@@ -51,14 +48,10 @@ def palabras(dic, aff, freq):
         if not linea.strip():
             continue
         raiz, _, flags = linea.split()[0].partition("/")
-        if raiz in GROSEROS:
-            excluir.add(norm(raiz))
-            excluir.update(norm(w) for w in expandir(raiz, flags, reglas))
-            continue
         if es(raiz):
             todas.add(norm(raiz))
         todas.update(norm(w) for w in expandir(raiz, flags, reglas) if es(w))
-    todas -= excluir
+    todas -= fuera
     frec = {}
     for linea in open(freq, encoding="utf-8"):
         w, n = linea.rsplit(" ", 1)

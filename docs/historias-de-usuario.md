@@ -94,7 +94,7 @@ Como jugador, quiero armar todas las palabras que pueda con las letras del panal
 - Puntos: 4 letras 1 · 5 o más, 1 por letra · la luz plena (usa las siete letras), 7 más. Una palabra repetida no suma.
 - Todos los días hay al menos una luz plena entre las palabras comunes.
 - El reloj arranca al tocar "Empezar" y no se frena aunque salga. Al terminar se manda el puntaje y las palabras.
-- Se aceptan palabras del castellano; no abreviaturas, palabras de otro idioma ni groserías. Las conjugaciones y palabras como TENÍA o USTED valen.
+- Vale todo el castellano del diccionario, malas palabras incluidas. No valen abreviaturas ni palabras de otros idiomas (TELL, MISS, SHOW).
 - Las pruebas automáticas cubren el contenido de cada tablero, los puntos, los niveles y por qué no vale una palabra; la página completa se probó de punta a punta antes de publicarla.
 
 ### HU-14 · Ver cómo voy y las que se me escaparon ✅

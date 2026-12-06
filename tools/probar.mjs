@@ -226,7 +226,13 @@ const respuestaPalabrita = (d) => pan.SOL[{ 338: 641, 339: 695 }[d] ?? (d - 1) %
 ok(PANAL.lista.every((t, n) => { const dia = PANAL.desde + n, ws = new Set(palabrasDe(t)); for (let x = dia - 2; x <= dia + 7; x++) if (ws.has(respuestaPalabrita(x))) return false; return true; }),
   "panal: no acepta respuestas de Palabrita de esos días");
 ok(tablerosPanal.every((t) => !palabrasDe(t).some((w) => FUERA.has(w)) && !t[1].split(" ").some((w) => NO_COMUNES.has(w))),
-  "panal: sin abreviaturas ni groserías, y sin sugerir las no comunes");
+  "panal: sin abreviaturas ni palabras de otros idiomas, y sin sugerir las no comunes");
+ok(FUERA.has("TELL") && FUERA.has("MISS") && FUERA.has("SHOW"), "panal: TELL, MISS y SHOW no son castellano");
+// Siete letras acepta todo el castellano del diccionario: las malas palabras y lo que tools/excluir.txt saca de Palabrita
+const siempreValen = ["USTED", "DONDE", "EXTRA", "AEREO", "JULIO", "CERDO", "JODER", "PUTA", "CULO", "COÑO"];
+ok(tablerosPanal.every((t) => { const ws = new Set(palabrasDe(t)); return siempreValen.every((w) => !w.includes(t[0][0]) || ![...w].every((l) => t[0].includes(l)) || ws.has(w)); }) &&
+  siempreValen.every((w) => tablerosPanal.some((t) => palabrasDe(t).includes(w)) || !tablerosPanal.some((t) => w.includes(t[0][0]) && [...w].every((l) => t[0].includes(l)))),
+  "panal: valen las malas palabras y las que Palabrita no usa (USTED, EXTRA, JODER…)");
 ok(PR.puntos("GATO") === 1 && PR.puntos("GITANO") === 6 && PR.puntos("ANTIGUO") === 14 && PR.plena("ANTIGUO") && !PR.plena("AGUANTO"),
   "panal: puntos (4 letras 1, 5 o más 1 por letra, luz plena +7)");
 const nivelesMuestra = PR.niveles(["GATO", "GITANO", "ANTIGUO"]); // 21 puntos

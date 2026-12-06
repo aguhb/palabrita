@@ -1,3 +1,6 @@
 # Siete letras: se aceptan, pero no son "comunes" (no aparecen en "Algunas que se te escaparon").
 # Formas válidas que la lista de frecuencias, armada con subtítulos, cuenta de más por el inglés.
-DATE DARE TELL MISS
+DATE DARE
+# Nombres que también son palabras del diccionario: valen, pero parecen comunes solo por ser nombres.
+MARIA JUAN PEDRO GILBERT HENRY DIEGO ROMEO JORGE DANTE SIMON RAMON LUISA CELIA JUDAS MARTA BRUNO
+DIANA BENITO VENUS MARTE COREA JAPON MILAN
