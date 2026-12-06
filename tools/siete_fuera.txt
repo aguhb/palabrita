@@ -1,0 +1,6 @@
+# Siete letras: no se aceptan. Abreviaturas y palabras que no son castellano que trae el diccionario.
+# Se aplican con tools/limpiar_siete.py (desde mañana) y las usa tools/build_juegos.py al generar.
+ART CAP PAT YES
+ADMON APDO ATTE AVDA CFR CIA COD CTA CTE DCHA DIR DPTO DTO ETC GOB GRAL HNA HNO HNOS
+ING INST LIC LTDA MIN MTRO NRO NUM PAG PBRO PRAL PROF PROV PTA PTAS PTS PZA RDO REL REP
+RTE RVD SDAD SIG SRA SRES SRTA STA STO TEL TFNO TIT TRAD VOL VTO

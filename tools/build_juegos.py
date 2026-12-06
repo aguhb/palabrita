@@ -114,8 +114,18 @@ def escaleras(fijas):
 def norm(w):
     return w.translate(TILDES).upper()
 
+def listas_siete():
+    """Las listas a mano de Siete letras, en mayúsculas sin tildes: (fuera, no_comunes).
+    fuera: no se aceptan. no_comunes: se aceptan, pero no se sugieren."""
+    def leer(nombre):
+        texto = (RAIZ / "tools" / nombre).read_text(encoding="utf-8")
+        return {norm(w) for linea in texto.splitlines() for w in linea.split("#")[0].split()}
+    return leer("siete_fuera.txt"), leer("siete_no_comunes.txt")
+
 def siete(fijas, dic, aff, freq):
     excluir = {norm(w) for w in (RAIZ / "tools/excluir.txt").read_text(encoding="utf-8").split()}
+    fuera, no_comunes = listas_siete()
+    excluir |= fuera
     reglas = leer_aff(aff)
     es = lambda w: w == w.lower() and OK.fullmatch(w.translate(TILDES))
     todas, lemas = set(), set()
@@ -134,7 +144,7 @@ def siete(fijas, dic, aff, freq):
     comunes = {}
     for w in lemas:
         k = norm(w)
-        if frec.get(w, 0) >= 1500 and k not in excluir:
+        if frec.get(w, 0) >= 1500 and k not in excluir and k not in no_comunes:
             comunes[k] = max(frec[w], comunes.get(k, 0))
     todas -= excluir
     por_letras = {}

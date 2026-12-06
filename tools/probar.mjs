@@ -181,6 +181,13 @@ const cuenta = (w) => [...w].reduce((m, l) => (m[l] = (m[l] || 0) + 1, m), {});
 const sale = (w, base) => Object.entries(cuenta(w)).every(([l, k]) => (cuenta(base)[l] || 0) >= k);
 ok(datos.S.lista.every(([base, comunes, otras]) => (comunes + " " + otras).trim().split(" ").every((w) => sale(w, base))),
   "siete letras: cada palabra aceptada se arma con las fichas");
+// las listas a mano (tools/siete_fuera.txt y tools/siete_no_comunes.txt) rigen desde el 7/12/2026
+const listaAMano = (f) => new Set(leer(f).split("\n").flatMap((l) => l.split("#")[0].trim().split(/\s+/)).filter(Boolean));
+const FUERA = listaAMano("tools/siete_fuera.txt"), NO_COMUNES = listaAMano("tools/siete_no_comunes.txt");
+const futuros = datos.S.lista.slice(341 - datos.S.desde);
+ok(FUERA.has("ART") && NO_COMUNES.has("DATE"), "siete letras: se leen las listas a mano");
+ok(futuros.every(([, c, o]) => !(c + " " + o).split(" ").some((w) => FUERA.has(w))), "siete letras: desde el 341 no acepta abreviaturas ni palabras de afuera");
+ok(futuros.every(([, c]) => !c.split(" ").some((w) => NO_COMUNES.has(w))), "siete letras: desde el 341 no sugiere las no comunes");
 
 // ---------- Cubitos: el puntaje premia contar bien ----------
 // Desde el 7/12/2026 (día 341): pilas de tamaño impredecible, rapidez que pesa menos que acertar

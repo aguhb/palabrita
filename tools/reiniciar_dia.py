@@ -19,7 +19,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from build_words import leer_aff, expandir, TILDES
-from build_juegos import RAIZ, SOL, VAL, caminos, OK, norm
+from build_juegos import RAIZ, SOL, VAL, caminos, OK, norm, listas_siete
 
 PALABRITA = {338: 641, 339: 695}   # respuestas cambiadas en palabrita.html (día: índice en SOLUCIONES)
 
@@ -71,6 +71,8 @@ def escalera_nueva(dia, lista, desde, prohibidas):
 
 def diccionario(dic, aff, freq):
     excluir = {norm(w) for w in (RAIZ / "tools/excluir.txt").read_text(encoding="utf-8").split()}
+    fuera, no_comunes = listas_siete()
+    excluir |= fuera
     reglas = leer_aff(aff)
     es = lambda w: w == w.lower() and OK.fullmatch(w.translate(TILDES))
     todas, lemas = set(), set()
@@ -89,7 +91,7 @@ def diccionario(dic, aff, freq):
     comunes = {}
     for w in lemas:
         k = norm(w)
-        if frec.get(w, 0) >= 1500 and k not in excluir:
+        if frec.get(w, 0) >= 1500 and k not in excluir and k not in no_comunes:
             comunes[k] = max(frec[w], comunes.get(k, 0))
     todas -= excluir
     por_letras = {}

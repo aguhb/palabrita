@@ -77,10 +77,13 @@ Cada regla dice en qué archivo vive, para poder comprobarla.
 - **Palabras de 3 a 7 letras, en 90 segundos.** El reloj arranca al tocar "Empezar" y no se frena aunque salgas.
 - **Puntos:** 3 letras 1 · 4 letras 2 · 5 letras 4 · 6 letras 6 · 7 letras 10. Una palabra repetida no suma.
 - **Palabras aceptadas:** todas las formas del diccionario de 3 a 7 letras (plurales, conjugaciones), sin nombres propios ni las de `tools/excluir.txt`. Las tildes no cuentan.
+  - Desde el 7/12/2026 tampoco se aceptan las abreviaturas y las palabras que no son castellano de `tools/siete_fuera.txt` (ART, SRA, ETC, NRO…).
+  - Las de `tools/siete_no_comunes.txt` (DATE, DARE) se aceptan, pero no se sugieren.
+  - Las dos listas se aplican desde mañana con `tools/limpiar_siete.py`, sin necesidad de los diccionarios.
 - **"Algunas que se te escaparon":** hasta 8 palabras "comunes" que no encontraste, de la más larga a la más corta. "Comunes" son las formas básicas que aparecen al menos 1500 veces en una lista de frecuencias armada con subtítulos.
 - **Cómo se arma cada tablero:**
   - La palabra base es una palabra común de 7 letras.
-  - Tiene entre 15 y 130 palabras comunes y no más de 450 aceptadas en total.
+  - Tiene entre 15 y 130 palabras comunes y no más de 450 aceptadas en total. La limpieza del 7/12 dejó 14 tableros con algo menos de 15 comunes.
   - Con esas letras no se puede armar la respuesta de Palabrita del día.
   - El mismo juego de letras no se repite en la misma vuelta por la lista.
 
@@ -192,8 +195,9 @@ Reglas que hoy funcionan así pero quizás no tienen sentido. Ninguna se cambió
 
 **Juegos**
 
-5. **Siete letras: "comunes" con ruido.** Entre las palabras comunes que muestra "se te escaparon" se cuelan palabras raras, por la lista de frecuencias de subtítulos: ART aparece en 160 tableros futuros, y también DATE y DARE.
-6. **Siete letras acepta abreviaturas** como NRO, DTO, RTE, RDO, PTS o CFR, que suman puntos.
+5. ~~**Siete letras: "comunes" con ruido.**~~ Resuelto desde el 7/12/2026: ART ya no se acepta; DATE y DARE se aceptan, pero no se sugieren.
+6. ~~**Siete letras acepta abreviaturas.**~~ Resuelto desde el 7/12/2026: se sacaron unas 50 (NRO, SRA, SRTA, ETC, TEL, CIA…), que aparecían 1720 veces en los tableros que vienen.
+    - **Nuevo: Siete letras no acepta palabras normales que están en `tools/excluir.txt`.** Esa lista se armó para que Palabrita no tenga como respuesta conjugaciones, nombres propios ni groserías, pero el generador de Siete letras también la usa para rechazar palabras. Por eso, ESTOY, VAMOS, PUEDO, CERDO o JULIO no suman en Siete letras. Arreglarlo es contenido de días futuros, pero hacen falta los diccionarios para regenerar.
 7. **Siete letras: las letras repetidas no se avisan.** Un tablero puede tener letras repetidas y no se avisa. Hoy dio la impresión de que DERROTA no se podía armar.
 8. **Memoria: se puede volver a ver la secuencia.** Saliendo y volviendo *mientras se muestra*, antes de tocar la primera lámpara, la ronda arranca de nuevo y se vuelve a ver. Solo termina si salís mientras repetís.
 9. **Cubitos** (resuelto desde el 7/12/2026; ver la sección de Cubitos):
