@@ -112,5 +112,40 @@ for (const [quien, b] of Object.entries(B)) {
   }
 }
 
+// ---------- Contenido de cada día: lo que el juego le dice al jugador tiene que ser cierto ----------
+// Lo que se anuncia ("se podía en 4", "se te escaparon") se comprueba con las mismas palabras
+// que acepta el juego. El 340 (6/12/2026) se jugó con un atajo (BARCA MARCA MARTA TARTA, 3
+// pasos, se anunciaban 4); desde el 341 no tiene que haber ninguno.
+const datos = {};
+vm.runInNewContext(leer("words.js") + leer("escaleras.js") + leer("siete.js") +
+  ";this.V=VALIDAS;this.E=ESCALERAS;this.S=SIETE;", datos);
+const VAL = new Set(datos.V), ABC = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ";
+function distancia(a, b, tope) {
+  let borde = [a], vistas = new Set(borde);
+  for (let d = 1; d <= tope; d++) {
+    const otro = [];
+    for (const w of borde) for (let i = 0; i < w.length; i++) for (const c of ABC) {
+      const x = w.slice(0, i) + c + w.slice(i + 1);
+      if (x === b) return d;
+      if (VAL.has(x) && !vistas.has(x)) { vistas.add(x); otro.push(x); }
+    }
+    borde = otro;
+  }
+  return Infinity;
+}
+const unaLetra = (a, b) => a.length === b.length && [...a].filter((x, i) => x !== b[i]).length === 1;
+let atajos = [], escalonesMalos = 0;
+datos.E.lista.forEach((e, n) => {
+  const dia = datos.E.desde + n, c = e.split(" ");
+  if (!c.every((w, i) => VAL.has(w) && (i === 0 || unaLetra(c[i - 1], w)))) escalonesMalos++;
+  if (dia >= 341 && distancia(c[0], c.at(-1), c.length - 1) < c.length - 1) atajos.push(dia);
+});
+ok(escalonesMalos === 0, "cada escalera anunciada es un camino válido");
+ok(atajos.length === 0, `escalera sin atajos más cortos que el anunciado (días ${atajos.slice(0, 5).join(", ")}…)`);
+const cuenta = (w) => [...w].reduce((m, l) => (m[l] = (m[l] || 0) + 1, m), {});
+const sale = (w, base) => Object.entries(cuenta(w)).every(([l, k]) => (cuenta(base)[l] || 0) >= k);
+ok(datos.S.lista.every(([base, comunes, otras]) => (comunes + " " + otras).trim().split(" ").every((w) => sale(w, base))),
+  "siete letras: cada palabra aceptada se arma con las fichas");
+
 console.log(fallas ? `${fallas} de ${pruebas} pruebas fallaron` : `${pruebas} pruebas, todas bien`);
 process.exit(fallas ? 1 : 0);

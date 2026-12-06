@@ -1,5 +1,7 @@
 # La Polillera
 
+[![Pruebas](https://github.com/aguhb/palabrita/actions/workflows/pruebas.yml/badge.svg)](https://github.com/aguhb/palabrita/actions/workflows/pruebas.yml)
+
 Cinco juegos cortos en español, pensados para el celular. Cada uno tiene un desafío por día, igual para todos.
 
 | Juego | Página | Se gana con |
@@ -10,13 +12,34 @@ Cinco juegos cortos en español, pensados para el celular. Cada uno tiene un des
 | Memoria de polilla: repetir la secuencia de luces | `memoria.html` | secuencia más larga |
 | Cubitos: decir cuántos cubos tenía una pila vista un instante | `cubos.html` | más puntos |
 
-`index.html` es la pantalla de inicio. Cada página tiene su código y sus estilos propios en `juegos/` (`juegos/palabrita.js`, `juegos/escalera.css`, …); lo compartido está en `marcador.js` (sesión, marcador y el día de juego), `comun.js` (barra, ventanas y resultado de los juegos), `polilla.js` + `bichos.js` (acompañantes) y `estilos.css`. Se publica con GitHub Pages: al cambiar un archivo, subir su `?v=` en las páginas que lo cargan.
+## Estructura
+
+```
+index.html, palabrita.html, escalera.html,   las páginas (sus direcciones no se cambian:
+siete.html, memoria.html, cubos.html          son los enlaces que tiene cada jugador)
+juegos/          código y estilos propios de cada página
+marcador.js      sesión, marcador y el día de juego (compartido)
+comun.js         barra, ventanas y resultado de los juegos (compartido)
+polilla.js       acompañantes: el motor; bichos.js: dibujos y frases
+estilos.css      estilos compartidos
+words.js         palabras de Palabrita (soluciones y válidas); escaleras.js, siete.js: un desafío por día
+servidor/        Worker de Cloudflare (marcador) y esquema de la base D1
+tools/           generadores de contenido y pruebas (no los carga ninguna página)
+```
+
+Los archivos que cargan las páginas viven en la raíz a propósito: moverlos cambiaría las direcciones que el celular tiene guardadas en caché. Se publica con GitHub Pages desde `main`: al cambiar un archivo, subir su `?v=` en las páginas que lo cargan.
 
 Ninguna página lleva código ni estilos incrustados: la política de seguridad (`Content-Security-Policy` en cada `<head>`) solo deja correr archivos del sitio y hablar con el marcador. Mantenerlo así.
 
-Pruebas: `node tools/probar.mjs` (servidor con una base de mentira, días reiniciados y sorteo de acompañantes; no usa la red).
+## Cambios sin afectar el día en curso
 
-Los desafíos de Escalera (`escaleras.js`) y Siete letras (`siete.js`) se generan con `tools/build_juegos.py`. **No regenerarlos sobre días ya jugados.**
+Nada de lo que se publica puede cambiar el juego del día que se está jugando. El contenido ya va por número de día, así que un cambio de contenido toca solo días futuros; un cambio de reglas se condiciona al día (`Marcador.dia >= N`). Conviene publicarlo antes de la medianoche y no a las 00:00 justas: GitHub Pages tarda un par de minutos y el celular guarda los archivos hasta 10.
+
+## Pruebas
+
+`node tools/probar.mjs` (sin red ni base real). Revisa el servidor con una base de mentira, los días reiniciados, el sorteo de acompañantes y el contenido de cada día: que cada escalera sea un camino válido y que **no haya uno más corto que el anunciado** con las palabras que el juego acepta, y que cada palabra de Siete letras se arme con las fichas. Corren solas en cada push (GitHub Actions).
+
+Los desafíos de Escalera (`escaleras.js`) y Siete letras (`siete.js`) se generan con `tools/build_juegos.py escaleras` y `tools/build_juegos.py siete es_AR.dic es_AR.aff es_full.txt`. Solo cambian los días desde mañana (o desde el día que se indique al final, nunca hoy ni antes): los ya jugados se copian tal cual.
 
 ## Práctica
 

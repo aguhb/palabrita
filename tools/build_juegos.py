@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Genera escaleras.js y siete.js (un desafío fijo por día).
-Uso: build_juegos.py es_AR.dic es_AR.aff es_full.txt
+Uso: build_juegos.py escaleras [DESDE]
+     build_juegos.py siete es_AR.dic es_AR.aff es_full.txt [DESDE]
 
-Ojo: regenerarlos cambia los desafíos. Una vez publicados, no volver a correrlo
-sobre días ya jugados.
+Solo cambia los días desde DESDE (por omisión, mañana en hora argentina); los
+anteriores ya se jugaron o se están jugando y se copian tal cual del archivo
+publicado. No se puede regenerar el día de hoy ni uno pasado.
 """
-import json, random, re, sys
-from collections import Counter, deque
+import json, random, re, sys, time
+from collections import deque
 from pathlib import Path
 from build_words import leer_aff, expandir, TILDES
 
@@ -43,37 +45,67 @@ def caminos(origen, universo, tope):
                 cola.append(x)
     return dist, previo
 
-def escaleras():
+def hoy():  # el día de juego, como Marcador.dia: cambia a la medianoche argentina
+    return int((time.time() - 1767236400) // 86400) + 1   # 1767236400 = 1/1/2026 03:00 UTC
+
+def publicados(archivo, variable, desde):
+    texto = (RAIZ / archivo).read_text(encoding="utf-8")
+    m = re.search(r"var " + variable + r" = \{desde:(\d+), lista:(.*)\};\n$", texto, re.S)
+    assert int(m.group(1)) == PRIMER_DIA
+    return json.loads(m.group(2))[:desde - PRIMER_DIA]
+
+def escaleras(fijas):
+    """Una escalera por día. Solo valen las que se pueden subir con palabras comunes y en las
+    que el diccionario completo (el juego acepta cualquier palabra de VALIDAS) no tiene un
+    camino más corto que el anunciado. Hay unas 570; cada una sale una vez y, cuando se
+    terminan, vuelven al revés (de B a A), más de un año después."""
     azar = random.Random(339)
     comunes = set(SOL)
-    usadas, salida, hechas = Counter(), [], set()
+    posibles = []
+    for a in SOL:
+        dc, dv = caminos(a, comunes, 5)[0], caminos(a, VAL, 5)[0]
+        posibles += [(a, b, d) for b, d in sorted(dc.items())
+                     if d >= 3 and dv.get(b) == d and sum(x != y for x, y in zip(a, b)) >= 2]
+    ultimo, salida = {}, []   # último día de cada palabra, de cada par y de cada escalera
+    def anotar(a, b, dia):
+        for k in (a, b, frozenset((a, b)), (a, b)):
+            ultimo[k] = dia
     largos = [3, 4, 4, 3, 5, 4, 5]
     for n in range(DIAS):
         dia = PRIMER_DIA + n
-        quiero, prohibida = largos[n % 7], respuesta(dia)
-        # si ya no quedan del largo preferido, se usa otro
-        pruebas = [(i, q) for q in (quiero, 3, 4, 5) for i in range(1500)]
-        for intento, quiero in pruebas:
-            a = azar.choice(SOL)
-            if a == prohibida or usadas[a] > 3 + intento // 150:
+        if n < len(fijas):   # ya publicada: se copia
+            p = fijas[n].split()
+            anotar(p[0], p[-1], dia)
+            salida.append(fijas[n])
+            continue
+        quiero = largos[n % 7]
+        # ninguna palabra de la escalera puede ser respuesta de Palabrita de esos días
+        prohibidas = {respuesta(d) for d in range(dia - 2, dia + 8)}
+        lejos = lambda k, dias: dia - ultimo.get(k, -10**6) > dias
+        nueva = lambda a, b: (a, b) not in ultimo and lejos(frozenset((a, b)), 365)
+        virgen = lambda a, b: frozenset((a, b)) not in ultimo
+        niveles = [   # de la más deseable a la menos: se usa el primer nivel que tenga alguna
+            lambda a, b, d: virgen(a, b) and d == quiero and lejos(a, 30) and lejos(b, 30),
+            lambda a, b, d: virgen(a, b) and lejos(a, 14) and lejos(b, 14),
+            lambda a, b, d: virgen(a, b) and lejos(a, 3) and lejos(b, 3),
+            lambda a, b, d: nueva(a, b) and lejos(a, 14) and lejos(b, 14),
+            lambda a, b, d: nueva(a, b) and lejos(a, 3) and lejos(b, 3),
+        ]
+        for nivel in niveles:
+            candidatas = [x for x in posibles if nivel(*x)]
+            azar.shuffle(candidatas)
+            for a, b, d in candidatas:
+                dist, previo = caminos(a, comunes - prohibidas, d)
+                if a in prohibidas or dist.get(b) != d:
+                    continue
+                camino = [b]
+                while previo[camino[-1]]:
+                    camino.append(previo[camino[-1]])
+                anotar(a, b, dia)
+                salida.append(" ".join(camino[::-1]))
+                break
+            else:
                 continue
-            dist, previo = caminos(a, comunes - {prohibida}, quiero)
-            fines = sorted(w for w, d in dist.items() if d == quiero and usadas[w] <= 3 + intento // 150
-                           and frozenset((a, w)) not in hechas
-                           and sum(x != y for x, y in zip(a, w)) >= 2)
-            if not fines:
-                continue
-            b = azar.choice(fines)
-            corto = caminos(a, VAL, quiero)[0].get(b, quiero)
-            if corto < 3:
-                continue
-            camino = [b]
-            while previo[camino[-1]]:
-                camino.append(previo[camino[-1]])
-            usadas[a] += 1
-            usadas[b] += 1
-            hechas.add(frozenset((a, b)))
-            salida.append(" ".join(camino[::-1]))
             break
         else:
             raise SystemExit("sin escalera para el día %d" % dia)
@@ -82,7 +114,7 @@ def escaleras():
 def norm(w):
     return w.translate(TILDES).upper()
 
-def siete(dic, aff, freq):
+def siete(fijas, dic, aff, freq):
     excluir = {norm(w) for w in (RAIZ / "tools/excluir.txt").read_text(encoding="utf-8").split()}
     reglas = leer_aff(aff)
     es = lambda w: w == w.lower() and OK.fullmatch(w.translate(TILDES))
@@ -117,7 +149,11 @@ def siete(dic, aff, freq):
     azar = random.Random(7)
     azar.shuffle(bases)
     salida, vistas, i = [], set(), 0
+    vistas.update(("".join(sorted(f[0])), 0) for f in fijas)
     for n in range(DIAS):
+        if n < len(fijas):   # ya publicado: se copia
+            salida.append(fijas[n])
+            continue
         prohibida = respuesta(PRIMER_DIA + n)
         while True:
             base = bases[i % len(bases)]
@@ -140,12 +176,21 @@ def siete(dic, aff, freq):
     print("bases distintas:", len(bases))
     return salida
 
-def escribir(archivo, variable, datos):
+def escribir(archivo, variable, datos, desde):
+    cabeza = (RAIZ / archivo).read_text(encoding="utf-8").split("var " + variable)[0]   # conserva las notas
+    nota = f"// Regenerado con tools/build_juegos.py desde el día {desde}; los anteriores quedaron como estaban.\n"
     (RAIZ / archivo).write_text(
-        "// Generado por tools/build_juegos.py. Un desafío fijo por día desde el 5/12/2026.\n"
+        cabeza + (nota if nota not in cabeza else "") +
         f"var {variable} = {{desde:{PRIMER_DIA}, lista:{json.dumps(datos, ensure_ascii=False, separators=(',', ':'))}}};\n",
         encoding="utf-8")
 
 if __name__ == "__main__":
-    escribir("escaleras.js", "ESCALERAS", escaleras())
-    escribir("siete.js", "SIETE", siete(*sys.argv[1:]))
+    juego, resto = sys.argv[1], sys.argv[2:]
+    n = 0 if juego == "escaleras" else 3
+    desde = int(resto[n]) if len(resto) > n else hoy() + 1
+    if desde <= hoy():
+        raise SystemExit("el día %d ya se jugó o se está jugando" % desde)
+    if juego == "escaleras":
+        escribir("escaleras.js", "ESCALERAS", escaleras(publicados("escaleras.js", "ESCALERAS", desde)), desde)
+    else:
+        escribir("siete.js", "SIETE", siete(publicados("siete.js", "SIETE", desde), *resto[:3]), desde)

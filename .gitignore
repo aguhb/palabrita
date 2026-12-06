@@ -1,1 +1,8 @@
 __pycache__/
+*.pyc
+node_modules/
+.wrangler/
+.dev.vars
+.env
+*.bundle
+.DS_Store
