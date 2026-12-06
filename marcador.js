@@ -18,9 +18,6 @@ var Marcador = (function(){
   // a la misma hora en todos los celulares y en el servidor (diaActual en servidor/worker.js).
   var EPOCH = Date.UTC(2026, 0, 1, 3);
   var DIA = Math.floor((Date.now() - EPOCH) / 86400000) + 1;
-  // Desde el 7/12/2026 (día 341) los marcadores se ven con cuadros y el general arranca en "Hoy".
-  // Hasta el 6/12 se ven como antes (pintar y pintarCentro).
-  var CUADROS = DIA >= 341;
 
   // Días reiniciados: día -> vuelta. Lo jugado en una vuelta anterior no vale, ni en el celular
   // ni en el servidor (servidor/worker.js tiene la misma tabla). Ver README, "Reiniciar un día".
@@ -322,73 +319,6 @@ var Marcador = (function(){
     return datos.partidas.filter(function(p){ return p.dia === datos.hoy && p.nombre === nombre; })[0];
   }
 
-  function pintar(){
-    if(CUADROS) return pintarCuadros();
-    limpiar();
-    var yo = sesion().nombre;
-    var res = resumen(datos.partidas, datos.jugadores, datos.hoy);
-
-    var hoy = el("div", "hoy");
-    datos.jugadores.forEach(function(n){
-      var col = el("div");
-      var p = deHoy(n);
-      col.appendChild(el("strong", "", n));
-      col.appendChild(el("p", "", !p ? "Todavía no jugó" : p.intentos === null ? "Ya jugó. Terminá la tuya para verla."
-        : "Hoy: " + (p.gano ? p.intentos : "X") + "/6"));
-      if(p && p.grilla){
-        var g = el("div", "mini");
-        g.setAttribute("aria-hidden", "true");
-        p.grilla.split(",").forEach(function(f){
-          var linea = el("div");
-          f.split("").forEach(function(c){ linea.appendChild(el("span", "tile " + COLOR[c])); });
-          g.appendChild(linea);
-        });
-        col.appendChild(g);
-      }
-      hoy.appendChild(col);
-    });
-    cuerpo.appendChild(hoy);
-
-    var filtro = el("div", "chips filtro");
-    [["mes","Este mes"],["todo","Histórico"]].forEach(function(op){
-      var b = boton(op[1], "btn", function(){ periodo = op[0]; pintar(); });
-      b.setAttribute("aria-pressed", periodo === op[0]);
-      filtro.appendChild(b);
-    });
-    cuerpo.appendChild(filtro);
-
-    var orden = datos.jugadores.slice().sort(function(a,b){ return res.st[b].ganados - res.st[a].ganados; });
-    var lider = "Todavía no hay duelos: hace falta que jueguen al menos dos el mismo día.";
-    if(res.duelos && orden.length > 1){
-      var a = res.st[orden[0]].ganados, b = res.st[orden[1]].ganados;
-      lider = a === b ? "Van empatados, " + a + " a " + b + "." : "Va ganando " + orden[0] + ", " + a + " a " + b + ".";
-    }
-    cuerpo.appendChild(el("p", "lider", lider));
-
-    var tabla = el("table");
-    var cab = tabla.insertRow();
-    cab.appendChild(el("td"));
-    datos.jugadores.forEach(function(n){ var th = el("th", "", n); th.scope = "col"; cab.appendChild(th); });
-    [
-      ["Días ganados", function(s){ return s.ganados; }],
-      ["Partidas", function(s){ return s.jugadas; }],
-      ["Aciertos", function(s){ return s.jugadas ? Math.round(100 * s.aciertos / s.jugadas) + "%" : "–"; }],
-      ["Promedio de intentos", function(s){ return s.aciertos ? (s.suma / s.aciertos).toFixed(1).replace(".", ",") : "–"; }],
-      ["Racha actual", function(s){ return s.racha; }],
-      ["Mejor racha", function(s){ return s.mejor; }]
-    ].forEach(function(m){
-      var tr = tabla.insertRow();
-      var th = el("th", "", m[0]); th.scope = "row"; tr.appendChild(th);
-      datos.jugadores.forEach(function(n){ tr.appendChild(el("td", "", m[1](res.st[n]))); });
-    });
-    cuerpo.appendChild(tabla);
-    if(res.empates) cuerpo.appendChild(el("p", "", "Empates: " + res.empates));
-
-    var pie = el("p", "", "Jugás como " + yo + ". ");
-    pie.appendChild(boton("Cambiar", "link", salir));
-    cuerpo.appendChild(pie);
-  }
-
   // ---- La Polillera: todos los juegos ----
   var JUEGOS = [
     {id:"palabrita", nombre:"Palabrita"},
@@ -453,71 +383,7 @@ var Marcador = (function(){
     return cuenta;
   }
 
-  function pintarCentro(){
-    if(CUADROS) return pintarCentroCuadros();
-    limpiar();
-    var filas = normalizar(datos), nombres = datos.jugadores, hoy = datos.hoy;
-    var elegidos = vista === "general" ? JUEGOS : JUEGOS.filter(function(j){ return j.id === vista; });
-
-    var filtro = el("div", "chips filtro");
-    [["mes","Este mes"],["todo","Histórico"]].forEach(function(op){
-      var b = boton(op[1], "btn", function(){ periodo = op[0]; pintarCentro(); });
-      b.setAttribute("aria-pressed", periodo === op[0]);
-      filtro.appendChild(b);
-    });
-
-    if(vista !== "general"){
-      var lista = el("table");
-      nombres.forEach(function(n){
-        var f = filas.filter(function(x){ return x.juego === vista && x.dia === hoy && x.nombre === n; })[0];
-        var tr = lista.insertRow();
-        var th = el("th", "", n); th.scope = "row"; tr.appendChild(th);
-        tr.appendChild(el("td", "", !f ? "Todavía no jugó" : f.texto === null ? "Ya jugó. Terminá la tuya para verlo." : f.texto));
-      });
-      cuerpo.appendChild(el("p", "lider", "Hoy"));
-      cuerpo.appendChild(lista);
-    }
-    cuerpo.appendChild(filtro);
-
-    var total = ganados(filas.filter(function(f){ return elegidos.some(function(j){ return j.id === f.juego; }); }), nombres, hoy);
-    var orden = nombres.slice().sort(function(a,b){ return total[b] - total[a]; });
-    cuerpo.appendChild(el("p", "lider", !total[orden[0]] ? "Todavía no hay duelos ganados."
-      : total[orden[0]] === total[orden[1]] ? "Hay empate en la punta, con " + total[orden[0]] + "."
-      : "Va ganando " + orden[0] + " con " + total[orden[0]] + "."));
-
-    var tabla = el("table");
-    var cab = tabla.insertRow();
-    cab.appendChild(el("td"));
-    nombres.forEach(function(n){ var th = el("th", "", n); th.scope = "col"; cab.appendChild(th); });
-    function fila(titulo, valores){
-      var tr = tabla.insertRow();
-      var th = el("th", "", titulo); th.scope = "row"; tr.appendChild(th);
-      nombres.forEach(function(n){ tr.appendChild(el("td", "", valores[n])); });
-    }
-    if(vista === "general"){
-      JUEGOS.forEach(function(j){ fila(j.nombre, ganados(filas.filter(function(f){ return f.juego === j.id; }), nombres, hoy)); });
-      fila("Total", total);
-      cuerpo.appendChild(tabla);
-      cuerpo.appendChild(el("p", "", "Días ganados: el mejor resultado de cada juego, cuando jugaron al menos dos."));
-    } else {
-      var jugadas = {}, record = {};
-      nombres.forEach(function(n){
-        var mias = filas.filter(function(f){ return f.juego === vista && f.nombre === n && f.valor !== null; });
-        jugadas[n] = mias.length;
-        var buenas = mias.filter(function(f){ return f.valor !== 999; }).sort(function(a,b){ return a.valor - b.valor; });
-        record[n] = buenas.length ? buenas[0].puntos : "–";
-      });
-      fila("Días ganados", total);
-      fila("Partidas", jugadas);
-      fila(vista === "escalera" ? "Menos pasos" : "Récord", record);
-      cuerpo.appendChild(tabla);
-    }
-    var pie = el("p", "", "Jugás como " + sesion().nombre + ". ");
-    pie.appendChild(boton("Cambiar", "link", salir));
-    cuerpo.appendChild(pie);
-  }
-
-  // ---- Marcador con cuadros (desde el 7/12/2026) ----
+  // ---- Las tablas del marcador: una casilla por jugador, verde el mejor, amarillo empate ----
   var UNIDAD = {palabrita:"intentos", escalera:"pasos", siete:"puntos", memoria:"luces", cubos:"puntos"};
   var SEMANA = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
 
@@ -641,10 +507,10 @@ var Marcador = (function(){
   }
 
   // Marcador general y el de cada juego nuevo
-  function pintarCentroCuadros(){
+  function pintarCentro(){
     limpiar();
     var filas = normalizar(datos), nombres = datos.jugadores, hoy = datos.hoy, general = vista === "general";
-    var repintar = pintarCentroCuadros;
+    var repintar = pintarCentro;
     if(!general){
       if(periodo === "hoy") periodo = "mes";
       var juego = JUEGOS.filter(function(j){ return j.id === vista; })[0];
@@ -683,7 +549,7 @@ var Marcador = (function(){
   }
 
   // Marcador de Palabrita
-  function pintarCuadros(){
+  function pintar(){
     limpiar();
     var nombres = datos.jugadores, res = resumen(datos.partidas, nombres, datos.hoy);
     var deHoyP = normalizar({partidas:datos.partidas}).filter(function(f){ return f.dia === datos.hoy; });
@@ -696,7 +562,7 @@ var Marcador = (function(){
     }
     cuerpo.appendChild(cuadros(nombres, lista));
     cuerpo.appendChild(leyenda());
-    cuerpo.appendChild(filtro([["mes", "Este mes"], ["todo", "Histórico"]], pintarCuadros));
+    cuerpo.appendChild(filtro([["mes", "Este mes"], ["todo", "Histórico"]], pintar));
 
     var ganadosP = porJugador(nombres, function(n){ return res.st[n].ganados; });
     var lider = textoLider(ganadosP, nombres, "");
@@ -754,7 +620,7 @@ var Marcador = (function(){
     finDelDia: EPOCH + DIA * 86400000,
     iniciar: function(cual){
       vista = cual || null;
-      if(CUADROS && vista === "general") periodo = "hoy";
+      if(vista === "general") periodo = "hoy"; // el marcador del inicio abre en "Hoy"
       dialog = document.getElementById("score");
       cuerpo = document.getElementById("score-body");
       document.getElementById("score-btn").addEventListener("click", abrir);

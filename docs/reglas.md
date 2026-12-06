@@ -145,7 +145,7 @@ Cada regla dice en qué archivo vive, para poder comprobarla.
 - **Tabla de Palabrita:**
   - Días ganados, partidas, porcentaje de aciertos y promedio de intentos cuando acertó.
   - **Racha:** días seguidos en que adivinaste la palabra, haya habido duelo o no. La "racha actual" sigue viva si acertaste hoy o ayer.
-- **Cómo se ven, desde el 7/12/2026** (hasta el 6/12 se veían como antes):
+- **Cómo se ven** (desde el 6/12/2026):
   - Todas las tablas tienen una columna por jugador; la tuya va resaltada en el encabezado.
   - Cada resultado va en un cuadro. 🟩 **Verde:** el mejor (en el día, "por ahora", porque todavía pueden jugar otros). 🟨 **Amarillo:** empate arriba, que no suma. ▨ **Rayado, "jugó":** ya jugó, pero lo ves cuando juegues vos. **·** todavía no jugó.
   - En las estadísticas (días ganados, récord, aciertos, rachas) se destaca el mejor; un 0 no se destaca.
