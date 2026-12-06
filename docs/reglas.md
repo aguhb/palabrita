@@ -166,6 +166,9 @@ Reglas que hoy funcionan así pero quizás no tienen sentido. Ninguna se cambió
 7. **Siete letras: las letras repetidas no se avisan.** Un tablero puede tener letras repetidas y no se avisa. Hoy dio la impresión de que DERROTA no se podía armar.
 8. **Memoria: se puede volver a ver la secuencia.** Saliendo y volviendo *mientras se muestra*, antes de tocar la primera lámpara, la ronda arranca de nuevo y se vuelve a ver. Solo termina si salís mientras repetís.
 9. **Cubitos: la barra no coincide con el extra.** La barra se vacía a los 6,5 segundos, pero el extra ya es 0 a los 6.
+    - **Cubitos: el tamaño de la pila se puede adivinar.** Cada ronda tiene siempre el mismo número de cubos, más o menos 1: 5, 7, 10, 13, 15, 18, 22 y 27 (la ronda 8 tiene siempre entre 26 y 28). Contestar ese número rápido, sin mirar, da unos 13 puntos por ronda, unos 100 en total: casi lo mismo que contar bien y tardar 4 segundos (112). El mismo juego enseña esos números, porque al final de cada ronda muestra cuántos había.
+    - **Cubitos: la rapidez pesa tanto como acertar.** El extra (hasta 10) vale lo mismo que acertar exacto (10). Exacto en 6 segundos da lo mismo que errar por 1 en menos de 1,5 (10 puntos). Además, con dos cifras hay que tocar tres teclas, así que el extra completo casi solo se alcanza en las dos primeras rondas.
+    - **Cubitos: el error se mide en cubos, no en proporción.** Errar por 1 en una pila de 5 puntúa igual que errar por 1 en una de 27.
 10. **Escalera: rendirse y no llegar dan lo mismo.** Rendirse temprano o llegar a 40 pasos queda igual, "Sin llegar".
 11. **Escalera del 6/12:** anunciaba 4 pasos y se podía en 3. Desde el 7/12 eso no pasa, pero ese arreglo todavía no está publicado.
 
