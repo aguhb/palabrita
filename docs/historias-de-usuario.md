@@ -42,6 +42,12 @@ Como jugador, quiero ver los cinco juegos y qué hice hoy en cada uno, para sabe
 - Cada juego muestra "Hoy: …" si ya jugué, "Ya jugó …" si jugó otro, o "Sin jugar hoy".
 - Al volver atrás desde un juego, el estado se actualiza.
 
+### HU-34 · Compartir mi día ✋
+Como jugador, quiero mandar en un solo mensaje cómo me fue hoy en todos los juegos, sin revelar nada.
+- En el inicio aparece "Compartir mi día" cuando jugué al menos un juego hoy; si no jugué ninguno, no aparece.
+- El mensaje lleva "La Polillera #" y la edición, una línea por juego terminado (lo mismo que dice "Hoy: …") y el enlace al sitio.
+- Se puede copiar o mandar por WhatsApp.
+
 ### HU-06 · Saber cómo se juega ✋
 Como jugador, quiero una ayuda en cada juego, para entender las reglas sin preguntar.
 - Cada juego tiene su ayuda en el ícono "?", y dice lo mismo que [`reglas.md`](reglas.md).

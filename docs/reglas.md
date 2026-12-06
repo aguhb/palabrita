@@ -35,6 +35,7 @@ Cada regla dice en qué archivo vive, para poder comprobarla.
 - De días pasados el servidor manda solo el puntaje, no el detalle.
 - **Tope de puntaje por juego** en el servidor: Escalera 60, Siete letras 3000, Memoria 100, Cubitos 300.
 - **Los puntajes los calcula el celular.** El servidor revisa que el formato sea correcto y que no pase el tope, pero no puede comprobar que el resultado sea verdadero.
+- **Compartir:** al terminar cada juego, se puede copiar o mandar por WhatsApp el resultado. En el inicio, "Compartir mi día" junta en un mensaje lo de hoy en cada juego terminado; aparece cuando jugaste al menos uno. Ninguno revela la palabra ni las respuestas.
 - **Práctica** (desde la ayuda de cada juego): no guarda nada ni cuenta para el marcador.
   - En Palabrita la palabra es siempre CASAS.
   - En los otros juegos sale el desafío de otro día cualquiera.

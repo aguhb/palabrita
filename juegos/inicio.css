@@ -30,4 +30,7 @@ main.menu{display:block;overflow:auto;container-type:normal;padding:4px 12px 0;}
 .a-mem i:nth-child(2){background:#f2c94c;box-shadow:0 4px 16px rgba(242,201,76,.55);}
 .a-mem i:nth-child(3){background:#8a5a8c;}.a-mem i:nth-child(4){background:var(--correct);}
 .quien{margin:0;text-align:center;font-size:14px;color:var(--muted);}
+.compartir{width:calc(100% - 16px);max-width:476px;min-height:44px;margin:0 auto 2px;}
+.compartir svg{width:18px;height:18px;}
+#mi-dia .mensaje{margin:0 0 4px;padding:12px 14px;background:var(--bg);border-radius:10px;text-align:left;white-space:pre-line;overflow-wrap:anywhere;font-size:15px;color:var(--fg);}
 @media (max-height:620px){.juego{min-height:84px;padding:8px 12px;}.arte{height:60px;}.datos span{font-size:12px;}}
