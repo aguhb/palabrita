@@ -1,0 +1,6 @@
+# Siete letras: se aceptan aunque estén en tools/excluir.txt.
+# excluir.txt es para que no sean respuesta de Palabrita (conjugaciones y palabras como USTED o DÓNDE),
+# pero en Siete letras valen. Todas están en el diccionario es_AR. Se aplican con tools/limpiar_siete.py.
+estoy vamos estas puedo puede están había visto hemos dicho somos sería pueda podía habrá queda llama lleva trata habla acabo darle estés diría vayas hazlo solía irnos verme darme darte hayas serán vayan serás dando salga podrá estén yendo diste podré huele fuese hayan tenía leído caído ruego daría serlo juega hazme cuida diles muera damos dirás quita manda calla darse diera suele falla grita dimos darán baila saque salve quema dirán salva sobra dinos darás demos hazte niego andas huelo andan habré denme valía denle hazle detén daban dales irías únete borda dobla corro lloro cante cases dense jugué chupa choca salió fijar danos vendi vendo entro quedo rodea aleja basta monta polis
+dadme traga dadas viola pinto cobro dañar duelo sabor
+usted quién dónde según algún quizá adiós demás jamás ambos ambas aquel acaso ojalá caray hurra nomás

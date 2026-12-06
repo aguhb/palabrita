@@ -188,6 +188,12 @@ const futuros = datos.S.lista.slice(341 - datos.S.desde);
 ok(FUERA.has("ART") && NO_COMUNES.has("DATE"), "siete letras: se leen las listas a mano");
 ok(futuros.every(([, c, o]) => !(c + " " + o).split(" ").some((w) => FUERA.has(w))), "siete letras: desde el 341 no acepta abreviaturas ni palabras de afuera");
 ok(futuros.every(([, c]) => !c.split(" ").some((w) => NO_COMUNES.has(w))), "siete letras: desde el 341 no sugiere las no comunes");
+const sinTilde = (w) => w.toUpperCase().replace(/[ÁÉÍÓÚÜ]/g, (l) => "AEIOUU"["ÁÉÍÓÚÜ".indexOf(l)]); // la Ñ queda, como en tools/build_words.py
+const TAMBIEN = new Set([...listaAMano("tools/siete_tambien.txt")].map(sinTilde));
+ok(TAMBIEN.has("TENIA") && TAMBIEN.has("USTED"), "siete letras: se lee la lista de las que también valen");
+ok(futuros.every(([b, c, o]) => { const s = new Set((c + " " + o).split(" ")); return [...TAMBIEN].every((w) => FUERA.has(w) || !sale(w, b) || s.has(w)); }),
+  "siete letras: desde el 341 acepta las de excluir.txt que valen (TENÍA, USTED…) si se arman");
+ok(futuros.every(([, c, o]) => (c + " " + o).split(" ").length <= 450), "siete letras: ningún tablero pasa de 450 palabras");
 
 // ---------- Cubitos: el puntaje premia contar bien ----------
 // Desde el 7/12/2026 (día 341): pilas de tamaño impredecible, rapidez que pesa menos que acertar

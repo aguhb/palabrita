@@ -79,7 +79,8 @@ Cada regla dice en qué archivo vive, para poder comprobarla.
 - **Palabras aceptadas:** todas las formas del diccionario de 3 a 7 letras (plurales, conjugaciones), sin nombres propios ni las de `tools/excluir.txt`. Las tildes no cuentan.
   - Desde el 7/12/2026 tampoco se aceptan las abreviaturas y las palabras que no son castellano de `tools/siete_fuera.txt` (ART, SRA, ETC, NRO…).
   - Las de `tools/siete_no_comunes.txt` (DATE, DARE) se aceptan, pero no se sugieren.
-  - Las dos listas se aplican desde mañana con `tools/limpiar_siete.py`, sin necesidad de los diccionarios.
+  - Las de `tools/siete_tambien.txt` se aceptan aunque estén en `tools/excluir.txt`: son conjugaciones y palabras como TENÍA, ESTÁN, DÓNDE o USTED, que no sirven como respuesta de Palabrita pero en Siete letras valen.
+  - Las tres listas se aplican desde mañana con `tools/limpiar_siete.py`, sin necesidad de los diccionarios.
 - **"Algunas que se te escaparon":** hasta 8 palabras "comunes" que no encontraste, de la más larga a la más corta. "Comunes" son las formas básicas que aparecen al menos 1500 veces en una lista de frecuencias armada con subtítulos.
 - **Cómo se arma cada tablero:**
   - La palabra base es una palabra común de 7 letras.
@@ -184,7 +185,7 @@ Cada regla dice en qué archivo vive, para poder comprobarla.
 
 ## Para revisar
 
-Reglas que hoy funcionan así pero quizás no tienen sentido. Ninguna se cambió; están numeradas para responder por número.
+Reglas que quizás no tienen sentido, numeradas para responder por número. Las tachadas ya se resolvieron; el resto sigue como está hasta que Agus decida.
 
 **Marcador**
 
@@ -197,7 +198,8 @@ Reglas que hoy funcionan así pero quizás no tienen sentido. Ninguna se cambió
 
 5. ~~**Siete letras: "comunes" con ruido.**~~ Resuelto desde el 7/12/2026: ART ya no se acepta; DATE y DARE se aceptan, pero no se sugieren.
 6. ~~**Siete letras acepta abreviaturas.**~~ Resuelto desde el 7/12/2026: se sacaron unas 50 (NRO, SRA, SRTA, ETC, TEL, CIA…), que aparecían 1720 veces en los tableros que vienen.
-    - **Nuevo: Siete letras no acepta palabras normales que están en `tools/excluir.txt`.** Esa lista se armó para que Palabrita no tenga como respuesta conjugaciones, nombres propios ni groserías, pero el generador de Siete letras también la usa para rechazar palabras. Por eso, ESTOY, VAMOS, PUEDO, CERDO o JULIO no suman en Siete letras. Arreglarlo es contenido de días futuros, pero hacen falta los diccionarios para regenerar.
+    - ~~**Siete letras rechazaba palabras normales que están en `tools/excluir.txt`**~~ (SERÍA, ESTÁN, PODÍA, TENÍA, DAÑAR, SABOR, ADIÓS, DÓNDE, USTED…). Resuelto desde el 7/12/2026: se suman 459 veces en los tableros que vienen (`tools/siete_tambien.txt`).
+    - **Sigue sin aceptar** las de `tools/excluir.txt` que son nombres o groserías, aunque algunas también son palabras comunes: ÁNGEL, CONDE, LATÍN, JULIO, QUITO, DIANA o CHINA; ORINA, CERDO o MATÓN. ¿Se suman a `tools/siete_tambien.txt`?
 7. **Siete letras: las letras repetidas no se avisan.** Un tablero puede tener letras repetidas y no se avisa. Hoy dio la impresión de que DERROTA no se podía armar.
 8. **Memoria: se puede volver a ver la secuencia.** Saliendo y volviendo *mientras se muestra*, antes de tocar la primera lámpara, la ronda arranca de nuevo y se vuelve a ver. Solo termina si salís mientras repetís.
 9. **Cubitos** (resuelto desde el 7/12/2026; ver la sección de Cubitos):
@@ -206,7 +208,7 @@ Reglas que hoy funcionan así pero quizás no tienen sentido. Ninguna se cambió
     - ~~La rapidez pesaba tanto como acertar.~~ Ahora el extra llega a 5 y el extra completo dura hasta los 2 segundos.
     - ~~El error se medía solo en cubos.~~ En pilas de 15 o más, errar por 1 o por 2 vale más.
 10. **Escalera: rendirse y no llegar dan lo mismo.** Rendirse temprano o llegar a 40 pasos queda igual, "Sin llegar".
-11. **Escalera del 6/12:** anunciaba 4 pasos y se podía en 3. Desde el 7/12 eso no pasa, pero ese arreglo todavía no está publicado.
+11. ~~**Escalera del 6/12:** anunciaba 4 pasos y se podía en 3.~~ Resuelto y publicado: desde el 7/12 ninguna escalera tiene un camino más corto que el anunciado (hay una prueba).
 
 **Día y contenido**
 

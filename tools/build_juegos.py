@@ -115,17 +115,18 @@ def norm(w):
     return w.translate(TILDES).upper()
 
 def listas_siete():
-    """Las listas a mano de Siete letras, en mayúsculas sin tildes: (fuera, no_comunes).
-    fuera: no se aceptan. no_comunes: se aceptan, pero no se sugieren."""
+    """Las listas a mano de Siete letras, en mayúsculas sin tildes: (fuera, no_comunes, tambien).
+    fuera: no se aceptan. no_comunes: se aceptan, pero no se sugieren.
+    tambien: se aceptan aunque estén en tools/excluir.txt (que es para Palabrita)."""
     def leer(nombre):
         texto = (RAIZ / "tools" / nombre).read_text(encoding="utf-8")
         return {norm(w) for linea in texto.splitlines() for w in linea.split("#")[0].split()}
-    return leer("siete_fuera.txt"), leer("siete_no_comunes.txt")
+    return leer("siete_fuera.txt"), leer("siete_no_comunes.txt"), leer("siete_tambien.txt")
 
 def siete(fijas, dic, aff, freq):
     excluir = {norm(w) for w in (RAIZ / "tools/excluir.txt").read_text(encoding="utf-8").split()}
-    fuera, no_comunes = listas_siete()
-    excluir |= fuera
+    fuera, no_comunes, tambien = listas_siete()
+    excluir = (excluir - tambien) | fuera
     reglas = leer_aff(aff)
     es = lambda w: w == w.lower() and OK.fullmatch(w.translate(TILDES))
     todas, lemas = set(), set()

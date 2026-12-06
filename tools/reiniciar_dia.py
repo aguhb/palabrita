@@ -71,8 +71,8 @@ def escalera_nueva(dia, lista, desde, prohibidas):
 
 def diccionario(dic, aff, freq):
     excluir = {norm(w) for w in (RAIZ / "tools/excluir.txt").read_text(encoding="utf-8").split()}
-    fuera, no_comunes = listas_siete()
-    excluir |= fuera
+    fuera, no_comunes, tambien = listas_siete()
+    excluir = (excluir - tambien) | fuera
     reglas = leer_aff(aff)
     es = lambda w: w == w.lower() and OK.fullmatch(w.translate(TILDES))
     todas, lemas = set(), set()
