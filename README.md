@@ -4,7 +4,7 @@
 
 Cinco juegos cortos en español, pensados para el celular. Cada uno tiene un desafío por día, igual para todos.
 
-Las reglas completas (de cada juego, del marcador y de cómo se arma el contenido) están en [`docs/reglas.md`](docs/reglas.md).
+Las reglas completas (de cada juego, del marcador y de cómo se arma el contenido) están en [`docs/reglas.md`](docs/reglas.md). Los principios que no se negocian, entre ellos qué cambio puede entrar enseguida y cuál a la medianoche, están en [`docs/constitucion.md`](docs/constitucion.md); lo que cada jugador puede hacer, en [`docs/historias-de-usuario.md`](docs/historias-de-usuario.md).
 
 | Juego | Página | Se gana con |
 |---|---|---|
@@ -27,6 +27,7 @@ estilos.css      estilos compartidos
 words.js         palabras de Palabrita (soluciones y válidas); escaleras.js, siete.js: un desafío por día
 servidor/        Worker de Cloudflare (marcador) y esquema de la base D1
 tools/           generadores de contenido y pruebas (no los carga ninguna página)
+docs/           reglas, constitución e historias de usuario
 ```
 
 Los archivos que cargan las páginas viven en la raíz a propósito: moverlos cambiaría las direcciones que el celular tiene guardadas en caché. Se publica con GitHub Pages desde `main`: al cambiar un archivo, subir su `?v=` en las páginas que lo cargan.
@@ -35,7 +36,13 @@ Ninguna página lleva código ni estilos incrustados: la política de seguridad 
 
 ## Cambios sin afectar el día en curso
 
-Nada de lo que se publica puede cambiar el juego del día que se está jugando. El contenido ya va por número de día, así que un cambio de contenido toca solo días futuros; un cambio de reglas se condiciona al día (`Marcador.dia >= N`). Conviene publicarlo antes de la medianoche y no a las 00:00 justas: GitHub Pages tarda un par de minutos y el celular guarda los archivos hasta 10.
+La regla de oro: ningún cambio modifica partidas ni puntajes, ni puede generar una injusticia. Cada cambio es de una de tres clases (detalle en [`docs/constitucion.md`](docs/constitucion.md), principio 2):
+
+- **Inmediato:** lo visual que no cambia cómo se juega (marcador, textos, colores), documentación, pruebas y contenido de días futuros. Se publica cuando está listo.
+- **Medianoche:** reglas, puntaje, contenido de hoy, cómo se elige al ganador. Se condiciona al día (`dia >= N`) y se publica antes de la medianoche, no a las 00:00 justas: GitHub Pages tarda un par de minutos y el celular guarda los archivos hasta 10.
+- **Urgente:** algo roto o inseguro hoy; el arreglo mínimo, enseguida.
+
+Cada commit dice cuál es con una línea `Entra: …`.
 
 ## Pruebas
 
