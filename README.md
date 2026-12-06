@@ -4,6 +4,8 @@
 
 Cinco juegos cortos en español, pensados para el celular. Cada uno tiene un desafío por día, igual para todos.
 
+Las reglas completas (de cada juego, del marcador y de cómo se arma el contenido) están en [`docs/reglas.md`](docs/reglas.md).
+
 | Juego | Página | Se gana con |
 |---|---|---|
 | Palabrita: la palabra del día en 6 intentos | `palabrita.html` | menos intentos |
