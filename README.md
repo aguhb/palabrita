@@ -24,7 +24,8 @@ marcador.js      sesión, marcador y el día de juego (compartido)
 comun.js         barra, ventanas y resultado de los juegos (compartido)
 polilla.js       acompañantes: el motor; bichos.js: dibujos y frases
 estilos.css      estilos compartidos
-words.js         palabras de Palabrita (soluciones y válidas); escaleras.js, siete.js: un desafío por día
+words.js         palabras de Palabrita (soluciones y válidas); escaleras.js, panal.js: un desafío por día
+                 (siete.js: los de Siete letras hasta el 6/12/2026)
 servidor/        Worker de Cloudflare (marcador) y esquema de la base D1
 tools/           generadores de contenido y pruebas (no los carga ninguna página)
 docs/           reglas, constitución e historias de usuario
@@ -48,7 +49,7 @@ Cada commit dice cuál es con una línea `Entra: …`.
 
 `node tools/probar.mjs` (sin red ni base real). Revisa el servidor con una base de mentira, los días reiniciados, el sorteo de acompañantes y el contenido de cada día: que cada escalera sea un camino válido y que **no haya uno más corto que el anunciado** con las palabras que el juego acepta, y que cada palabra de Siete letras se arme con las fichas. Corren solas en cada push (GitHub Actions).
 
-Los desafíos de Escalera (`escaleras.js`) y Siete letras (`siete.js`) se generan con `tools/build_juegos.py escaleras` y `tools/build_juegos.py siete es_AR.dic es_AR.aff es_full.txt`. Solo cambian los días desde mañana (o desde el día que se indique al final, nunca hoy ni antes): los ya jugados se copian tal cual.
+Los desafíos de Escalera (`escaleras.js`) se generan con `tools/build_juegos.py escaleras`, y los de Siete letras (`panal.js`, desde el 7/12/2026) con `tools/build_panal.py es_AR.dic es_AR.aff es_full.txt`. Los de Siete letras hasta el 6/12 están en `siete.js` (`tools/build_juegos.py siete`). Solo cambian los días desde mañana (o desde el día que se indique al final, nunca hoy ni antes): los ya jugados se copian tal cual.
 
 ## Práctica
 

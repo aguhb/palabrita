@@ -536,11 +536,13 @@ var Marcador = (function(){
         return de.filter(function(f){ return f.nombre === n && f.valor !== null; });
       });
       lista.push({titulo:"Partidas", celdas:porJugador(nombres, function(n){ return {texto:mias[n].length}; })});
+      // Siete letras cambió de juego el 7/12/2026 (el panal): desde ese día, el récord cuenta solo lo nuevo
+      var recordDesde = vista === "siete" && DIA >= 341 ? 341 : 0;
       var mejor = porJugador(nombres, function(n){
-        return mias[n].filter(function(f){ return f.valor !== 999; }).sort(function(a, b){ return a.valor - b.valor; })[0] || null;
+        return mias[n].filter(function(f){ return f.valor !== 999 && f.dia >= recordDesde; }).sort(function(a, b){ return a.valor - b.valor; })[0] || null;
       });
       var marcas = mejorDeFila(porJugador(nombres, function(n){ return mejor[n] ? mejor[n].valor : null; }));
-      lista.push({titulo:vista === "escalera" ? "Menos pasos" : "Récord", unidad:UNIDAD[vista],
+      lista.push({titulo:vista === "escalera" ? "Menos pasos" : recordDesde ? "Récord desde el 7/12" : "Récord", unidad:UNIDAD[vista],
         celdas:porJugador(nombres, function(n){ return mejor[n] ? {texto:mejor[n].puntos, clase:marcas[n] || ""} : {texto:"–", clase:"falta"}; })});
     }
     cuerpo.appendChild(cuadros(nombres, lista));

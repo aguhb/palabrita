@@ -195,6 +195,50 @@ ok(futuros.every(([b, c, o]) => { const s = new Set((c + " " + o).split(" ")); r
   "siete letras: desde el 341 acepta las de excluir.txt que valen (TENÍA, USTED…) si se arman");
 ok(futuros.every(([, c, o]) => (c + " " + o).split(" ").length <= 450), "siete letras: ningún tablero pasa de 450 palabras");
 
+// ---------- Siete letras desde el 7/12/2026: el panal ----------
+// Siete letras distintas, la del centro (la primera) en todas las palabras, 4 letras o más.
+// Lo que el juego anuncia (luz plena, "se te escaparon", niveles) tiene que ser cierto.
+const pan = {};
+vm.runInNewContext(leer("words.js") + leer("panal.js") + leer("juegos/panal.js").split("// ---------- El juego ----------")[0] +
+  ";this.SOL=SOLUCIONES;this.P=PANAL;this.R=PanalReglas;", pan);
+const { P: PANAL, R: PR } = pan;
+const tablerosPanal = PANAL.lista.concat(PANAL.practica);
+const palabrasDe = ([, c, o]) => (c + " " + o).trim().split(" ");
+const conjunto = (t) => [...t[0]].sort().join("");
+ok(PANAL.desde === 341 && PR.DESDE === 341 && /if\(Centro\.dia >= 341\) return;/.test(leer("juegos/siete.js")),
+  "panal: arranca el 7/12 y el juego viejo se corre solo hasta el 6/12");
+ok(PANAL.lista.length >= 700 && PANAL.practica.length >= 100, `panal: ${PANAL.lista.length} días y ${PANAL.practica.length} de práctica`);
+ok(tablerosPanal.every((t) => /^[A-ZÑ]{7}$/.test(t[0]) && new Set(t[0]).size === 7), "panal: siete letras distintas en cada tablero");
+ok(tablerosPanal.every((t) => { const ws = palabrasDe(t); return new Set(ws).size === ws.length && ws.every((w) => w.length >= 4 && w.includes(t[0][0]) && [...w].every((l) => t[0].includes(l))); }),
+  "panal: cada palabra aceptada tiene 4 letras o más, usa solo las del panal y lleva la del centro");
+ok(tablerosPanal.every((t) => t[1].split(" ").some(PR.plena)), "panal: todos los días hay una luz plena entre las comunes");
+ok(tablerosPanal.every((t) => { const c = t[1].split(" ").length; return c >= 20 && c <= 50 && palabrasDe(t).length <= 220; }), "panal: entre 20 y 50 comunes y no más de 220 aceptadas");
+const topeSiete = Number(/siete:\s*(\d+)/.exec(/const TOPES = \{[^}]*\}/.exec(codigo)[0])[1]);
+ok(tablerosPanal.every((t) => PR.suma(palabrasDe(t)) <= topeSiete), `panal: ni encontrando todo se pasa del tope del servidor (${topeSiete})`);
+const diasPanal = new Set(PANAL.lista.map(conjunto));
+ok(PANAL.practica.every((t) => !diasPanal.has(conjunto(t))), "panal: la práctica nunca adelanta las letras de un día de juego");
+ok(!tablerosPanal.some((t) => conjunto(t) === "AGINOTU"), "panal: el tablero de la vista previa no sale nunca");
+const ultimoUso = {};
+let repetidoPronto = 0;
+PANAL.lista.forEach((t, n) => { const k = conjunto(t), dia = PANAL.desde + n; if (dia - (ultimoUso[k] ?? -1e6) <= 365) repetidoPronto++; ultimoUso[k] = dia; });
+ok(repetidoPronto === 0, "panal: las mismas siete letras no vuelven antes de un año");
+const respuestaPalabrita = (d) => pan.SOL[{ 338: 641, 339: 695 }[d] ?? (d - 1) % pan.SOL.length];
+ok(PANAL.lista.every((t, n) => { const dia = PANAL.desde + n, ws = new Set(palabrasDe(t)); for (let x = dia - 2; x <= dia + 7; x++) if (ws.has(respuestaPalabrita(x))) return false; return true; }),
+  "panal: no acepta respuestas de Palabrita de esos días");
+ok(tablerosPanal.every((t) => !palabrasDe(t).some((w) => FUERA.has(w)) && !t[1].split(" ").some((w) => NO_COMUNES.has(w))),
+  "panal: sin abreviaturas ni groserías, y sin sugerir las no comunes");
+ok(PR.puntos("GATO") === 1 && PR.puntos("GITANO") === 6 && PR.puntos("ANTIGUO") === 14 && PR.plena("ANTIGUO") && !PR.plena("AGUANTO"),
+  "panal: puntos (4 letras 1, 5 o más 1 por letra, luz plena +7)");
+const nivelesMuestra = PR.niveles(["GATO", "GITANO", "ANTIGUO"]); // 21 puntos
+ok(nivelesMuestra.map((n) => n.desde).join() === "0,1,3,6,11,15,21" && nivelesMuestra[6].nombre === "Polilla de oro", "panal: niveles sobre los puntos de las comunes");
+ok(PR.nivel(0, nivelesMuestra) === 0 && PR.nivel(6, nivelesMuestra) === 3 && PR.nivel(21, nivelesMuestra) === 6 && PR.nivel(99, nivelesMuestra) === 6, "panal: el nivel según los puntos");
+const valMuestra = new Set(["GATO", "GITANO"]), letrasMuestra = "GAINOTU".split("");
+ok(PR.revisar("GAT", letrasMuestra, valMuestra, []) === "corta" && PR.revisar("GXTO", letrasMuestra, valMuestra, []) === "letras" &&
+  PR.revisar("TOTO", letrasMuestra, valMuestra, []) === "centro" && PR.revisar("GATO", letrasMuestra, valMuestra, ["GATO"]) === "repetida" &&
+  PR.revisar("GOTA", letrasMuestra, valMuestra, []) === "no" && PR.revisar("GATO", letrasMuestra, valMuestra, []) === null,
+  "panal: por qué no vale una palabra");
+ok(PR.delDia(PANAL, 341, false) === PANAL.lista[0] && PANAL.practica.includes(PR.delDia(PANAL, 341, true, () => 0.5)), "panal: tablero del día y de práctica");
+
 // ---------- Cubitos: el puntaje premia contar bien ----------
 // Desde el 7/12/2026 (día 341): pilas de tamaño impredecible, rapidez que pesa menos que acertar
 // y más tolerancia en las pilas grandes. Hasta el 6/12 rige lo de antes, sin tocar.

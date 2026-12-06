@@ -70,23 +70,38 @@ Cada regla dice en qué archivo vive, para poder comprobarla.
   - Hay unas 570 escaleras posibles. Cada una sale una vez; cuando se terminan (desde el 11/6/2028), vuelven al revés, más de un año después.
   - Los días ya jugados nunca se regeneran.
 
-### Siete letras (`juegos/siete.js`, contenido en `siete.js`)
+### Siete letras (`juegos/panal.js`, contenido en `panal.js`)
 
-- Siete fichas, que son las letras mezcladas de una palabra de 7 letras. **Puede haber letras repetidas**: pasa en 463 de los 730 tableros. El 6/12 eran R O R D T A E, con dos R.
-- Cada ficha se usa una vez por palabra. Una letra que aparece dos veces se puede usar dos veces.
-- **Palabras de 3 a 7 letras, en 90 segundos.** El reloj arranca al tocar "Empezar" y no se frena aunque salgas.
-- **Puntos:** 3 letras 1 · 4 letras 2 · 5 letras 4 · 6 letras 6 · 7 letras 10. Una palabra repetida no suma.
-- **Palabras aceptadas:** todas las formas del diccionario de 3 a 7 letras (plurales, conjugaciones), sin nombres propios ni las de `tools/excluir.txt`. Las tildes no cuentan.
-  - Desde el 7/12/2026 tampoco se aceptan las abreviaturas y las palabras que no son castellano de `tools/siete_fuera.txt` (ART, SRA, ETC, NRO…).
-  - Las de `tools/siete_no_comunes.txt` (DATE, DARE) se aceptan, pero no se sugieren.
-  - Las de `tools/siete_tambien.txt` se aceptan aunque estén en `tools/excluir.txt`: son conjugaciones y palabras como TENÍA, ESTÁN, DÓNDE o USTED, que no sirven como respuesta de Palabrita pero en Siete letras valen.
-  - Las tres listas se aplican desde mañana con `tools/limpiar_siete.py`, sin necesidad de los diccionarios.
-- **"Algunas que se te escaparon":** hasta 8 palabras "comunes" que no encontraste, de la más larga a la más corta. "Comunes" son las formas básicas que aparecen al menos 1500 veces en una lista de frecuencias armada con subtítulos.
-- **Cómo se arma cada tablero:**
-  - La palabra base es una palabra común de 7 letras.
-  - Tiene entre 15 y 130 palabras comunes y no más de 450 aceptadas en total. La limpieza del 7/12 dejó 14 tableros con algo menos de 15 comunes.
-  - Con esas letras no se puede armar la respuesta de Palabrita del día.
-  - El mismo juego de letras no se repite en la misma vuelta por la lista.
+**Desde el 7/12/2026: el panal.**
+
+- **Siete letras distintas en un panal.** La del centro va en todas las palabras.
+- Palabras de **4 letras o más**. Cada letra se puede usar las veces que quieras. Las tildes no cuentan; la Ñ es una letra aparte.
+- **3 minutos.** El reloj arranca al tocar "Empezar" y no se frena aunque salgas. Un intento por día.
+- **Puntos:** 4 letras, 1. De 5 en adelante, 1 por letra. La que usa las siete letras (**la luz plena**) suma 7 más: ANTIGUO vale 14. Una palabra repetida no suma. El duelo lo gana quien hace más puntos, como antes.
+- **Niveles:** Huevo, Oruga (5 %), Capullo (15 %), Primer vuelo (30 %), Polilla (50 %), Gran polilla (70 %) y Polilla de oro (100 %), sobre los puntos que dan las palabras comunes del día. Las raras también suman, así que se puede llegar arriba sin encontrar todas las comunes. Solo muestran cómo vas: el duelo es por puntos.
+- **Palabras aceptadas:** todas las formas del diccionario `es_AR` (plurales, conjugaciones) que se arman con esas letras. No valen:
+  - nombres propios;
+  - las de `tools/excluir.txt`, salvo las de `tools/siete_tambien.txt` (conjugaciones y palabras como TENÍA, ESTÁN, DÓNDE o USTED, que no sirven como respuesta de Palabrita pero acá sí);
+  - las de `tools/siete_fuera.txt`: abreviaturas (SRA, ETC, NRO…), palabras que no son castellano (ART, YES) y groserías;
+  - ninguna forma de joder, follar, cagar ni coger (`GROSEROS` en `tools/build_panal.py`).
+- **"Algunas que se te escaparon":** hasta 8 palabras comunes que no encontraste, de la más larga a la más corta. "Comunes" son las aceptadas que aparecen 1000 veces o más en una lista de frecuencias armada con subtítulos, salvo las de `tools/siete_no_comunes.txt` (DATE, DARE, TELL, MISS), que se aceptan pero no se sugieren.
+- **Cómo se arma cada tablero** (`tools/build_panal.py`; las pruebas comprueban todo esto):
+  - Entre 20 y 50 comunes, no más de 220 aceptadas y al menos una luz plena entre las comunes.
+  - Ninguna aceptada es respuesta de Palabrita de dos días antes a siete después.
+  - Las mismas siete letras no vuelven antes de un año, y la del centro no se repite dos días seguidos.
+  - La práctica tiene 120 tableros propios, con letras que nunca salen en un día de juego.
+  - El tablero de la vista previa (A G I N O T U) no sale nunca.
+- **El récord** de Siete letras en el marcador cuenta desde el 7/12 ("Récord desde el 7/12"), porque los puntos de antes eran de otro juego. Los días ganados y las partidas no cambian.
+
+**Hasta el 6/12/2026** (`juegos/siete.js`, contenido en `siete.js`; desde el 7/12 esos archivos ya no se usan):
+
+- Siete fichas, que eran las letras mezcladas de una palabra de 7 letras. **Podía haber letras repetidas**: el 6/12 eran R O R D T A E, con dos R.
+- Cada ficha se usaba una vez por palabra. Una letra que aparecía dos veces se podía usar dos veces.
+- **Palabras de 3 a 7 letras, en 90 segundos.**
+- **Puntos:** 3 letras 1 · 4 letras 2 · 5 letras 4 · 6 letras 6 · 7 letras 10.
+- **Palabras aceptadas:** todas las formas del diccionario de 3 a 7 letras, sin nombres propios ni las de `tools/excluir.txt`.
+- **"Algunas que se te escaparon":** hasta 8 formas básicas que aparecen al menos 1500 veces en la lista de frecuencias.
+- **Cada tablero:** una palabra común de 7 letras como base, entre 15 y 130 palabras comunes y no más de 450 aceptadas, y con esas letras no se podía armar la respuesta de Palabrita del día.
 
 ### Memoria de polilla (`juegos/memoria.js`)
 
@@ -145,7 +160,7 @@ Cada regla dice en qué archivo vive, para poder comprobarla.
   - Siete letras y Memoria: más puntos.
   - Cubitos: más puntos y, a igual puntaje, menos tiempo.
 - **Tabla general:** "Días ganados" de cada juego y el total, que es la suma de los cinco. Se ve "Este mes" (el mes calendario) o el "Histórico".
-- **Tabla de cada juego:** los resultados de hoy, los días ganados, las partidas y el récord ("Menos pasos" en Escalera).
+- **Tabla de cada juego:** los resultados de hoy, los días ganados, las partidas y el récord ("Menos pasos" en Escalera; en Siete letras, desde el 7/12).
 - **Tabla de Palabrita:**
   - Días ganados, partidas, porcentaje de aciertos y promedio de intentos cuando acertó.
   - **Racha:** días seguidos en que adivinaste la palabra, haya habido duelo o no. La "racha actual" sigue viva si acertaste hoy o ayer.
@@ -200,7 +215,7 @@ Reglas que quizás no tienen sentido, numeradas para responder por número. Las 
 6. ~~**Siete letras acepta abreviaturas.**~~ Resuelto desde el 7/12/2026: se sacaron unas 50 (NRO, SRA, SRTA, ETC, TEL, CIA…), que aparecían 1720 veces en los tableros que vienen.
     - ~~**Siete letras rechazaba palabras normales que están en `tools/excluir.txt`**~~ (SERÍA, ESTÁN, PODÍA, TENÍA, DAÑAR, SABOR, ADIÓS, DÓNDE, USTED…). Resuelto desde el 7/12/2026: se suman 459 veces en los tableros que vienen (`tools/siete_tambien.txt`).
     - **Sigue sin aceptar** las de `tools/excluir.txt` que son nombres o groserías, aunque algunas también son palabras comunes: ÁNGEL, CONDE, LATÍN, JULIO, QUITO, DIANA o CHINA; ORINA, CERDO o MATÓN. ¿Se suman a `tools/siete_tambien.txt`?
-7. **Siete letras: las letras repetidas no se avisan.** Un tablero puede tener letras repetidas y no se avisa. Hoy dio la impresión de que DERROTA no se podía armar.
+7. ~~**Siete letras: las letras repetidas no se avisan.**~~ Resuelto desde el 7/12/2026: con el panal, las siete letras son siempre distintas.
 8. **Memoria: se puede volver a ver la secuencia.** Saliendo y volviendo *mientras se muestra*, antes de tocar la primera lámpara, la ronda arranca de nuevo y se vuelve a ver. Solo termina si salís mientras repetís.
 9. **Cubitos** (resuelto desde el 7/12/2026; ver la sección de Cubitos):
     - ~~La barra no coincidía con el extra.~~ Ahora se vacía justo cuando el extra llega a 0.
@@ -213,6 +228,6 @@ Reglas que quizás no tienen sentido, numeradas para responder por número. Las 
 **Día y contenido**
 
 12. **La edición no coincide entre juegos.** Palabrita va un número adelante de los otros juegos.
-13. **La práctica adelanta días futuros.** En Escalera y Siete letras, la práctica saca el desafío de otro día de la lista, y casi todos son días que todavía no se jugaron. Que sea justo el de mañana pasa 1 de cada 729 veces.
+13. **La práctica adelanta días futuros.** En Escalera, la práctica saca el desafío de otro día de la lista, y casi todos son días que todavía no se jugaron. Que sea justo el de mañana pasa 1 de cada 729 veces. En Siete letras se resolvió desde el 7/12/2026: el panal tiene tableros propios de práctica.
 14. **Palabras que vuelven antes de tiempo:** las dos palabras que se usaron en los reinicios del 4/12 y del 5/12 vuelven a ser respuesta de Palabrita en 2027 (4/10 y 27/11).
 15. **Los puntajes no se pueden verificar.** Los calcula el celular. Alcanza mientras se juegue entre conocidos.

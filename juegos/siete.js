@@ -1,6 +1,8 @@
-// Siete letras: palabras de 3 a 7 letras en 90 segundos.
+// Siete letras hasta el 6/12/2026: palabras de 3 a 7 letras en 90 segundos.
+// Desde el 7/12 se juega el panal (juegos/panal.js); esto queda para los días anteriores.
 (function(){
   "use strict";
+  if(Centro.dia >= 341) return;
   var C = Centro, $ = C.$, el = C.el;
   C.armar({juego:"siete", titulo:"Siete letras", ayuda:
     '<p>Con las siete letras armá todas las palabras que puedas en 90 segundos. Cada letra se usa una vez por palabra.</p>' +

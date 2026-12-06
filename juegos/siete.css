@@ -24,3 +24,24 @@ main.siete{flex-direction:column;container-type:normal;}
 .solucion{margin-top:14px;}
 #result .camino{color:var(--fg);font-weight:700;line-height:1.7;}
 @media (max-height:580px){.letra{height:42px;font-size:22px;}#armada{height:34px;font-size:22px;margin-bottom:6px;}#juego .modal-btns{margin-top:8px;}#juego .btn{min-height:40px;}}
+
+/* Desde el 7/12/2026: el panal (juegos/panal.js) */
+.nivel{display:flex;align-items:center;gap:10px;}
+.nivel b{min-width:98px;font-size:15px;}
+.escalon{flex:1;position:relative;display:flex;align-items:center;height:22px;}
+.escalon::before{content:"";position:absolute;left:4px;right:4px;top:50%;height:2px;margin-top:-1px;background:var(--border);}
+.escalon i{position:relative;flex:1;display:flex;justify-content:center;align-items:center;}
+.escalon i::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--border);}
+.escalon i.ok::after{background:var(--present);}
+.escalon i.aca::after{display:none;}
+.escalon i.aca span{min-width:22px;height:22px;padding:0 4px;border-radius:11px;background:#f3d27a;color:#19191b;font-size:11px;font-style:normal;font-weight:800;display:flex;align-items:center;justify-content:center;}
+.falta{margin:-4px 0 0;color:var(--muted);font-size:13px;min-height:18px;}
+#armada .c{color:#f3d27a;}
+#armada .no{color:var(--muted);}
+#letras.panal{display:block;position:relative;width:min(250px,66vw);aspect-ratio:314/301;max-width:none;margin:0 auto 6px;padding:0;}
+#letras.panal::before{content:"";position:absolute;inset:-8%;border-radius:50%;background:radial-gradient(circle,rgba(243,210,122,.2),rgba(243,210,122,0) 60%);pointer-events:none;}
+.celda{position:absolute;border:0;padding:0;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--absent);color:var(--fg);font-size:clamp(22px,7vw,28px);font-weight:800;transition:transform .12s var(--out),filter .15s ease;}
+.celda:active{transform:scale(.92);}
+.celda:focus-visible{filter:brightness(1.35);}
+.celda.centro{background:radial-gradient(circle at 50% 42%,#fff3c8,#f3d27a 48%,var(--present));color:#19191b;}
+@media (max-height:580px){#letras.panal{width:min(190px,56vw);}.celda{font-size:20px;}}

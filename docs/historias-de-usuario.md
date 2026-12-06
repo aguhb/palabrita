@@ -84,18 +84,28 @@ Como jugador, quiero que "se puede en N" sea de verdad lo mínimo, para saber si
 
 ## E. Siete letras
 
-### HU-13 · Armar palabras contra reloj ⚠️
-Como jugador, quiero armar todas las palabras que pueda con siete fichas en 90 segundos.
-- Cada ficha se usa una vez por palabra; si una letra está dos veces, se puede usar dos veces.
-- El reloj arranca al tocar "Empezar" y no se frena aunque salga.
-- Puntos: 3 letras 1 · 4 letras 2 · 5 letras 4 · 6 letras 6 · 7 letras 10. Una palabra repetida no suma.
-- Toda palabra aceptada se puede armar con las fichas (esto tiene prueba automática; el resto no).
-- Se aceptan palabras del castellano; no abreviaturas (NRO, SRA, ETC) ni palabras de otro idioma (ART, YES). Las conjugaciones y palabras como TENÍA o USTED valen aunque no puedan ser respuesta de Palabrita. Desde el 7/12/2026; tiene prueba automática.
+Desde el 7/12/2026 se juega con un panal (`juegos/panal.js`). Hasta el 6/12 eran siete fichas en 90 segundos (`juegos/siete.js`).
 
-### HU-14 · Ver las que se me escaparon ✋
-Como jugador, quiero ver al final algunas palabras comunes que no encontré, para aprender.
-- Se muestran hasta 8, de la más larga a la más corta, y todas se podían armar.
-- No se sugieren abreviaturas ni palabras raras, aunque se acepten (DATE, DARE). Desde el 7/12/2026; tiene prueba automática.
+### HU-13 · Armar palabras con el panal ✅
+Como jugador, quiero armar todas las palabras que pueda con las letras del panal en 3 minutos.
+- Siete letras distintas; la del centro va en todas las palabras, de 4 letras o más, y cada letra se puede repetir.
+- Se escribe tocando los hexágonos o con el teclado. Mezclar cambia de lugar las seis de afuera; la del centro queda fija.
+- Avisa por qué no vale una palabra: muy corta, sin la del centro, con letras que no están, repetida o que no está en la lista.
+- Puntos: 4 letras 1 · 5 o más, 1 por letra · la luz plena (usa las siete letras), 7 más. Una palabra repetida no suma.
+- Todos los días hay al menos una luz plena entre las palabras comunes.
+- El reloj arranca al tocar "Empezar" y no se frena aunque salga. Al terminar se manda el puntaje y las palabras.
+- Se aceptan palabras del castellano; no abreviaturas, palabras de otro idioma ni groserías. Las conjugaciones y palabras como TENÍA o USTED valen.
+- Las pruebas automáticas cubren el contenido de cada tablero, los puntos, los niveles y por qué no vale una palabra; la página completa se probó de punta a punta antes de publicarla.
+
+### HU-14 · Ver cómo voy y las que se me escaparon ✅
+Como jugador, quiero saber cómo voy mientras juego y ver al final algunas palabras comunes que no encontré, para aprender.
+- Mientras juego veo los puntos, el nivel (de Huevo a Polilla de oro) y cuánto me falta para el siguiente.
+- Al final se muestran hasta 8 comunes que no encontré, de la más larga a la más corta, y todas valían.
+- No se sugieren palabras raras, aunque se acepten (DATE, DARE).
+
+### HU-33 · Practicar sin adelantar días ✅
+Como jugador, quiero practicar Siete letras sin ver por adelantado las letras de un día que todavía no se jugó.
+- La práctica usa tableros propios, con letras que nunca salen en un día de juego, y no manda nada al marcador.
 
 ## F. Memoria de polilla
 
@@ -219,6 +229,6 @@ Son los lugares donde un cambio puede romper algo sin que nadie se entere hasta 
 1. **Los colores de Palabrita con letras repetidas** (HU-07).
 2. **La cola de resultados sin conexión** (HU-21).
 3. **La entrada con PIN y el bloqueo** (HU-02 a HU-04): el servidor se prueba con pases, pero no la creación del PIN ni los bloqueos.
-4. **El puntaje de Siete letras y Memoria** (HU-13, HU-15).
+4. **El puntaje de Memoria** (HU-15). El de Siete letras tiene pruebas desde el 7/12/2026.
 
 Sumarles pruebas no cambia nada para los jugadores y se puede hacer cuando quieras.
