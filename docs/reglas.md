@@ -109,6 +109,7 @@ Cada regla dice en qué archivo vive, para poder comprobarla.
 - **Un solo error termina.** Si salís mientras estás repitiendo, también termina.
 - Va cada vez más rápido: 640 milésimas por luz con 3 luces, 35 menos por ronda, hasta 330.
 - La misma lámpara nunca se prende tres veces seguidas. La secuencia es la misma para todos ese día.
+- El toque cuenta apenas se apoya el dedo, la zona de toque es un poco más grande que la lámpara y se puede responder apenas se prende la última luz.
 
 ### Cubitos (`juegos/cubos.js`)
 

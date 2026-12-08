@@ -8,6 +8,9 @@ main.memoria{flex-direction:column;gap:14px;}
   transition:background-color .12s ease, box-shadow .2s ease, transform .12s var(--out);
 }
 .lampara:disabled{cursor:default;}
+/* zona de toque: el cuadrado entero y un poco más, no solo el círculo */
+.lampara{position:relative;touch-action:none;}
+.lampara::after{content:"";position:absolute;inset:-11px;}
 .lampara.prendida{background:var(--luz);box-shadow:0 6px 34px color-mix(in srgb,var(--luz) 65%,transparent);transform:scale(1.05);}
 .lampara:active:not(:disabled){transform:scale(.95);}
 .pie{display:flex;justify-content:center;padding:6px 12px 0;}

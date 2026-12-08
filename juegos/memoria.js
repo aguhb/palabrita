@@ -39,7 +39,9 @@
     lamparas[i]._t = setTimeout(function(){ lamparas[i].classList.remove("prendida"); }, ms);
   }
   COLORES.forEach(function(color, i){
-    var b = C.boton("", "lampara", function(){ tocar(i); });
+    var b = C.boton("", "lampara", function(e){ if(e.detail === 0) tocar(i); }); // detail 0: teclado o lector de pantalla
+    // el toque cuenta al apoyar el dedo: "click" se pierde si el dedo se corre o hay otro apoyado
+    b.addEventListener("pointerdown", function(e){ if(e.button === 0) tocar(i); });
     b.style.setProperty("--luz", color);
     b.setAttribute("aria-label", "Lámpara " + (i + 1));
     b.disabled = true;
@@ -60,6 +62,7 @@
       if(i >= largo){ habilitar(true); turno("Tu turno: 0 de " + largo); return; }
       prender(secuencia[i], ritmo * .65);
       i++;
+      if(i === largo) return seguir(); // se puede responder apenas se prende la última
       setTimeout(seguir, ritmo);
     }, 700);
   }
@@ -77,6 +80,7 @@
       return terminar(1100);
     }
     prender(i, 260);
+    C.animar(lamparas[i], [{filter:"brightness(.45)"}, {filter:"brightness(1)"}], {duration:160}); // dos toques seguidos se ven como dos
     paso++;
     turno("Tu turno: " + paso + " de " + largo);
     if(paso === largo){
