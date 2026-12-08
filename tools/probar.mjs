@@ -93,17 +93,21 @@ const reinicioCelular = /var REINICIOS = (\{[^}]*\})/.exec(leer("marcador.js"))[
 ok(reinicioServidor === reinicioCelular, "REINICIOS igual en el celular y en el servidor");
 
 const nombres = ["Gabi", "Agus", "Mati", "Paloma", "práctica"].concat(Array.from({ length: 300 }, (_, i) => "n" + i));
-let seguidos = 0, incompletos = 0, polillaEl339 = 0;
+let seguidos = 0, incompletos = 0, polillaEl339 = 0, leonAntes = 0;
 for (const n of nombres) {
   for (let d = 340; d < 340 + 360; d++) if (P.sorteo(n, d) === P.sorteo(n, d - 1)) seguidos++;
   for (let k = 0; k < 90; k++) {
-    const vistos = new Set([0, 1, 2, 3].map((i) => P.sorteo(n, 340 + 4 * k + i)));
-    if (vistos.size !== 4) incompletos++;
+    if (new Set([0, 1, 2, 3, 4].map((i) => P.sorteo(n, 343 + 5 * k + i))).size !== 5) incompletos++;
   }
+  for (let d = 339; d < 343; d++) if (P.sorteo(n, d) === "leon") leonAntes++;
   if (P.sorteo(n, 339) === "polilla") polillaEl339++;
 }
 ok(seguidos === 0, "nunca el mismo acompañante dos días seguidos");
-ok(incompletos === 0, "de a cuatro días salen los cuatro");
+ok(incompletos === 0, "desde el 9/12 salen los cinco cada cinco días");
+ok(leonAntes === 0, "el León no sale antes del 9/12/2026");
+// lo ya sorteado hasta el 8/12 (copiado del juego publicado antes de sumar al León) no cambia
+const antes = ["sapo polilla sapo pulpo", "sapo gato pulpo sapo", "pulpo sapo gato polilla", "sapo gato polilla pulpo", "gato pulpo gato polilla"];
+ok(["Gabi", "Agus", "Mati", "Paloma", "práctica"].every((n, i) => [339, 340, 341, 342].map((d) => P.sorteo(n, d)).join(" ") === antes[i]), "hasta el 8/12 el sorteo es el de siempre");
 ok(polillaEl339 === 0, "el 5/12/2026 no sale la polilla");
 for (const [quien, b] of Object.entries(B)) {
   for (const [cat, lista] of Object.entries(b.frases)) {

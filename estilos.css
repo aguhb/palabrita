@@ -271,11 +271,12 @@
   #who .btn.principal{background:var(--tinta);color:#fff;}
   #who .link{color:var(--tinta);}
   #who h2:focus{outline:none;}
-  /* El acompañante del día (polilla.js + bichos.js): Polilla, Sapo, Gato o Pulpo */
+  /* El acompañante del día (polilla.js + bichos.js): Polilla, Sapo, Gato, Pulpo o León */
   .k-polilla{--globo:#f6f6f4;--globo-tinta:#19191b;}
   .k-sapo{--globo:#eef1dc;--globo-tinta:#26301c;}
   .k-gato{--globo:#f7f2e4;--globo-tinta:#2a1b20;}
   .k-pulpo{--globo:#fde6df;--globo-tinta:#3a1a14;}
+  .k-leon{--globo:#fdf0c8;--globo-tinta:#3a2408;}
   .bicho{position:relative;z-index:3;width:56px;height:56px;padding:0;background:none;border:0;border-radius:50%;touch-action:manipulation;transition:opacity .3s ease;}
   .bicho:empty{visibility:hidden;}
   .bicho svg,.moth-line svg,#help .moth svg,.lugar svg{width:100%;height:100%;stroke:none;overflow:visible;}
@@ -375,6 +376,18 @@
   @keyframes temblor{to{transform:translateX(1px);}}
   @keyframes colores{0%{fill:#e8846f;}33%{fill:#b39ddb;}66%{fill:#f2c94c;}}
 
+  /* el León: mucha melena, celular y pose de ganador */
+  header .b-leon .melena{transform-origin:32px 24px;animation:respira 3.6s ease-in-out infinite;}
+  header.hablando .b-leon .celu{transform-origin:40px 42px;animation:selfie 1.1s ease-in-out 2;}
+  .b-leon.m-bien .mov,.b-leon.m-toque2 .mov{animation:salto .5s var(--out);}
+  .b-leon.m-gana .mov{animation:salto .5s var(--out) 2;}
+  .b-leon.m-gana .melena,.b-leon.m-toque3 .melena{animation:melena .6s var(--out) 2;}
+  .b-leon.m-mal .mov,.b-leon.m-pierde .mov{transform:translateY(2px) scaleY(.95);transition:transform .5s ease;}
+  .b-leon.m-nervio .sudor{display:inline;}
+  .b-leon.m-nervio .mov{animation:temblor .08s linear 24 alternate;}
+  @keyframes selfie{50%{transform:translate(-3px,-9px) rotate(-14deg);}}
+  @keyframes melena{45%{transform:scale(1.14) rotate(6deg);}}
+
   /* sonidos y sueño */
   .sonido{
     position:absolute;left:2px;top:44px;z-index:5;pointer-events:none;
@@ -410,6 +423,7 @@
   header.k-gato .dicho{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:15px;border-radius:6px;box-shadow:inset 0 0 0 1px #8c2f45,inset 0 0 0 3px #f7f2e4,inset 0 0 0 4px #8c2f45,0 8px 22px rgba(0,0,0,.45);transform:translate(-14px,-50%);transition:opacity .45s ease .12s, transform .9s var(--out) .12s;}
   header.k-pulpo .dicho{border-radius:20px 14px 22px 12px;box-shadow:inset 0 0 0 2px #e8846f,0 8px 22px rgba(0,0,0,.45);}
   header.k-pulpo.hablando .dicho{animation:globoTiembla .28s ease-in-out;}
+  header.k-leon .dicho{border-radius:14px;box-shadow:inset 0 0 0 2px #c8722a,0 8px 22px rgba(0,0,0,.45);font-weight:700;}
   header.k-sapo.hablando .dicho,header.k-gato.hablando .dicho{transform:translate(0,-50%);}
   @keyframes globoTiembla{25%{transform:translate(-3px,-50%);}75%{transform:translate(3px,-50%);}}
 
@@ -424,6 +438,7 @@
   @keyframes apagon{from{opacity:0;}}
   #ruleta h2{margin:0 0 22px;font-size:22px;letter-spacing:-.01em;}
   .lugares{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;}
+  .lugares.n5{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;}
   .lugar{position:relative;display:grid;place-items:center;aspect-ratio:1;}
   .lugar::before{
     content:"";position:absolute;inset:-8%;border-radius:50%;
@@ -453,6 +468,7 @@
   #ruleta .r-dicho.k-gato{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:16px;border-radius:6px;box-shadow:inset 0 0 0 1px #8c2f45,inset 0 0 0 3px #f7f2e4,inset 0 0 0 4px #8c2f45;}
   #ruleta .r-dicho.k-sapo{box-shadow:inset 0 0 0 2px #8a9a5b;border-radius:24px;}
   #ruleta .r-dicho.k-pulpo{box-shadow:inset 0 0 0 2px #e8846f;border-radius:20px 14px 22px 12px;}
+  #ruleta .r-dicho.k-leon{box-shadow:inset 0 0 0 2px #c8722a;font-weight:700;}
   .r-btns{display:flex;margin-top:20px;}
   .r-btns .btn{width:100%;flex:none;background:var(--fg);color:var(--bg);}
   #ruleta.girando .r-dicho,#ruleta.girando .r-btns{visibility:hidden;}

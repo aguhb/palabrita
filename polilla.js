@@ -1,4 +1,4 @@
-// El acompañante del día: Polilla, Sapo, Gato o Pulpo (dibujos y frases en bichos.js).
+// El acompañante del día: Polilla, Sapo, Gato, Pulpo o, desde el 9/12/2026, León (dibujos y frases en bichos.js).
 // Comenta cada jugada sin dar pistas, vive solo cuando no tocás nada y reacciona si lo tocás.
 // Se llama Polilla por compatibilidad: los juegos usan Polilla.decir, Polilla.callar, etc.
 var Polilla = (function(){
@@ -6,7 +6,10 @@ var Polilla = (function(){
 
   var DIA = Marcador.dia;
   var INICIO = 339; // 5/12/2026: primer día con acompañantes, y ese día sin polilla
-  var ORDEN = ["polilla", "sapo", "gato", "pulpo"];
+  var CON_LEON = 343; // 9/12/2026: se suma el León
+  var CUATRO = ["polilla", "sapo", "gato", "pulpo"];
+  var TODOS = CUATRO.concat("leon");
+  var ORDEN = DIA >= CON_LEON ? TODOS : CUATRO; // los que están hoy en la ruleta
   var practica = /[?&]practica(&|=|$)/.test(location.search);
   var calma = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : {matches:false};
 
@@ -41,7 +44,11 @@ var Polilla = (function(){
     pulpo:{habla:["abiertos","tiembla"], bien:["abiertos","sonrisa"], ups:["chicos","tiembla"], mal:["chicos","o","¡blup!"],
       nervio:["chicos","tiembla","pum pum pum"], gana:["felices","abierta","ji... ay... jeje"], pierde:["abiertos","tiembla"],
       mira:["abiertos","tiembla"], bostezo:["cerrados","o"], duerme:["cerrados","tiembla","blub"], susto:["chicos","o","¡blup!"],
-      toque1:["chicos","o","¡blup!"], toque2:["felices","sonrisa","jeje"], toque3:["cerrados","sonrisa"]}
+      toque1:["chicos","o","¡blup!"], toque2:["felices","sonrisa","jeje"], toque3:["cerrados","sonrisa"]},
+    leon:{habla:["abiertos","abierta"], bien:["felices","sonrisa"], ups:["chicos","recta"], mal:["chicos","tiembla","uff"],
+      nervio:["chicos","tiembla"], gana:["sobra","abierta","¡MASIVO!"], pierde:["cerrados","recta"], mira:["abiertos","sonrisa"],
+      bostezo:["cerrados","o"], duerme:["cerrados","recta"], susto:["chicos","o","¡MA!"], toque1:["chicos","o"],
+      toque2:["felices","sonrisa"], toque3:["sobra","sonrisa","link en bio"]}
   };
 
   var silencio = leer("polilla-silencio") === true;
@@ -75,18 +82,22 @@ var Polilla = (function(){
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
   }
-  // De a cuatro días salen los cuatro, mezclados, y nunca el mismo dos días seguidos.
+  // Por tandas del largo de la lista: salen todos, mezclados, y nunca el mismo dos días seguidos.
+  function porTandas(base, d, inicio, lista, previo){
+    var n = lista.length;
+    for(var k = 0; ; k++){
+      var desde = inicio + n * k, r = azar(base + 7919 * (k + 1)), p = lista.slice();
+      for(var i = n - 1; i > 0; i--){ var j = Math.floor(r() * (i + 1)), x = p[i]; p[i] = p[j]; p[j] = x; }
+      if(p[0] === previo) p.push(p.shift());
+      if(d < desde + n) return p[d - desde];
+      previo = p[n - 1];
+    }
+  }
   function bichoDe(nombre, d){
     var base = hash(String(nombre));
+    if(d >= CON_LEON) return porTandas(base, d, CON_LEON, TODOS, bichoDe(nombre, CON_LEON - 1));
     var previo = ["sapo", "gato", "pulpo"][Math.floor(azar(base ^ 0x9E3779B9)() * 3)];
-    if(d <= INICIO) return previo;
-    for(var k = 0; ; k++){
-      var desde = INICIO + 1 + 4 * k, r = azar(base + 7919 * (k + 1)), p = ORDEN.slice();
-      for(var i = 3; i > 0; i--){ var j = Math.floor(r() * (i + 1)), x = p[i]; p[i] = p[j]; p[j] = x; }
-      if(p[0] === previo) p.push(p.shift());
-      if(d < desde + 4) return p[d - desde];
-      previo = p[3];
-    }
+    return d <= INICIO ? previo : porTandas(base, d, INICIO + 1, CUATRO, previo);
   }
   function sesion(){ var s = leer("sesion"); return s && s.nombre; }
 
@@ -286,7 +297,7 @@ var Polilla = (function(){
     boton.innerHTML = dibujo();
     boton.className = "bicho b-" + actual;
     boton.setAttribute("aria-label", Quien() + ", tu acompañante de hoy");
-    ORDEN.forEach(function(c){ caja.classList.remove("k-" + c); });
+    TODOS.forEach(function(c){ caja.classList.remove("k-" + c); });
     caja.classList.add("k-" + actual);
     pintarAyuda();
   }
@@ -331,7 +342,7 @@ var Polilla = (function(){
     d.className = "girando";
     d.setAttribute("aria-labelledby", "ruleta-t");
     d.innerHTML = '<h2 id="ruleta-t" tabindex="-1" autofocus>¿Quién te acompaña hoy?</h2>' +
-      '<div class="lugares" aria-hidden="true">' + ORDEN.map(function(c){
+      '<div class="lugares n' + ORDEN.length + '" aria-hidden="true">' + ORDEN.map(function(c){
         return '<div class="lugar"><span class="sombra">' + BICHOS[c].svg + '</span><span class="color">' + BICHOS[c].svg + '</span></div>';
       }).join("") + '</div><p class="r-nombre" aria-live="polite"></p><p class="r-dicho"></p>' +
       '<div class="r-btns"><button class="btn" type="button">Vamos</button></div>';
@@ -341,7 +352,7 @@ var Polilla = (function(){
     // La frase y el botón ocupan su lugar desde el principio, invisibles: al revelar no salta nada.
     dicho.textContent = frase("ruleta", {Y:jugador}) || "";
     dicho.className = "r-dicho k-" + actual;
-    dicho.style.setProperty("--x", (gano * 25 + 12.5) + "%");
+    dicho.style.setProperty("--x", ((gano + .5) * 100 / ORDEN.length) + "%");
     function luz(i){ Array.prototype.forEach.call(lugares, function(l, j){ l.classList.toggle("luz", j === i); }); }
     function revelar(){
       if(fin) return;
@@ -355,9 +366,9 @@ var Polilla = (function(){
       vamos.focus();
       if(navigator.vibrate && !calma.matches) navigator.vibrate(25);
     }
-    var inicio = Math.floor(Math.random() * 4), total = 12 + ((gano - inicio + 4) % 4);
+    var n = ORDEN.length, inicio = Math.floor(Math.random() * n), total = 12 + ((gano - 12 - inicio) % n + n) % n;
     function girar(){
-      luz((inicio + paso) % 4);
+      luz((inicio + paso) % n);
       if(paso >= total) return revelar();
       paso++;
       giro = setTimeout(girar, 60 + 430 * Math.pow(paso / total, 3));

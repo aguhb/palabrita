@@ -179,7 +179,7 @@ Como jugador, quiero que cada uno tenga un solo intento por juego y por día, pa
 
 ### HU-23 · Tener un acompañante del día ✅
 Como jugador, quiero que me acompañe un personaje distinto cada día.
-- Cada jugador tiene el suyo. De a cuatro días salen los cuatro, nunca el mismo dos días seguidos.
+- Cada jugador tiene el suyo. De a cinco días salen los cinco, nunca el mismo dos días seguidos.
 - La primera vez del día aparece una ruleta, que no se puede saltear.
 
 ### HU-24 · Que opine sin ayudar ⚠️

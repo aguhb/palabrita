@@ -173,8 +173,8 @@ Cada regla dice en qué archivo vive, para poder comprobarla.
 
 ## 6. Los acompañantes (`polilla.js`, `bichos.js`)
 
-- **Cuatro personajes:** Polilla (irónica), Sapo (lento, alienta), Gato (egocéntrico) y Pulpo (ansioso, tierno).
-- **Uno por jugador y por día**, sorteado en el celular, sin servidor. De a cuatro días salen los cuatro, mezclados, y nunca el mismo dos días seguidos. El 5/12/2026 no salió la polilla.
+- **Cinco personajes:** Polilla (irónica), Sapo (lento, alienta), Gato (egocéntrico), Pulpo (ansioso, tierno) y, desde el 9/12/2026, León (vende cursos y todavía no trabaja).
+- **Uno por jugador y por día**, sorteado en el celular, sin servidor. De a cinco días salen los cinco (hasta el 8/12, de a cuatro), mezclados, y nunca el mismo dos días seguidos. El 5/12/2026 no salió la polilla.
 - La primera vez del día aparece una ruleta que no se puede saltear.
 - **Opinan de cada jugada sin dar pistas.** Las frases están escritas así; el código no lo controla.
 - **Si no tocás nada:**

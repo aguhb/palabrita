@@ -57,10 +57,10 @@ Los desafíos de Escalera (`escaleras.js`) se generan con `tools/build_juegos.py
 
 ## Acompañantes
 
-Cada jugador tiene un acompañante por día: Polilla, Sapo, Gato o Pulpo. Opina de cada jugada sin dar pistas, vive solo si no tocás nada y reacciona si lo tocás. Se calla solo desde la ayuda.
+Cada jugador tiene un acompañante por día: Polilla, Sapo, Gato, Pulpo o León (desde el 9/12/2026). Opina de cada jugada sin dar pistas, vive solo si no tocás nada y reacciona si lo tocás. Se calla solo desde la ayuda.
 
-- `bichos.js`: dibujos y frases. Se genera con `polilla-viva/armar_bichos.py` (fuera del repo) desde las bases de personalidad.
-- `polilla.js`: el motor (se sigue llamando `Polilla`). Sorteo por jugador y día, sin servidor: de a cuatro días salen los cuatro y nunca el mismo dos días seguidos. La primera vez del día, una ruleta que no se puede saltear.
+- `bichos.js`: dibujos y frases. Se genera con `polilla-viva/armar_bichos.py` (fuera del repo) desde las bases de personalidad; el León se suma o actualiza con `polilla-viva/agregar_leon.py`, que no toca a los demás.
+- `polilla.js`: el motor (se sigue llamando `Polilla`). Sorteo por jugador y día, sin servidor: de a cinco días salen los cinco y nunca el mismo dos días seguidos. La primera vez del día, una ruleta que no se puede saltear.
 
 ## Marcador
 
